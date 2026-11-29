@@ -466,6 +466,7 @@ class GUIOpolyglotEditTranslating : public wxFrame
 	private:
 
 	protected:
+		wxBoxSizer* mainBox;
 		wxBoxSizer* vBox1;
 		wxBoxSizer* hBox1_1;
 		wxPanel* imageView;

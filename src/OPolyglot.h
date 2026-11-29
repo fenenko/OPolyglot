@@ -78,6 +78,7 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		void OnCloseTranslator(wxThreadEvent& event);
 		void OnTimeCheckClipboard(wxTimerEvent& event);
 		void OnClipboardTranslation(wxCommandEvent& event) wxOVERRIDE;
+		void OnFinishThreadClipboardTranslator(wxThreadEvent& event);
 	protected:
 		virtual wxThread::ExitCode Entry();
 	private:
@@ -94,6 +95,7 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		bool flagShow = true;
 		bool flagCreateScreenshotOnlyPortal = true;
 		bool flagCopyClipboardOnlyPortal = true;
+		int 	typeThreadOPolyglot = 0;
 		OPolyglotViewTextTranslate *viewTextTranslate;
 		OPolyglotFullscreenFrame *fullscreen = nullptr;
 		OPolyglotTranslator	*frameTranslator = NULL;

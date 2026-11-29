@@ -49,6 +49,7 @@
 	#include <gio/gunixfdlist.h>
 	#include <gtk/gtk.h>
 	#include <gdk/gdk.h>
+	#include <poll.h>
 #ifdef GDK_WINDOWING_X11
 	#include <gdk/gdkx.h>
 #endif
@@ -57,6 +58,9 @@
 	#include <gdk/gdkwayland.h>
 #endif
 #endif
+
+#define OPOLYGLOT_THREAD_TYPE_SCREENSHOT	1
+#define OPOLYGLOT_THREAD_TYPE_CLIPBOARD		2
 
 enum{
 	TIMER_ID,
@@ -69,6 +73,7 @@ enum{
 	static wxWindow		*parent;
 	static wxString portalCopySession=wxEmptyString;
 	static GDBusConnection *busCopyClipboard = NULL;
+	static wxString portalClipboardValue=wxEmptyString;
 
 static void on_response(GDBusConnection *conn,
                         const char *sender_name,
@@ -216,6 +221,219 @@ on_start_response(GDBusConnection *connection,
     g_main_loop_quit(static_cast<GMainLoop *>(g_object_get_data(G_OBJECT(connection), "loop")));
 }
 
+
+static void on_selection_transfer_for_write_clipboard(
+    GDBusConnection* connection,
+    const gchar*,
+    const gchar*,
+    const gchar*,
+    const gchar*,
+    GVariant* parameters,
+    gpointer user_data)
+{
+    const gchar* sessionHandle = nullptr;
+    const gchar* mimeType = nullptr;
+    guint32 serial = 0;
+    g_variant_get(parameters, "(&o&su)", &sessionHandle, &mimeType, &serial);
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::on_selection_transfer_for_write_clipboard session=%s, mime=%s,serial=%u"),sessionHandle,mimeType,serial);
+	
+	GUnixFDList* fdList = nullptr;
+	GError *error = nullptr;
+	GVariant* reply = g_dbus_connection_call_with_unix_fd_list_sync(
+			busCopyClipboard,
+			"org.freedesktop.portal.Desktop",
+			"/org/freedesktop/portal/desktop",
+			"org.freedesktop.portal.Clipboard",
+			"SelectionWrite",
+			g_variant_new("(ou)", portalCopySession.utf8_str().data(), serial),
+			G_VARIANT_TYPE("(h)"),
+			G_DBUS_CALL_FLAGS_NONE,
+			-1,        // без тайм-ауту
+			nullptr,   // вхідний список FD
+			&fdList,   // список отриманих FD
+			nullptr,   // cancellable
+			&error);
+	if(reply)
+	{
+		gint32 handle = -1;
+	    g_variant_get(reply, "(h)", &handle);
+		g_variant_unref(reply);
+		int fd = g_unix_fd_list_get(fdList, handle, &error);
+		g_object_unref(fdList);
+		if(0 <= fd)
+		{
+			
+			const char* data = portalClipboardValue.utf8_str().data();
+			std::size_t remaining = strlen(data);
+
+			while (remaining > 0) {
+				const ssize_t written = ::write(fd, data, remaining);
+
+				if (written < 0) {
+					if (errno == EINTR)
+						continue;
+					break;
+				}
+
+				data += written;
+				remaining -= static_cast<std::size_t>(written);
+			}
+			close(fd);
+			if(remaining != 0)
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::on_selection_transfer_for_write_clipboard Failed to write fd"));
+			}
+			GVariant* reply = g_dbus_connection_call_sync(
+					busCopyClipboard,
+					"org.freedesktop.portal.Desktop",
+					"/org/freedesktop/portal/desktop",
+					"org.freedesktop.portal.Clipboard",
+					"SelectionWriteDone",
+					g_variant_new("(oub)", portalCopySession.utf8_str().data(), serial, remaining == 0),
+					G_VARIANT_TYPE("()"),
+					G_DBUS_CALL_FLAGS_NONE,
+					-1,
+					nullptr,
+					&error);
+			if(reply)
+			{
+				g_variant_unref(reply);
+			} else
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::on_selection_transfer_for_write_clipboard Failed SelectionWriteDone: %s"),error->message);
+				g_clear_error(&error);
+			}
+		} else
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::on_selection_transfer_for_write_clipboard Failed g_unix_fd_list_get: %s"),error->message);
+			g_clear_error(&error);
+		}
+
+	} else
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::on_selection_transfer_for_write_clipboard Failed SelectionWrite: %s"),error->message);
+		g_clear_error(&error);
+	}
+}
+
+static void on_clipboard_selection_owner_changed(
+    GDBusConnection* connection,
+    const gchar*,
+    const gchar*,
+    const gchar*,
+    const gchar*,
+    GVariant* parameters,
+    gpointer)
+{
+    const gchar* sessionHandle = nullptr;
+    GVariant* options = nullptr;
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::on_clipboard_selection_owner_changed"));
+    g_variant_get(parameters, "(&o@a{sv})", &sessionHandle, &options);
+
+    gboolean isOwner = FALSE;
+    g_variant_lookup(options, "session_is_owner", "b", &isOwner);
+
+    // Якщо clipboard належить нашій сесії, читати його тут не потрібно.
+    if (isOwner) {
+        g_variant_unref(options);
+        return;
+    }
+
+    GVariant* mimeTypes = g_variant_lookup_value(
+        options, "mime_types", G_VARIANT_TYPE_STRING_ARRAY);
+
+    g_variant_unref(options);
+
+    if (!mimeTypes)
+        return;
+
+    bool hasText = false;
+    gsize count = 0;
+    const gchar** types = g_variant_get_strv(mimeTypes, &count);
+
+    for (gsize i = 0; i < count; ++i) {
+        if (g_strcmp0(types[i], "text/plain;charset=utf-8") == 0 ||
+            g_strcmp0(types[i], "text/plain") == 0) {
+            hasText = true;
+            break;
+        }
+    }
+
+    g_free(types);
+    g_variant_unref(mimeTypes);
+
+    if (!hasText)
+        return;
+
+    const gchar* mimeType = "text/plain;charset=utf-8";
+    GUnixFDList* fdList = nullptr;
+    GError* error = nullptr;
+
+    GVariant* reply = g_dbus_connection_call_with_unix_fd_list_sync(
+        connection,
+        "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Clipboard",
+        "SelectionRead",
+        g_variant_new("(os)", portalCopySession.utf8_str().data(), mimeType),
+        G_VARIANT_TYPE("(h)"),
+        G_DBUS_CALL_FLAGS_NONE,
+        -1,
+        nullptr,
+        &fdList,
+        nullptr,
+        &error);
+
+    if (!reply) {
+        g_printerr("SelectionRead failed: %s\n",
+                   error ? error->message : "unknown error");
+        g_clear_error(&error);
+        return;
+    }
+
+    gint32 handle = -1;
+    g_variant_get(reply, "(h)", &handle);
+
+    int fd = g_unix_fd_list_get(fdList, handle, &error);
+    g_variant_unref(reply);
+    g_object_unref(fdList);
+
+    if (fd < 0) {
+        g_printerr("Could not get clipboard FD: %s\n",
+                   error ? error->message : "unknown error");
+        g_clear_error(&error);
+        return;
+    }
+
+	std::string text;
+    char buffer[4096];
+    ssize_t n = 0;
+_on_clipboard_selection_owner_changed:
+	portalClipboardValue = wxEmptyString;
+    while ((n = ::read(fd, buffer, sizeof(buffer))) > 0) {
+        // Приклад виводить отримані байти в stdout.
+        // Для реального застосунку додайте їх до власного буфера.
+        (void)::write(STDOUT_FILENO, buffer, static_cast<size_t>(n));
+		text.append(buffer, static_cast<std::size_t>(n));
+
+    }
+
+    if (n < 0)
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::on_clipboard_selection_owner_changed Reading clipboard FD failed %s"),strerror(errno));
+		if(errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
+		{
+			pollfd pfd{};
+		    pfd.fd = fd;
+		    pfd.events = POLLIN;
+			::poll(&pfd,1,3000);
+			goto _on_clipboard_selection_owner_changed;
+		}
+	}
+
+    close(fd);
+	portalClipboardValue = wxString::FromUTF8(text);
+}
 
 static void PortalInit(wxWindow *w)
 {
@@ -393,8 +611,6 @@ static bool portalHasScreenshotInterface(GError** error)
     return found;
 }
 
-
-
 #endif
 
 
@@ -429,7 +645,6 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	this->SetPosition(pos);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SCREENSHOT_FINISH,&OPolyglot::OnScreenshot,this);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_OCR_START,&OPolyglot::OnStartThreadTranslator,this);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_TRANSLATOR,&OPolyglot::OnCloseTranslator,this);
 	this->Bind(wxEVT_TIMER,wxTimerEventHandler(OPolyglot::OnTimeCheckClipboard),this,TIMER_CLIPBOARD_TRANSLATION_ID);
 	this->ScanLanguageFrom();
@@ -677,12 +892,36 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 							g_main_loop_unref(loop);
 							if(status_clipboard_enable)
 							{
+
+								g_dbus_connection_signal_subscribe(
+										busCopyClipboard,
+										"org.freedesktop.portal.Desktop",
+										"org.freedesktop.portal.Clipboard",
+										"SelectionTransfer",
+										"/org/freedesktop/portal/desktop",
+										nullptr, // не фільтруємо за session_handle на рівні підписки
+										G_DBUS_SIGNAL_FLAGS_NONE,
+										on_selection_transfer_for_write_clipboard,
+										nullptr,
+										nullptr);
+								g_dbus_connection_signal_subscribe(
+										busCopyClipboard,
+										"org.freedesktop.portal.Desktop",
+										"org.freedesktop.portal.Clipboard",
+										"SelectionOwnerChanged",
+										"/org/freedesktop/portal/desktop",
+										nullptr,
+										G_DBUS_SIGNAL_FLAGS_NONE,
+										on_clipboard_selection_owner_changed,
+										nullptr,
+										nullptr);
+
 								if(portalCopySession.IsEmpty())
 								{
 									OPOLYGLOT_ERROR(wxT("OPolyglot Failed creating session"));
 									checkClipboardTranslation->Enable(false);
 									OPolyglotDialogError dlgErr(this,wxS("OPolyglot Failed creating session"));
-									
+
 								}
 								OPOLYGLOT_MESSAGE(wxT("OPolyglot Session copy clipboard %s"),portalCopySession);
 							} else
@@ -778,7 +1017,8 @@ void OPolyglot::OnTimeCheckClipboard(wxTimerEvent& event)
 	wxString dataToTranslate = wxEmptyString;
 	if(flagCopyClipboardOnlyPortal)
 	{
-#if __WXGTK__
+#ifdef __WXGTK__
+#if 0
 		try{
 			wxString value = portalReadClipboardText();
 			if(value != oldValueClipboard)
@@ -795,6 +1035,13 @@ void OPolyglot::OnTimeCheckClipboard(wxTimerEvent& event)
 			OPolyglotDialogError ode(this,_("Error reading the clipboard on the portal."));
 
 		}
+#endif
+		if(portalClipboardValue != oldValueClipboard)
+		{
+			oldValueClipboard = portalClipboardValue;
+			dataToTranslate = oldValueClipboard;
+		}
+#else
 #endif
 	} else
 	{
@@ -822,7 +1069,35 @@ void OPolyglot::OnTimeCheckClipboard(wxTimerEvent& event)
 	}
 	if(!dataToTranslate.IsEmpty())
 	{
-		OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnTimeCheckClipboard data to translate %s"),dataToTranslate);
+
+		this->Enable(false);
+		OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnTimeCheckClipboard start clipboard translation"));
+		this->Raise();
+
+		progress = new OPolyglotDialogProgress(this,_("Translating..."));
+		progress->Show();
+		timerClipboardTranslation->Stop();
+		typeThreadOPolyglot = OPOLYGLOT_THREAD_TYPE_CLIPBOARD;
+		if((IS_NULLPTR(GetThread()))||(!(GetThread()->IsRunning())))
+		{
+			if(CreateThread(wxTHREAD_JOINABLE) != wxTHREAD_NO_ERROR)
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeCheckClipboard could not create the worker thread!"));
+				OPolyglotDialogError msg(this,_("Could not create the worker thread!"));
+				return;
+			}
+			OPOLYGLOT_DEBUG(wxT("OPolyglot::OnTimeCheckClipboard thread created"));
+			if(GetThread()->Run() != wxTHREAD_NO_ERROR)
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeCheckClipboard could not run the worker thread!"));
+				OPolyglotDialogError msg(this,_("Could not run the worker thread!"));
+				return;
+			}
+			OPOLYGLOT_DEBUG(wxT("OPolyglot::OnTimeCheckClipboard thread runing"));
+		}  else
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeCheckClipboard thread is running"));
+		}
 	}
 }
 
@@ -905,7 +1180,7 @@ void OPolyglot::OnCaptureScreen(wxCommandEvent& event)
 		} else
 		{
 			OPOLYGLOT_MESSAGE(wxT("OnCaptureScreen using libportal"));
-#if __WXGTK__
+#ifdef __WXGTK__
 			//PortalTakeScreenshot(this);
 			GError *err = nullptr;
 			GDBusConnection *conn = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &err);
@@ -973,6 +1248,7 @@ void OPolyglot::OnCaptureScreen(wxCommandEvent& event)
 			OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnCaptureScreen finish"));
 			g_dbus_connection_signal_unsubscribe(conn,subscription_id);
 			g_main_loop_unref(loop);
+#else
 #endif
 		}
 	}
@@ -1089,110 +1365,232 @@ void OPolyglot::OnOpenTranslator( wxCommandEvent& event )
 wxThread::ExitCode OPolyglot::Entry()
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry"));
-	wxStringInputStream sis(valueXML);
-	wxXmlDocument 		inputDoc(sis);
-	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
-	if(!inputDoc.GetRoot()->GetName().IsSameAs(wxT("ScreenshotFile")))
+	switch(typeThreadOPolyglot)
 	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::Entry root node is not (ScreenshotFile) != %s"),inputDoc.GetRoot()->GetName());
-		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Error root node (ScreenshotFile) != "),inputDoc.GetRoot()->GetName()));
-		return (wxThread::ExitCode)0;
-	}
-	wxString fileName = inputDoc.GetRoot()->GetAttribute(wxS("fileName"));
-	OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry screenshot file %s"),fileName);
-	PIX *pixs = pixRead(fileName);
-	if(!pixs)
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error opened file %s"),fileName);
-		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Error opened file "),fileName));
-		return (wxThread::ExitCode)0;
-	}
-	PIX* pix_gray = pixConvertRGBToLuminance(pixs);
-	pixDestroy(&pixs);
-	pixs = pix_gray;
-	if(!pixs)
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error convert to gray %s"),fileName);
-		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Failed to convert image to grayscale"),fileName));
-		return (wxThread::ExitCode)0;
-	}
-	wxXmlDocument *xmlTranslate = new wxXmlDocument();
-	if(!xmlTranslate->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
-	{
-		OPOLYGLOT_WARNING(wxT("OPolyglot::Entry not load %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
-		wxXmlNode *root = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Texts"));
-		xmlTranslate->SetRoot(root);
-	}
-	wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()));
-	wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
-	for(wxXmlNode *child = inputDoc.GetRoot()->GetChildren();child;child = child->GetNext())
-	{
-		int x,y,w,h;
-		if(child->GetName().IsSameAs(wxT("TextRegion")))
-		{
-			if(child->GetAttribute(wxS("x")).ToInt(&x)
-					&&child->GetAttribute(wxS("y")).ToInt(&y)
-					&&child->GetAttribute(wxS("w")).ToInt(&w)
-					&&child->GetAttribute(wxS("h")).ToInt(&h))
+		case OPOLYGLOT_THREAD_TYPE_SCREENSHOT:
 			{
-				OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry start ocr %d %d %dx%d"),x,y,w,h);
-				BOX *box = boxCreate(x,y,w,h);
-				PIX *pixd = pixClipRectangle(pixs,box,NULL);
-				boxDestroy(&box);
-				if(!pixd)
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate screenshot"));
+				wxStringInputStream sis(valueXML);
+				wxXmlDocument 		inputDoc(sis);
+				wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
+				if(!inputDoc.GetRoot()->GetName().IsSameAs(wxT("ScreenshotFile")))
 				{
-					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error pixClipRectangle(%d,%d,%dx%d)"),x,y,w,h);
-					OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed pixClipRectangle")));
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry root node is not (ScreenshotFile) != %s"),inputDoc.GetRoot()->GetName());
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Error root node (ScreenshotFile) != "),inputDoc.GetRoot()->GetName()));
 					return (wxThread::ExitCode)0;
 				}
-				l_int32 tresh,fg_val,bg_val;
-				if(pixSplitDistributionFgBg(pixd,0.1f,1,&tresh,&fg_val,&bg_val,NULL) == 0)
+				wxString fileName = inputDoc.GetRoot()->GetAttribute(wxS("fileName"));
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry screenshot file %s"),fileName);
+				PIX *pixs = pixRead(fileName);
+				if(!pixs)
 				{
-				}
-				if(!child->GetAttribute(wxS("InvertColor")).IsEmpty())
-				{
-					pixInvert(pixd,pixd);
-				}
-				PIX *pixBin =  pixSauvolaOnContrastNorm(pixd,
-						static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
-				if(!pixBin)
-				{
-					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error banarization image %dx%d start pixThresholdToBinary"),w,h);
-					pixBin = pixThresholdToBinary(pixd, 128);
-				}
-				pixDestroy(&pixd);
-				wxXmlNode *textNode = LibOPolyglotOCRAndTranslate(pixBin,codeLanguageFrom,codeLanguageTo,!child->GetAttribute(wxS("onlyOCR")).IsEmpty());
-				pixDestroy(&pixBin);
-				if(textNode == NULL)
-				{
-					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed ocr and translation"));
-					OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed ocr and translation")));
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error opened file %s"),fileName);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Error opened file "),fileName));
 					return (wxThread::ExitCode)0;
 				}
-				xmlTranslate->GetRoot()->AddChild(textNode);
-
-
+				PIX* pix_gray = pixConvertRGBToLuminance(pixs);
+				pixDestroy(&pixs);
+				pixs = pix_gray;
+				if(!pixs)
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error convert to gray %s"),fileName);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Failed to convert image to grayscale"),fileName));
+					return (wxThread::ExitCode)0;
+				}
+				wxXmlDocument *xmlTranslate = new wxXmlDocument();
+				if(!xmlTranslate->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_WARNING(wxT("OPolyglot::Entry not load %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					wxXmlNode *root = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Texts"));
+					xmlTranslate->SetRoot(root);
+				}
+				wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()));
+				wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+				for(wxXmlNode *child = inputDoc.GetRoot()->GetChildren();child;child = child->GetNext())
+				{
+					int x,y,w,h;
+					if(child->GetName().IsSameAs(wxT("TextRegion")))
+					{
+						if(child->GetAttribute(wxS("x")).ToInt(&x)
+								&&child->GetAttribute(wxS("y")).ToInt(&y)
+								&&child->GetAttribute(wxS("w")).ToInt(&w)
+								&&child->GetAttribute(wxS("h")).ToInt(&h))
+						{
+							OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry start ocr %d %d %dx%d"),x,y,w,h);
+							BOX *box = boxCreate(x,y,w,h);
+							PIX *pixd = pixClipRectangle(pixs,box,NULL);
+							boxDestroy(&box);
+							if(!pixd)
+							{
+								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error pixClipRectangle(%d,%d,%dx%d)"),x,y,w,h);
+								OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed pixClipRectangle")));
+								return (wxThread::ExitCode)0;
+							}
+							l_int32 tresh,fg_val,bg_val;
+							if(pixSplitDistributionFgBg(pixd,0.1f,1,&tresh,&fg_val,&bg_val,NULL) == 0)
+							{
+							}
+							if(!child->GetAttribute(wxS("InvertColor")).IsEmpty())
+							{
+								pixInvert(pixd,pixd);
+							}
+							PIX *pixBin =  pixSauvolaOnContrastNorm(pixd,
+									static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
+							if(!pixBin)
+							{
+								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error banarization image %dx%d start pixThresholdToBinary"),w,h);
+								pixBin = pixThresholdToBinary(pixd, 128);
+							}
+							pixDestroy(&pixd);
+							wxXmlNode *textNode = LibOPolyglotOCRAndTranslate(pixBin,codeLanguageFrom,codeLanguageTo,!child->GetAttribute(wxS("onlyOCR")).IsEmpty());
+							pixDestroy(&pixBin);
+							if(textNode == NULL)
+							{
+								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed ocr and translation"));
+								OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed ocr and translation")));
+								return (wxThread::ExitCode)0;
+							}
+							xmlTranslate->GetRoot()->AddChild(textNode);
+						}
+					}
+				}
+				if(!xmlTranslate->Save(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry failed to save changes  %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Failed to save changed"),OPOLYGLOT_GET_XML_FILE_TRANSLATE));
+				}
+				delete xmlTranslate;
+				pixDestroy(&pixs);
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry FINISH"));
+				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
+				wxQueueEvent(this,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH));
 			}
-		}
+			break;
+		case OPOLYGLOT_THREAD_TYPE_CLIPBOARD: 
+			{
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate clipboard"));
+				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadClipboardTranslator,this);
+				wxXmlNode *nodeResult = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Text"));
+				wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()));
+				wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+				nodeResult->AddAttribute(wxS("id"),GenerateUUIDv4());
+				nodeResult->AddAttribute(wxS("original"),oldValueClipboard);
+				wxArrayString configs = OPolyglotCreateConfigsFromBergamot(codeLanguageFrom,codeLanguageTo);
+				wxString filesYml = configs.Item(0)+wxS("\n");
+				if(2 == configs.GetCount())
+				{
+					filesYml += configs.Item(1);
+				}
+				wxString res = LibOPolyglotTranslator(oldValueClipboard,configs);
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry data translated\n%s\n--------\n%s"),oldValueClipboard,res);
+				nodeResult->AddAttribute(wxS("text"),res);
+				nodeResult->AddAttribute(wxS("filesBergamot"),filesYml);
+				wxXmlDocument *xmlTranslate = new wxXmlDocument();
+				if(!xmlTranslate->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_WARNING(wxT("OPolyglot::Entry not load %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					wxXmlNode *root = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Texts"));
+					xmlTranslate->SetRoot(root);
+				}
+				xmlTranslate->GetRoot()->AddChild(nodeResult);
+				if(!xmlTranslate->Save(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry failed to save changes  %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Failed to save changed"),OPOLYGLOT_GET_XML_FILE_TRANSLATE));
+				}
+				delete xmlTranslate;
+				wxThreadEvent *event = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH);
+				event->SetString(res);
+				wxQueueEvent(this,event);
+			}
+			break;
+		default:
+			OPOLYGLOT_ERROR(wxT("OPolyglot::Entry unknown type %d"),typeThreadOPolyglot);
+			break;
 	}
-	if(!xmlTranslate->Save(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::Entry failed to save changes  %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
-		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %s"),_("Failed to save changed"),OPOLYGLOT_GET_XML_FILE_TRANSLATE));
-	}
-	delete xmlTranslate;
-	pixDestroy(&pixs);
-	OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry FINISH"));
-	wxQueueEvent(this,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH));
 	return (wxThread::ExitCode)0;
 }
 
 void OPolyglot::OnFinishThreadTranslator(wxThreadEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishThreadTranslator"));
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 	this->Enable(true);
 	viewTextTranslate->ViewTranslate();	
 	progress->Finish();
+}
+
+void OPolyglot::OnFinishThreadClipboardTranslator(wxThreadEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishThreadClipboardTranslator %s"),event.GetString());
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadClipboardTranslator,this);
+	this->Enable(true);
+	progress->Finish();
+	if(flagCopyClipboardOnlyPortal)
+	{
+#ifdef __WXGTK__
+		portalClipboardValue = event.GetString();
+		oldValueClipboard = portalClipboardValue;
+		// options: { "mime_types": ["text/plain;charset=utf-8"] }
+		GVariantBuilder options;
+		g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+		GError *error = NULL;
+
+		const gchar* mimeTypes[] = {
+			"text/plain;charset=utf-8",
+			nullptr
+		};
+
+		g_variant_builder_add(
+				&options,
+				"{sv}",
+				"mime_types",
+				g_variant_new_strv(mimeTypes, -1));
+
+		GVariant* reply = g_dbus_connection_call_sync(
+				busCopyClipboard,
+				"org.freedesktop.portal.Desktop",
+				"/org/freedesktop/portal/desktop",
+				"org.freedesktop.portal.Clipboard",
+				"SetSelection",
+				g_variant_new("(o@a{sv})",
+					portalCopySession.utf8_str().data(),
+					g_variant_builder_end(&options)),
+				nullptr, // відповідь — порожній tuple
+				G_DBUS_CALL_FLAGS_NONE,
+				-1,
+				nullptr,
+				&error);
+		if(!reply)
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnFinishThreadClipboardTranslator Failed  SetSelection: %s"),error->message);
+			timerClipboardTranslation->Stop();
+			checkClipboardTranslation->SetValue(false);
+			checkClipboardTranslation->Enable(false);
+			OPolyglotDialogError ode(this,wxString::Format(wxS("Failed SetSelection: %s"),error->message));
+			g_clear_error(&error);
+		} else
+		{
+			g_variant_unref(reply);
+		}
+#endif
+	} else
+	{
+		if(wxTheClipboard->Open())
+		{
+			wxTheClipboard->SetData(new wxTextDataObject(event.GetString()));
+			wxTheClipboard->Close();
+		} else
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnFinishThreadClipboardTranslator Failed wxTheClipboard->Open"));
+			timerClipboardTranslation->Stop();
+			checkClipboardTranslation->SetValue(false);
+			checkClipboardTranslation->Enable(false);
+			OPolyglotDialogError ode(this,wxS("Failed wxTheClipboard->Open"));
+		}
+	}
+
+	timerClipboardTranslation->Start(1500);
 }
 
 void OPolyglot::OnStartThreadTranslator(wxThreadEvent &event)
@@ -1217,6 +1615,7 @@ void OPolyglot::OnStartThreadTranslator(wxThreadEvent &event)
 	progress = new OPolyglotDialogProgress(this,_("Translating..."));
 	progress->Show();
 	valueXML = event.GetString();
+	typeThreadOPolyglot = OPOLYGLOT_THREAD_TYPE_SCREENSHOT;
 	if((IS_NULLPTR(GetThread()))||(!(GetThread()->IsRunning())))
 	{
 		if(CreateThread(wxTHREAD_JOINABLE) != wxTHREAD_NO_ERROR)
@@ -1286,7 +1685,7 @@ void OPolyglot::OnScreenshot(wxThreadEvent &event)
 		wxFileName file(decodedPath);
 		fileName = file.GetFullPath();
 		OPOLYGLOT_DEBUG(wxT("OPolyglot::OnScreenshot %s is URI %s"),fileName,uri.GetPath());
-	
+
 	} else
 	{
 		OPOLYGLOT_DEBUG(wxT("OPolyglot::OnScreenshot %s is not URI"),fileName);
@@ -1546,8 +1945,8 @@ void OPolyglotTranslator::OnCopy( wxCommandEvent& event )
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnCopy"));
 	if(wxTheClipboard->Open())
 	{
-		    wxTheClipboard->SetData( new wxTextDataObject(textTranslate->GetValue()) );
-		    wxTheClipboard->Close();
+		wxTheClipboard->SetData( new wxTextDataObject(textTranslate->GetValue()) );
+		wxTheClipboard->Close();
 	} else
 	{
 		OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnCopy not open clipboard"));

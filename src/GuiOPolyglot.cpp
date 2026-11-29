@@ -981,7 +981,6 @@ GUIOpolyglotEditTranslating::GUIOpolyglotEditTranslating( wxWindow* parent, wxWi
 {
 	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
 
-	wxBoxSizer* mainBox;
 	mainBox = new wxBoxSizer( wxVERTICAL );
 
 	vBox1 = new wxBoxSizer( wxVERTICAL );
