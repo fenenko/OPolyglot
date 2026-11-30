@@ -31,6 +31,8 @@ jobs:
           echo "------------------------------------"
           free -h
           echo "------------------------------------"
+          df -h
+          echo "------------------------------------"
           cat /proc/cpuinfo
 
       - name: Install Git for checkout
