@@ -131,10 +131,14 @@ OPolyglotEditTranslating::OPolyglotEditTranslating(wxWindow* parent,wxString fil
 						} else
 						{
 							OPOLYGLOT_ERROR(wxT("OPolyglotEditTranslating not finded attribute idtiff"));
-							imageView->Hide();
-							vScroll->Hide();
-							hScroll->Hide();
+							viewIdtiff->Show(false);
 							mainBox->Layout();
+							this->Layout();
+#if 0
+							viewIdtiff->Show(false);
+							mainBox->Fit(this);
+							mainBox->Layout();
+#endif
 						}
 					}
 				}

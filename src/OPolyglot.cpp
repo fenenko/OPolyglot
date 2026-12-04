@@ -28,6 +28,7 @@
 #include "OPolyglotDownload.h"
 #include "OPolyglotSettings.h"
 #include "OPolyglotDialogError.h"
+#include "OPolyglotEditTranslating.h"
 #include <wx/xml/xml.h>
 #include <wx/msgdlg.h>
 #include <wx/stdpaths.h>
@@ -42,6 +43,10 @@
 #include <wx/filedlg.h>
 #include "LibOPolyglot.h"
 #include <leptonica/allheaders.h>
+#ifdef __WXMSW__
+#include <windows.h>
+#endif
+#include <fpdfview.h>
 
 #if __WXGTK__
 	#include "../res/icon.xpm"
@@ -61,10 +66,13 @@
 
 #define OPOLYGLOT_THREAD_TYPE_SCREENSHOT	1
 #define OPOLYGLOT_THREAD_TYPE_CLIPBOARD		2
+#define OPOLYGLOT_THREAD_TYPE_SIMPLE		3
+#define OPOLYGLOT_THREAD_TYPE_PDF			4
 
 enum{
 	TIMER_ID,
 	TIMER_CLIPBOARD_TRANSLATION_ID,
+	TIMER_START_SIMPLE_TRANSLATION_ID,
 };
 
 
@@ -74,6 +82,7 @@ enum{
 	static wxString portalCopySession=wxEmptyString;
 	static GDBusConnection *busCopyClipboard = NULL;
 	static wxString portalClipboardValue=wxEmptyString;
+	static bool	portalClipboardIsClosed=false;
 
 static void on_response(GDBusConnection *conn,
                         const char *sender_name,
@@ -139,25 +148,24 @@ on_create_session_response(GDBusConnection *connection,
 			OPOLYGLOT_ERROR(wxT("OPolyglot::on_create_session_response Response did not contain session_handle"));
 			portalCopySession = wxEmptyString;
 		}
-#if 0
-        GVariant *handle = g_variant_lookup_value(
-            results, "session_handle", G_VARIANT_TYPE_OBJECT_PATH);
-
-        if (handle) {
-			gchar *session_handle = g_variant_dup_string(handle, NULL);
-            g_variant_unref(handle);
-			portalCopySession = wxString::FromUTF8(session_handle);
-        } else {
-			OPOLYGLOT_ERROR(wxT("OPolyglot::on_create_session_response Response did not contain session_handle"));
-			portalCopySession = wxEmptyString;
-        }
-#endif
     }
 
     g_variant_unref(results);
 
     g_main_loop_quit(static_cast<GMainLoop *>(g_object_get_data(G_OBJECT(connection), "loop")));
-	//g_main_loop_quit(loopCreateSession);
+}
+
+static void
+on_session_closed(GDBusConnection *connection,
+                           const gchar *sender_name,
+                           const gchar *object_path,
+                           const gchar *interface_name,
+                           const gchar *signal_name,
+                           GVariant *parameters,
+                           gpointer user_data)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::on_session_closed"));
+	portalClipboardIsClosed = true;
 }
 
 static void
@@ -410,6 +418,7 @@ static void on_clipboard_selection_owner_changed(
     ssize_t n = 0;
 _on_clipboard_selection_owner_changed:
 	portalClipboardValue = wxEmptyString;
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::on_clipboard_selection_owner_changed"));
     while ((n = ::read(fd, buffer, sizeof(buffer))) > 0) {
         // Приклад виводить отримані байти в stdout.
         // Для реального застосунку додайте їх до власного буфера.
@@ -441,93 +450,44 @@ static void PortalInit(wxWindow *w)
 	parent = w;
 }
 
-static wxString portalReadClipboardText(
-		const char* mime_type = "text/plain")
+static void portalStartWriteClipboard()
 {
-    GError* error = nullptr;
-    GUnixFDList* fd_list = nullptr;
-
-	gchar *uuid = g_uuid_string_random();
-	g_strdelimit(uuid, "-", '_');
-#if 0
-	gchar *token = g_strdup_printf("OPolyglot_%s", uuid);
-#endif
-	g_free(uuid);
-	GError *err = nullptr;
-	GDBusConnection *conn = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &err);
-	if (!conn) {
-		OPOLYGLOT_ERROR(wxT("OPolyglot::portalReadClipboardText Failed to connect to session bus: %s"),err->message);
-        throw std::runtime_error("Failed to connect to session bus");
+	OPOLYGLOT_MESSAGE("OPolyglot::portalStartWriteClipboard\n--------------\n%s",portalClipboardValue);
+	GVariantBuilder options;
+	g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+	GError *error = NULL;
+	const gchar* mimeTypes[] = {
+		"text/plain;charset=utf-8",
+		nullptr
+	};
+	g_variant_builder_add(
+			&options,
+			"{sv}",
+			"mime_types",
+			g_variant_new_strv(mimeTypes, -1));
+	GVariant* reply = g_dbus_connection_call_sync(
+			busCopyClipboard,
+			"org.freedesktop.portal.Desktop",
+			"/org/freedesktop/portal/desktop",
+			"org.freedesktop.portal.Clipboard",
+			"SetSelection",
+			g_variant_new("(o@a{sv})",
+				portalCopySession.utf8_str().data(),
+				g_variant_builder_end(&options)),
+			nullptr, // відповідь — порожній tuple
+			G_DBUS_CALL_FLAGS_NONE,
+			-1,
+			nullptr,
+			&error);
+	if(!reply)
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::portalStartWriteClipboard Failed  SetSelection: %s"),error->message);
+		g_clear_error(&error);
+	} else
+	{
+		g_variant_unref(reply);
 	}
-	const gchar *unique_name = g_dbus_connection_get_unique_name(conn);
-	gchar *sender = g_strdup(unique_name+1);
-	g_strdelimit(sender,".",'_');
-#if 0
-	gchar *request_path = g_strdup_printf(
-			"/org/freedesktop/portal/desktop/session/%s/%s",
-			sender,
-			token);
-#endif
-    GVariant* reply = g_dbus_connection_call_with_unix_fd_list_sync(
-        conn,
-        "org.freedesktop.portal.Desktop",
-        "/org/freedesktop/portal/desktop",
-        "org.freedesktop.portal.Clipboard",
-        "SelectionRead",
-        g_variant_new("(os)", portalCopySession.utf8_str().data(), mime_type),
-        G_VARIANT_TYPE("(h)"),
-        G_DBUS_CALL_FLAGS_NONE,
-        -1,           // timeout
-        nullptr,      // вхідний список fd
-        &fd_list,     // список fd з відповіді
-        nullptr,
-        &error);
-
-    if (!reply) {
-        std::string message = error ? error->message : "D-Bus call failed";
-        g_clear_error(&error);
-        if (fd_list) g_object_unref(fd_list);
-        throw std::runtime_error(message);
-    }
-
-    // Значення h — індекс fd у переданому D-Bus списку дескрипторів.
-    gint handle_index = -1;
-    g_variant_get(reply, "(h)", &handle_index);
-    g_variant_unref(reply);
-
-    int fd = g_unix_fd_list_get(fd_list, handle_index, &error);
-    g_object_unref(fd_list);
-
-    if (fd < 0) {
-		OPOLYGLOT_ERROR(wxT("OPolyglot::portalReadClipboardText Failed %s"),error->message);
-        std::string message = error ? error->message : "Could not get clipboard fd";
-        g_clear_error(&error);
-        throw std::runtime_error(message);
-    }
-
-    std::string text;
-    char buffer[4096];
-
-    for (;;) {
-        ssize_t n = read(fd, buffer, sizeof(buffer));
-        if (n > 0) {
-            text.append(buffer, static_cast<std::size_t>(n));
-        } else if (n == 0) {
-            break; // end data
-        } else if (errno != EINTR) {
-			break;
-#if 0
-            close(fd);
-            throw std::runtime_error("Reading clipboard fd failed");
-#endif
-        }
-    }
-
-    close(fd);
-    return wxString::FromUTF8(text);
 }
-
-
 
 static bool portalHasClipboardInterface(GError** error)
 {
@@ -614,7 +574,107 @@ static bool portalHasScreenshotInterface(GError** error)
 #endif
 
 
+WX_DEFINE_OBJARRAY(OPolyglotArrayIdLine);
 
+enum{
+	STYLE_TRANSLATE = 1,
+	STYLE_NOT_TRANSLATE = 2
+};
+
+OPolyglotIdLine::OPolyglotIdLine(wxString &id,int start,int end)
+{
+	idText = id;
+	startLine = start;
+	endLine = end;
+}
+
+int OPolyglotIdLine::GetStart()
+{
+	return startLine;
+}
+
+
+int OPolyglotIdLine::GetEnd()
+{
+	return endLine;
+}
+
+
+wxString OPolyglotIdLine::GetId()
+{
+	return idText;
+}
+
+int OPolyglotGetZoomMulFactor(wxString value)
+{
+	if(value.IsSameAs(wxS("100%")))
+	{
+		return 1;
+	} else
+	{
+		if(value.IsSameAs(wxS("75%")))
+		{
+			return 3;
+		} else
+		{
+			if(value.IsSameAs(wxS("50%")))
+			{
+				return 1;
+			} else
+			{
+				if(value.IsSameAs(wxS("150%")))
+				{
+					return 3;
+				} else
+				{
+					if(value.IsSameAs(wxS("200%")))
+					{
+						return 2;
+					}
+				}
+			}
+
+		}
+	}
+	OPOLYGLOT_ERROR(wxT("OPolyglot::OPolyglotGetZoomMulFactor not finded %s"),value);
+	return 0;
+}
+
+
+int OPolyglotGetZoomDivFactor(wxString value)
+{
+	if(value.IsSameAs(wxS("100%")))
+	{
+		return 1;
+	} else
+	{
+		if(value.IsSameAs(wxS("75%")))
+		{
+			return 4;
+		} else
+		{
+			if(value.IsSameAs(wxS("50%")))
+			{
+				return 2;
+			} else
+			{
+				if(value.IsSameAs(wxS("150%")))
+				{
+					return 2;
+				} else
+				{
+					if(value.IsSameAs(wxS("200%")))
+					{
+						return 1;
+					}
+				}
+			}
+
+		}
+	}
+	OPOLYGLOT_ERROR(wxT("OPolyglot::OPolyglotGetZoomDivFactor not finded %s"),value);
+	return 0;
+}
 
 OPolyglot::OPolyglot(wxEvtHandler *handler) 
 	: GuiOPolyglot(NULL) , wxThreadHelper() 
@@ -627,11 +687,17 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	SetIcon(wxICON(icon));
 #endif
 
+	wxBitmap copyIcon = wxArtProvider::GetBitmap(wxART_COPY, wxART_BUTTON);
+	wxBitmap clearIcon = wxArtProvider::GetBitmap(OPOLYGLOT_ART_CLEAR,wxART_BUTTON,copyIcon.GetSize());
+	buttonCopySimple->SetBitmap(copyIcon);
+	buttonClearTranslation->SetBitmap(clearIcon);
+	buttonCopyTranslation->SetBitmap(copyIcon);
 	this->handler = handler;
 	wxDisplay display(this);
 	wxRect geom = display.GetGeometry();
 	wxSize s = this->GetSize();
 	timerClipboardTranslation = new wxTimer(this,TIMER_CLIPBOARD_TRANSLATION_ID);
+	timerStartSimpleTranslation = new wxTimer(this,TIMER_START_SIMPLE_TRANSLATION_ID);
 	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
 	if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP,OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP_DEFAULT))
 	{
@@ -645,8 +711,9 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	this->SetPosition(pos);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SCREENSHOT_FINISH,&OPolyglot::OnScreenshot,this);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_OCR_START,&OPolyglot::OnStartThreadTranslator,this);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_TRANSLATOR,&OPolyglot::OnCloseTranslator,this);
 	this->Bind(wxEVT_TIMER,wxTimerEventHandler(OPolyglot::OnTimeCheckClipboard),this,TIMER_CLIPBOARD_TRANSLATION_ID);
+	this->Bind(wxEVT_TIMER,wxTimerEventHandler(OPolyglot::OnTimeStartSimpleTranslation),this,TIMER_START_SIMPLE_TRANSLATION_ID);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_EXIT,&OPolyglot::OnFinishEditingTranslate,this);
 	this->ScanLanguageFrom();
 	this->ScanLanguageTo();
 	frameDownload = nullptr;
@@ -657,8 +724,30 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW));
 		frameDownload->Show();
 	}
+	notebookTranslator->Show(false);
+	textViewTranslate->Clear();
+	textViewTranslate->SetLexer(wxSTC_LEX_CONTAINER);
+	textViewTranslate->AnnotationClearAll();
+	textViewTranslate->StyleSetForeground(STYLE_TRANSLATE,wxColour(wxS("black")));
+	textViewTranslate->StyleSetBold(STYLE_TRANSLATE,true);
+	textViewTranslate->StyleSetForeground(STYLE_NOT_TRANSLATE,wxColour(wxS("gray")));
+	textViewTranslate->StyleSetBold(STYLE_NOT_TRANSLATE,true);
+	textViewTranslate->SetWrapMode( wxSTC_WRAP_WORD);
+	textViewTranslate->SetLayoutCache(wxSTC_CACHE_DOCUMENT);
+	textViewTranslate->SetEndAtLastLine(false);
+	textViewTranslate->Bind(wxEVT_STC_DOUBLECLICK,&OPolyglot::OnDoubleClickViewTranslate,this);
+	FPDF_InitLibrary();
+	documentViewPDF->SetBackgroundStyle(wxBG_STYLE_PAINT);
+	documentViewPDF->Bind(wxEVT_PAINT,&OPolyglot::OnPaintPDF,this);
+	currentPagePDF->Show(false);
+	staticTextOf->Show(false);
+	allCountPagePDF->Show(false);
+	DocumentZoomPDF->Show(false);
+	InvertColorOCRPDF->Show(false);
+	OnlyOCRPDF->Show(false);
 	MainVBox->Fit(this);
 	MainVBox->Layout();
+	this->Layout();
 	this->Show();
 #if __WXGTK__
 	GError* error = nullptr;
@@ -697,278 +786,9 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	{
 		OPOLYGLOT_MESSAGE(wxT("OPolyglot available screen capture"));
 	}
-	if(flagCopyClipboardOnlyPortal)
-	{
-#if __WXGTK__
-		OPOLYGLOT_MESSAGE(wxT("OPolyglot using portal for access to clipboard"));
-		GError* error = nullptr;
-		busCopyClipboard = g_bus_get_sync(G_BUS_TYPE_SESSION,NULL,&error);
-		if(!busCopyClipboard)
-		{
-			OPOLYGLOT_ERROR(wxT("OPolyglot Session bus: %s\n"),error->message);
-			checkClipboardTranslation->Enable(false);
-			g_error_free(error);
-		} else
-		{
-			gchar *uuid = g_uuid_string_random();
-			g_strdelimit(uuid,"-",'_');
-			const gchar *unique_name = g_dbus_connection_get_unique_name(busCopyClipboard);
-			gchar *sender = g_strdup(unique_name+1);
-			g_strdelimit(sender,".",'_');
-			OPOLYGLOT_MESSAGE(wxT("OPolyglot %s %s"),sender,uuid);
-			GVariantBuilder options;
-			g_variant_builder_init(&options,G_VARIANT_TYPE("a{sv}"));
-			g_variant_builder_add(&options,"{sv}","handle_token",
-					g_variant_new_string(sender));
-			g_variant_builder_add(&options,"{sv}","session_handle_token",
-					g_variant_new_string(uuid));
-			g_free(sender);
-			g_free(uuid);
-			GError *err = nullptr;
-			GMainLoop *loop = g_main_loop_new(NULL,FALSE);
-			GVariant *reply = g_dbus_connection_call_sync(
-					busCopyClipboard,
-					"org.freedesktop.portal.Desktop",
-					"/org/freedesktop/portal/desktop",
-					"org.freedesktop.portal.RemoteDesktop",
-					"CreateSession",
-					g_variant_new("(a{sv})", &options),
-					G_VARIANT_TYPE("(o)"),
-					G_DBUS_CALL_FLAGS_NONE,
-					-1,
-					NULL,
-					&err);
-			if(reply)
-			{
-				const gchar *returned_path = nullptr;
-				g_variant_get(reply,"(&o)",&returned_path);
-				guint subscription_id = g_dbus_connection_signal_subscribe(
-						busCopyClipboard,
-						"org.freedesktop.portal.Desktop",
-						"org.freedesktop.portal.Request",
-						"Response",
-						returned_path,
-						NULL,
-						G_DBUS_SIGNAL_FLAGS_NONE,
-						on_create_session_response,
-						NULL,
-						NULL);
-				g_object_set_data(G_OBJECT(busCopyClipboard), "loop", loop);
-				g_main_loop_run(loop);
-				g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
-				g_variant_unref(reply);
-				g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
-				reply = g_dbus_connection_call_sync(
-						busCopyClipboard,
-						"org.freedesktop.portal.Desktop",
-						"/org/freedesktop/portal/desktop",
-						"org.freedesktop.portal.Clipboard",
-						"RequestClipboard",
-						g_variant_new("(o@a{sv})",
-							portalCopySession.utf8_str().data(),
-							g_variant_builder_end(&options)),
-						G_VARIANT_TYPE("()"),
-						G_DBUS_CALL_FLAGS_NONE,
-						-1,
-						NULL,
-						&err);
-				if(reply)
-				{
-					g_variant_unref(reply);
-					uuid = g_uuid_string_random();
-					g_strdelimit(uuid,"-",'_');
-					g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
-					g_variant_builder_add(&options, "{sv}", "handle_token",
-							g_variant_new_string(uuid));
-					g_variant_builder_add(&options, "{sv}", "types",
-							g_variant_new_uint32(1 | 2));
-					g_free(uuid);
-					reply = g_dbus_connection_call_sync(
-							busCopyClipboard,
-							"org.freedesktop.portal.Desktop",
-							"/org/freedesktop/portal/desktop",
-							"org.freedesktop.portal.RemoteDesktop",
-							"SelectDevices",
-							g_variant_new("(o@a{sv})",
-								portalCopySession.utf8_str().data(),
-								g_variant_builder_end(&options)),
-							G_VARIANT_TYPE("(o)"),   /* повертається шлях Request */
-							G_DBUS_CALL_FLAGS_NONE,
-							-1,
-							NULL,
-							&err);
-					if(reply)
-					{
-						const gchar *returned_path = nullptr;
-						g_variant_get(reply,"(&o)",&returned_path);
-						bool status_select_device = false;
-						subscription_id = g_dbus_connection_signal_subscribe(
-								busCopyClipboard,
-								"org.freedesktop.portal.Desktop",
-								"org.freedesktop.portal.Request",
-								"Response",
-								returned_path,
-								NULL,
-								G_DBUS_SIGNAL_FLAGS_NONE,
-								on_select_device_response,
-								&status_select_device,
-								NULL);
-						g_object_set_data(G_OBJECT(busCopyClipboard),"loop",loop);
-						g_main_loop_run(loop);
-						g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
-						g_variant_unref(reply);
-						uuid = g_uuid_string_random();
-						g_strdelimit(uuid,"-",'_');
-						g_variant_builder_init(&options, G_VARIANT_TYPE("a{sv}"));
-						g_variant_builder_add(&options, "{sv}", "handle_token",
-								g_variant_new_string(uuid));
-						g_free(uuid);
-						wxString xid = wxEmptyString;
-						GdkDisplay *display = gdk_display_get_default();
 
-						if (GDK_IS_WAYLAND_DISPLAY(display)) {
-							OPOLYGLOT_MESSAGE(wxT("OPolyglot wayland "));
-						} else if (GDK_IS_X11_DISPLAY(display)) {
-							OPOLYGLOT_MESSAGE(wxT("OPolyglot X11/XWayland"));
-#ifdef GDK_WINDOWING_X11
-							GtkWidget* widget = GTK_WIDGET(this->GetHandle());
-
-							if (gtk_widget_get_realized(widget))
-							{
-								GdkWindow* gdkWindow = gtk_widget_get_window(widget);
-								if (gdkWindow)
-								{
-
-									GdkDisplay* display = gdk_window_get_display(gdkWindow);
-									if (GDK_IS_X11_DISPLAY(display))
-									{
-										xid = wxString::Format(wxT("x11:%lx"),GDK_WINDOW_XID(gdkWindow));
-									}
-								}
-							}
-
-#else
-#error					"Failed compiling create xid"
-#endif
-						}
-						OPOLYGLOT_MESSAGE(wxT("OPolyglot xid:%s"),xid);
-						reply = g_dbus_connection_call_sync(
-								busCopyClipboard,
-								"org.freedesktop.portal.Desktop",
-								"/org/freedesktop/portal/desktop",
-								"org.freedesktop.portal.RemoteDesktop",
-								"Start",
-								g_variant_new("(os@a{sv})",
-									portalCopySession.utf8_str().data(),
-									xid.utf8_str().data(),  
-									g_variant_builder_end(&options)),
-								G_VARIANT_TYPE("(o)"),
-								G_DBUS_CALL_FLAGS_NONE,
-								-1,
-								NULL,
-								&err);
-						if(reply)
-						{
-
-							const gchar *returned_path = nullptr;
-							g_variant_get(reply,"(&o)",&returned_path);
-							bool status_clipboard_enable = false;
-							OPOLYGLOT_MESSAGE(wxT("OPolyglot %s"),returned_path);
-							subscription_id = g_dbus_connection_signal_subscribe(
-									busCopyClipboard,
-									"org.freedesktop.portal.Desktop",
-									"org.freedesktop.portal.Request",
-									"Response",
-									returned_path,
-									NULL,
-									G_DBUS_SIGNAL_FLAGS_NONE,
-									on_start_response,
-									&status_clipboard_enable,
-									NULL);
-							g_object_set_data(G_OBJECT(busCopyClipboard),"loop",loop);
-							g_main_loop_run(loop);
-							g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
-							g_variant_unref(reply);
-							g_main_loop_unref(loop);
-							if(status_clipboard_enable)
-							{
-
-								g_dbus_connection_signal_subscribe(
-										busCopyClipboard,
-										"org.freedesktop.portal.Desktop",
-										"org.freedesktop.portal.Clipboard",
-										"SelectionTransfer",
-										"/org/freedesktop/portal/desktop",
-										nullptr, // не фільтруємо за session_handle на рівні підписки
-										G_DBUS_SIGNAL_FLAGS_NONE,
-										on_selection_transfer_for_write_clipboard,
-										nullptr,
-										nullptr);
-								g_dbus_connection_signal_subscribe(
-										busCopyClipboard,
-										"org.freedesktop.portal.Desktop",
-										"org.freedesktop.portal.Clipboard",
-										"SelectionOwnerChanged",
-										"/org/freedesktop/portal/desktop",
-										nullptr,
-										G_DBUS_SIGNAL_FLAGS_NONE,
-										on_clipboard_selection_owner_changed,
-										nullptr,
-										nullptr);
-
-								if(portalCopySession.IsEmpty())
-								{
-									OPOLYGLOT_ERROR(wxT("OPolyglot Failed creating session"));
-									checkClipboardTranslation->Enable(false);
-									OPolyglotDialogError dlgErr(this,wxS("OPolyglot Failed creating session"));
-
-								}
-								OPOLYGLOT_MESSAGE(wxT("OPolyglot Session copy clipboard %s"),portalCopySession);
-							} else
-							{
-								OPOLYGLOT_ERROR(wxT("OPolyglot Failed access to clipboard"));
-								checkClipboardTranslation->Enable(false);
-								portalCopySession = wxEmptyString;
-							}
-						} else
-						{
-							OPOLYGLOT_ERROR(wxT("OPolyglot Failed Start %s"),err->message);
-							checkClipboardTranslation->Enable(false);
-							portalCopySession = wxEmptyString;
-						}
-					} else
-					{
-						OPOLYGLOT_ERROR("OPolyglot Failed SelectDevices %s",err->message);
-						checkClipboardTranslation->Enable(false);
-						portalCopySession = wxEmptyString;
-					}
-				} else
-				{
-					OPOLYGLOT_ERROR(wxT("OPolyglot Failed RequestClipboard %s"),err->message);
-					checkClipboardTranslation->Enable(false);
-					portalCopySession = wxEmptyString;
-				}
-			} else
-			{
-				OPOLYGLOT_ERROR(wxT("OPolyglot Failed CreatedSession %s"),err->message);
-				checkClipboardTranslation->Enable(false);
-				portalCopySession = wxEmptyString;
-			}
-		}
-#else
-		OPOLYGLOT_ERROR(wxT("OPolyglot not supported copy clipboard"));
-		OPolyglotDialogError dlgErr(this,wxS("OPolyglot not supported copy clipboard"));
-#endif
-	} else
-	{
-		OPOLYGLOT_MESSAGE(wxT("OPolyglot available clipboard"));
-#ifdef __WXGTK__
-		busCopyClipboard = NULL;
-#endif
-	}
-
-	viewTextTranslate = new OPolyglotViewTextTranslate(this,OPOLYGLOT_GET_XML_FILE_TRANSLATE);
 	oldValueClipboard = wxEmptyString;
+	LoadXML();
 }
 
 
@@ -998,17 +818,27 @@ OPolyglot::~OPolyglot()
 				&error);
 
 		if (!reply) {
-			OPOLYGLOT_ERROR(wxT("~OPolyglot Session.Close failed: %s"),error->message);
+			if(error->message)
+			{
+				OPOLYGLOT_ERROR(wxT("~OPolyglot Session.Close failed: %s"),error->message);
+			}
 			g_clear_error(&error);
 		} else
 		{
 			g_variant_unref(reply);
 		}
 		g_object_unref(busCopyClipboard);
+		busCopyClipboard = NULL;
 	}
 #endif
+	if(!IS_NULLPTR(pdfDoc))
+	{
+		FPDF_CloseDocument(static_cast<FPDF_DOCUMENT>(pdfDoc));
+	}
+	FPDF_DestroyLibrary();
 	delete LanguageFrom;
 	delete timerClipboardTranslation;
+	delete timerStartSimpleTranslation;
 }
 
 
@@ -1018,28 +848,45 @@ void OPolyglot::OnTimeCheckClipboard(wxTimerEvent& event)
 	if(flagCopyClipboardOnlyPortal)
 	{
 #ifdef __WXGTK__
-#if 0
-		try{
-			wxString value = portalReadClipboardText();
-			if(value != oldValueClipboard)
-			{
-				oldValueClipboard = value;
-				dataToTranslate = oldValueClipboard;
-			}
-		}catch(const std::exception& e)
+		if(portalClipboardIsClosed)
 		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeCheckClipboard Session clipboard is Closed %s"),portalCopySession);
 			timerClipboardTranslation->Stop();
 			checkClipboardTranslation->SetValue(false);
-			checkClipboardTranslation->Enable(false);
-			OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeCheckClipboard %s %s"),wxS("Error reading the clipboard on the portal."),e.what());
-			OPolyglotDialogError ode(this,_("Error reading the clipboard on the portal."));
+			if(!IS_NULLPTR(busCopyClipboard))
+			{
+				GError* error = nullptr;
+				GVariant* reply = g_dbus_connection_call_sync(
+						busCopyClipboard,
+						"org.freedesktop.portal.Desktop",
+						portalCopySession.utf8_str().data(),                     
+						"org.freedesktop.portal.Session",
+						"Close",
+						g_variant_new("()"),                   
+						G_VARIANT_TYPE("()"),                  
+						G_DBUS_CALL_FLAGS_NONE,
+						-1,
+						nullptr,
+						&error);
 
-		}
-#endif
-		if(portalClipboardValue != oldValueClipboard)
+				if (!reply) {
+					OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Session.Close failed: %s"),error->message);
+					g_clear_error(&error);
+				} else
+				{
+					g_variant_unref(reply);
+				}
+				g_object_unref(busCopyClipboard);
+				busCopyClipboard = NULL;
+			}
+			portalCopySession = wxEmptyString;
+		} else
 		{
-			oldValueClipboard = portalClipboardValue;
-			dataToTranslate = oldValueClipboard;
+			if(portalClipboardValue != oldValueClipboard)
+			{
+				oldValueClipboard = portalClipboardValue;
+				dataToTranslate = oldValueClipboard;
+			}
 		}
 #else
 #endif
@@ -1106,33 +953,316 @@ void OPolyglot::OnClipboardTranslation(wxCommandEvent& event)
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation(%s)"),OPOLYGLOT_BOOL_TO_STRING(checkClipboardTranslation->GetValue()));
 	if(checkClipboardTranslation->GetValue())
 	{
+		if(flagCopyClipboardOnlyPortal)
+		{
+#if __WXGTK__
+			OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation using portal for access to clipboard"));
+			GError* error = nullptr;
+			busCopyClipboard = g_bus_get_sync(G_BUS_TYPE_SESSION,NULL,&error);
+			if(!busCopyClipboard)
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Session bus: %s\n"),error->message);
+				checkClipboardTranslation->Enable(false);
+				g_error_free(error);
+			} else
+			{
+				gchar *uuid = g_uuid_string_random();
+				g_strdelimit(uuid,"-",'_');
+				const gchar *unique_name = g_dbus_connection_get_unique_name(busCopyClipboard);
+				gchar *sender = g_strdup(unique_name+1);
+				g_strdelimit(sender,".",'_');
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation %s %s"),sender,uuid);
+				GVariantBuilder options;
+				g_variant_builder_init(&options,G_VARIANT_TYPE("a{sv}"));
+				g_variant_builder_add(&options,"{sv}","handle_token",
+						g_variant_new_string(sender));
+				g_variant_builder_add(&options,"{sv}","session_handle_token",
+						g_variant_new_string(uuid));
+				g_free(sender);
+				g_free(uuid);
+				GError *err = nullptr;
+				GMainLoop *loop = g_main_loop_new(NULL,FALSE);
+				GVariant *reply = g_dbus_connection_call_sync(
+						busCopyClipboard,
+						"org.freedesktop.portal.Desktop",
+						"/org/freedesktop/portal/desktop",
+						"org.freedesktop.portal.RemoteDesktop",
+						"CreateSession",
+						g_variant_new("(a{sv})", &options),
+						G_VARIANT_TYPE("(o)"),
+						G_DBUS_CALL_FLAGS_NONE,
+						-1,
+						NULL,
+						&err);
+				if(reply)
+				{
+					const gchar *returned_path = nullptr;
+					g_variant_get(reply,"(&o)",&returned_path);
+					guint subscription_id = g_dbus_connection_signal_subscribe(
+							busCopyClipboard,
+							"org.freedesktop.portal.Desktop",
+							"org.freedesktop.portal.Request",
+							"Response",
+							returned_path,
+							NULL,
+							G_DBUS_SIGNAL_FLAGS_NONE,
+							on_create_session_response,
+							NULL,
+							NULL);
+					g_object_set_data(G_OBJECT(busCopyClipboard), "loop", loop);
+					g_main_loop_run(loop);
+					g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
+					g_variant_unref(reply);
+					g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+					reply = g_dbus_connection_call_sync(
+							busCopyClipboard,
+							"org.freedesktop.portal.Desktop",
+							"/org/freedesktop/portal/desktop",
+							"org.freedesktop.portal.Clipboard",
+							"RequestClipboard",
+							g_variant_new("(o@a{sv})",
+								portalCopySession.utf8_str().data(),
+								g_variant_builder_end(&options)),
+							G_VARIANT_TYPE("()"),
+							G_DBUS_CALL_FLAGS_NONE,
+							-1,
+							NULL,
+							&err);
+					if(reply)
+					{
+						g_variant_unref(reply);
+						uuid = g_uuid_string_random();
+						g_strdelimit(uuid,"-",'_');
+						g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
+						g_variant_builder_add(&options, "{sv}", "handle_token",
+								g_variant_new_string(uuid));
+						g_variant_builder_add(&options, "{sv}", "types",
+								g_variant_new_uint32(1 | 2));
+						g_free(uuid);
+						reply = g_dbus_connection_call_sync(
+								busCopyClipboard,
+								"org.freedesktop.portal.Desktop",
+								"/org/freedesktop/portal/desktop",
+								"org.freedesktop.portal.RemoteDesktop",
+								"SelectDevices",
+								g_variant_new("(o@a{sv})",
+									portalCopySession.utf8_str().data(),
+									g_variant_builder_end(&options)),
+								G_VARIANT_TYPE("(o)"),   /* повертається шлях Request */
+								G_DBUS_CALL_FLAGS_NONE,
+								-1,
+								NULL,
+								&err);
+						if(reply)
+						{
+							const gchar *returned_path = nullptr;
+							g_variant_get(reply,"(&o)",&returned_path);
+							bool status_select_device = false;
+							subscription_id = g_dbus_connection_signal_subscribe(
+									busCopyClipboard,
+									"org.freedesktop.portal.Desktop",
+									"org.freedesktop.portal.Request",
+									"Response",
+									returned_path,
+									NULL,
+									G_DBUS_SIGNAL_FLAGS_NONE,
+									on_select_device_response,
+									&status_select_device,
+									NULL);
+							g_object_set_data(G_OBJECT(busCopyClipboard),"loop",loop);
+							g_main_loop_run(loop);
+							g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
+							g_variant_unref(reply);
+							uuid = g_uuid_string_random();
+							g_strdelimit(uuid,"-",'_');
+							g_variant_builder_init(&options, G_VARIANT_TYPE("a{sv}"));
+							g_variant_builder_add(&options, "{sv}", "handle_token",
+									g_variant_new_string(uuid));
+							g_free(uuid);
+							wxString xid = wxEmptyString;
+							GdkDisplay *display = gdk_display_get_default();
+
+							if (GDK_IS_WAYLAND_DISPLAY(display)) {
+								OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation wayland "));
+							} else if (GDK_IS_X11_DISPLAY(display)) {
+								OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation X11/XWayland"));
+#ifdef GDK_WINDOWING_X11
+								GtkWidget* widget = GTK_WIDGET(this->GetHandle());
+
+								if (gtk_widget_get_realized(widget))
+								{
+									GdkWindow* gdkWindow = gtk_widget_get_window(widget);
+									if (gdkWindow)
+									{
+
+										GdkDisplay* display = gdk_window_get_display(gdkWindow);
+										if (GDK_IS_X11_DISPLAY(display))
+										{
+											xid = wxString::Format(wxT("x11:%lx"),GDK_WINDOW_XID(gdkWindow));
+										}
+									}
+								}
+
+#else
+#error					"Failed compiling create xid"
+#endif
+							}
+							OPOLYGLOT_MESSAGE(wxT("OPolyglot xid:%s"),xid);
+							reply = g_dbus_connection_call_sync(
+									busCopyClipboard,
+									"org.freedesktop.portal.Desktop",
+									"/org/freedesktop/portal/desktop",
+									"org.freedesktop.portal.RemoteDesktop",
+									"Start",
+									g_variant_new("(os@a{sv})",
+										portalCopySession.utf8_str().data(),
+										xid.utf8_str().data(),  
+										g_variant_builder_end(&options)),
+									G_VARIANT_TYPE("(o)"),
+									G_DBUS_CALL_FLAGS_NONE,
+									-1,
+									NULL,
+									&err);
+							if(reply)
+							{
+
+								const gchar *returned_path = nullptr;
+								g_variant_get(reply,"(&o)",&returned_path);
+								bool status_clipboard_enable = false;
+								OPOLYGLOT_MESSAGE(wxT("OPolyglot %s"),returned_path);
+								subscription_id = g_dbus_connection_signal_subscribe(
+										busCopyClipboard,
+										"org.freedesktop.portal.Desktop",
+										"org.freedesktop.portal.Request",
+										"Response",
+										returned_path,
+										NULL,
+										G_DBUS_SIGNAL_FLAGS_NONE,
+										on_start_response,
+										&status_clipboard_enable,
+										NULL);
+								g_object_set_data(G_OBJECT(busCopyClipboard),"loop",loop);
+								g_main_loop_run(loop);
+								g_dbus_connection_signal_unsubscribe(busCopyClipboard, subscription_id);
+								g_variant_unref(reply);
+								g_main_loop_unref(loop);
+								if(status_clipboard_enable)
+								{
+									portalClipboardIsClosed = false;
+									g_dbus_connection_signal_subscribe(
+											busCopyClipboard,
+											"org.freedesktop.portal.Desktop",
+											"org.freedesktop.portal.Clipboard",
+											"SelectionTransfer",
+											"/org/freedesktop/portal/desktop",
+											nullptr, // не фільтруємо за session_handle на рівні підписки
+											G_DBUS_SIGNAL_FLAGS_NONE,
+											on_selection_transfer_for_write_clipboard,
+											nullptr,
+											nullptr);
+									g_dbus_connection_signal_subscribe(
+											busCopyClipboard,
+											"org.freedesktop.portal.Desktop",
+											"org.freedesktop.portal.Clipboard",
+											"SelectionOwnerChanged",
+											"/org/freedesktop/portal/desktop",
+											nullptr,
+											G_DBUS_SIGNAL_FLAGS_NONE,
+											on_clipboard_selection_owner_changed,
+											nullptr,
+											nullptr);
+									g_dbus_connection_signal_subscribe(
+											busCopyClipboard,
+											"org.freedesktop.portal.Desktop",
+											"org.freedesktop.portal.Session",
+											"Closed",
+											portalCopySession.utf8_str().data(),
+											NULL,
+											G_DBUS_SIGNAL_FLAGS_NONE,
+											on_session_closed,
+											NULL,
+											NULL);
+
+									if(portalCopySession.IsEmpty())
+									{
+										OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Failed creating session"));
+										checkClipboardTranslation->Enable(false);
+										OPolyglotDialogError dlgErr(this,wxS("OPolyglot Failed creating session"));
+
+									}
+									OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation Session copy clipboard %s"),portalCopySession);
+								} else
+								{
+									OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Failed access to clipboard"));
+									checkClipboardTranslation->SetValue(false);
+									portalCopySession = wxEmptyString;
+								}
+							} else
+							{
+								OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Failed Start %s"),err->message);
+								checkClipboardTranslation->Enable(false);
+								portalCopySession = wxEmptyString;
+							}
+						} else
+						{
+							OPOLYGLOT_ERROR("OPolyglot::OnClipboardTranslation Failed SelectDevices %s",err->message);
+							checkClipboardTranslation->Enable(false);
+							portalCopySession = wxEmptyString;
+						}
+					} else
+					{
+						OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Failed RequestClipboard %s"),err->message);
+						checkClipboardTranslation->Enable(false);
+						portalCopySession = wxEmptyString;
+					}
+				} else
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Failed CreatedSession %s"),err->message);
+					checkClipboardTranslation->Enable(false);
+					portalCopySession = wxEmptyString;
+				}
+			}
+#else
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation not supported copy clipboard"));
+			OPolyglotDialogError dlgErr(this,wxS("OPolyglot not supported copy clipboard"));
+#endif
+		} else
+		{
+			OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClipboardTranslation available clipboard"));
+		}
 		timerClipboardTranslation->Start(1500);
 	} else
 	{
 		timerClipboardTranslation->Stop();
+#ifdef __WXGTK__
+		if(!IS_NULLPTR(busCopyClipboard))
+		{
+			GError* error = nullptr;
+			GVariant* reply = g_dbus_connection_call_sync(
+					busCopyClipboard,
+					"org.freedesktop.portal.Desktop",
+					portalCopySession.utf8_str().data(),                     
+					"org.freedesktop.portal.Session",
+					"Close",
+					g_variant_new("()"),                   
+					G_VARIANT_TYPE("()"),                  
+					G_DBUS_CALL_FLAGS_NONE,
+					-1,
+					nullptr,
+					&error);
+
+			if (!reply) {
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnClipboardTranslation Session.Close failed: %s"),error->message);
+				g_clear_error(&error);
+			} else
+			{
+				g_variant_unref(reply);
+			}
+			g_object_unref(busCopyClipboard);
+			busCopyClipboard = NULL;
+		}
+#endif
 	}
-}
-
-
-void OPolyglot::OnDocumentTranslator( wxCommandEvent& event )
-{
-	wxFileDialog
-		openFileDialog(this, _("Open pdf file"), wxGetHomeDir(), "",
-				"*.pdf", wxFD_OPEN|wxFD_FILE_MUST_EXIST);
-
-	if (openFileDialog.ShowModal() == wxID_CANCEL)
-	{
-		OPOLYGLOT_WARNING(wxT("OPolyglot::OnDocumentTranslator cancelled by user"));
-		return;     
-	}
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnDocumentTranslator(%s)"),openFileDialog.GetPath());
-	OPolyglotDocument *document = new OPolyglotDocument(this
-			,openFileDialog.GetPath()
-			,LanguageFrom->GetStringSelection()
-			,LanguageTo->GetStringSelection());
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglot::OnCloseDocumentTranslator,this);
-	wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW));
-	document->Show();
 }
 
 void OPolyglot::OnMenuSetup( wxCommandEvent& event )
@@ -1271,12 +1401,10 @@ void OPolyglot::ScanLanguageFrom()
 		config.Write(OPOLYGLOT_CONFIG_STRING_LANGUAGE_FROM,OPolyglotGetOriginalLanguage(this->LanguageFrom->GetStringSelection()));
 		buttonShowTranslator->Enable(true);
 		buttonCaptureScreen->Enable(true);
-		buttonOpenDocument->Enable(true);
 	} else
 	{
 		buttonShowTranslator->Enable(false);
 		buttonCaptureScreen->Enable(false);
-		buttonOpenDocument->Enable(false);
 	}
 	OPOLYGLOT_DEBUG(wxT("LanguageFrom %s %d"),this->LanguageFrom->GetStringSelection(),this->LanguageFrom->GetSelection());
 }
@@ -1300,12 +1428,10 @@ void OPolyglot::ScanLanguageTo()
 		config.Write(OPOLYGLOT_CONFIG_STRING_LANGUAGE_TO,OPolyglotGetOriginalLanguage(this->LanguageTo->GetStringSelection()));
 		buttonShowTranslator->Enable(true);
 		buttonCaptureScreen->Enable(true);
-		buttonOpenDocument->Enable(true);
 	} else
 	{
 		buttonShowTranslator->Enable(false);
 		buttonCaptureScreen->Enable(false);
-		buttonOpenDocument->Enable(false);
 	}
 
 }
@@ -1333,34 +1459,9 @@ void OPolyglot::OnFinishSetupLanguages(wxThreadEvent &event)
 	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglot::OnFinishSetupLanguages,this);
 	frameDownload->Destroy();
 	frameDownload = NULL;
-#if 0
-	ScanLanguageFrom();
-	ScanLanguageTo();
-#endif
 	wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW));
 }
 
-void OPolyglot::OnCloseDocumentTranslator(wxThreadEvent &event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnCloseDocumentTranslator"));
-
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglot::OnCloseDocumentTranslator,this);
-	wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW));
-
-}
-
-
-void OPolyglot::OnOpenTranslator( wxCommandEvent& event )
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnOpenTranslator"));
-	buttonCaptureScreen->Enable(false);
-	buttonShowTranslator->Enable(false);
-	if(IS_NULLPTR(frameTranslator))
-	{
-		frameTranslator = new OPolyglotTranslator(this,LanguageFrom->GetStringSelection(),LanguageTo->GetStringSelection());
-		frameTranslator->Show();
-	}
-}
 
 wxThread::ExitCode OPolyglot::Entry()
 {
@@ -1438,7 +1539,7 @@ wxThread::ExitCode OPolyglot::Entry()
 									static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
 							if(!pixBin)
 							{
-								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error banarization image %dx%d start pixThresholdToBinary"),w,h);
+								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error binarization image %dx%d start pixThresholdToBinary"),w,h);
 								pixBin = pixThresholdToBinary(pixd, 128);
 							}
 							pixDestroy(&pixd);
@@ -1504,8 +1605,142 @@ wxThread::ExitCode OPolyglot::Entry()
 				wxQueueEvent(this,event);
 			}
 			break;
+		case OPOLYGLOT_THREAD_TYPE_SIMPLE:
+			{
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate simple"));
+				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadSimpleTranslator,this);
+				wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()));
+				wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+				wxArrayString configs = OPolyglotCreateConfigsFromBergamot(codeLanguageFrom,codeLanguageTo);
+				wxString res = LibOPolyglotTranslator(dataForTranslate,configs);
+				wxThreadEvent *event = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH);
+				event->SetString(res);
+				wxQueueEvent(this,event);
+			}
+			break;
+		case OPOLYGLOT_THREAD_TYPE_PDF:
+			{
+				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate pdf"));
+				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadPDFTRanslator,this);
+				int x1,x2,y1,y2;
+				if(pdfStartBox.x < pdfEndBox.x)
+				{
+					x1 =pdfStartBox.x;
+					x2 =pdfEndBox.x;
+				} else
+				{
+					x1 = pdfEndBox.x;
+					x2 = pdfStartBox.x;
+				}
+				if(pdfStartBox.y < pdfEndBox.y)
+				{
+					y1 = pdfStartBox.y;
+					y2 = pdfEndBox.y;
+				} else
+				{
+					y1 = pdfEndBox.y;
+					y2 = pdfStartBox.y;
+				}
+				x1 += hScrollPDF->GetThumbPosition();
+				x2 += hScrollPDF->GetThumbPosition();
+				y1 += vScrollPDF->GetThumbPosition();
+				y2 += vScrollPDF->GetThumbPosition();
+				x1 -= pdfStartPage.x;
+				x2 -= pdfStartPage.x;
+				if(pageDocumentPDF.GetWidth() < x2)
+				{
+					x2 = pageDocumentPDF.GetWidth();
+				}
+				y1 -= pdfStartPage.y;
+				y2 -= pdfStartPage.y;
+				if(pageDocumentPDF.GetHeight() < y2)
+				{
+					y2 = pageDocumentPDF.GetHeight();
+				}
+				pdfStartBox = wxDefaultPosition;
+				wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
+				wxXmlDocument *xmlTranslate = new wxXmlDocument();
+				if(!xmlTranslate->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_WARNING(wxT("OPolyglot::Entry not load %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					wxXmlNode *root = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Texts"));
+					xmlTranslate->SetRoot(root);
+				}
+
+				FPDF_PAGE page = FPDF_LoadPage(static_cast<FPDF_DOCUMENT>(pdfDoc),currentPagePDF->GetValue()-1);
+				if(!page)
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed to load page %d"),currentPagePDF->GetValue()-1);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to load page"),currentPagePDF->GetValue()-1));
+					this->Destroy();
+					return (wxThread::ExitCode)0;
+				}
+				FPDF_BITMAP bitmap300 = FPDFBitmap_CreateEx(
+						FPDF_GetPageWidth(page)*300/72,
+						FPDF_GetPageHeight(page)*300/72,
+						FPDFBitmap_Gray,NULL,0);
+				FPDFBitmap_FillRect(bitmap300,0,0,
+						FPDF_GetPageWidth(page)*300/72,
+						FPDF_GetPageHeight(page)*300/72,
+						0xffffffff);
+				int pageStartX = x1*300*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection())/
+					(documentViewPDF->GetDPI().GetWidth()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection()));
+				int pageWidth = x2*300*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection())/
+					((documentViewPDF->GetDPI().GetWidth() )*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())) - pageStartX;
+				int pageStartY = y1*300*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection())/
+					(documentViewPDF->GetDPI().GetHeight()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection()));
+				int pageHeight = y2*300*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection())/
+					((documentViewPDF->GetDPI().GetHeight() )*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())) - pageStartY;
+				FPDF_RenderPageBitmap(bitmap300,page,0,0,FPDF_GetPageWidth(page)*300/72,FPDF_GetPageHeight(page)*300/72,0,FPDF_GRAYSCALE|FPDF_PRINTING);
+				uint8_t *data300 = static_cast<uint8_t *>(FPDFBitmap_GetBuffer(bitmap300));
+				OPOLYGLOT_DEBUG(wxT("OPolyglotDocument::Entry pixCreate(%dx%d)"),pageWidth,pageHeight);
+				PIX *pix = pixCreate(pageWidth,pageHeight,8);
+				PIX *pixFinish=NULL;
+				for(int iy = 0; iy < pageHeight;iy++)
+				{
+					int idy300 = (iy+pageStartY)*FPDFBitmap_GetStride(bitmap300);
+					l_uint32* dst_row = (l_uint32 *)pixGetData(pix) + iy*pixGetWpl(pix);
+					for(int ix = 0; ix < pageWidth;ix++)
+					{
+						SET_DATA_BYTE(dst_row,ix,data300[idy300+ix+pageStartX]);
+					}
+				}
+				FPDFBitmap_Destroy(bitmap300);
+				FPDF_ClosePage(page);
+				l_int32 tresh,fg_val,bg_val;
+				if(InvertColorOCRPDF->GetValue())
+				{
+					pixInvert(pix,pix);
+				}
+				if(pixSplitDistributionFgBg(pix,0.1f,1,&tresh,&fg_val,&bg_val,NULL) ==0 )
+				{
+				}
+				OPOLYGLOT_DEBUG(wxT("pixSplitDistributionFgBg tresh %d,fg_val %d,bg_val %d"),tresh,fg_val,bg_val);
+				pixFinish = pixSauvolaOnContrastNorm(pix,
+						static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
+				if(!pixFinish)
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error binarization image start pixThresholdToBinary"));
+					pixFinish = pixThresholdToBinary(pix, tresh);
+				}
+				pixDestroy(&pix);
+				wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(this->LanguageFrom->GetStringSelection()));
+				wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+				wxXmlNode *textNode = LibOPolyglotOCRAndTranslate(pixFinish,codeLanguageFrom,codeLanguageTo,OnlyOCRPDF->GetValue());
+				pixDestroy(&pixFinish);
+				xmlTranslate->GetRoot()->AddChild(textNode);
+
+				if(!xmlTranslate->Save(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+				{
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed to save changes %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to save changes"),currentPagePDF->GetValue()-1));
+				}
+				delete xmlTranslate;
+				wxQueueEvent(this,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH));
+			}
+			break;
 		default:
-			OPOLYGLOT_ERROR(wxT("OPolyglot::Entry unknown type %d"),typeThreadOPolyglot);
+			OPOLYGLOT_ERROR(wxT("OPolyglot::Entry unknown thread type:%d"),typeThreadOPolyglot);
 			break;
 	}
 	return (wxThread::ExitCode)0;
@@ -1516,7 +1751,8 @@ void OPolyglot::OnFinishThreadTranslator(wxThreadEvent& event)
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishThreadTranslator"));
 	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 	this->Enable(true);
-	viewTextTranslate->ViewTranslate();	
+	//viewTextTranslate->ViewTranslate();	
+	ViewTranslate();
 	progress->Finish();
 }
 
@@ -1531,54 +1767,14 @@ void OPolyglot::OnFinishThreadClipboardTranslator(wxThreadEvent& event)
 #ifdef __WXGTK__
 		portalClipboardValue = event.GetString();
 		oldValueClipboard = portalClipboardValue;
-		// options: { "mime_types": ["text/plain;charset=utf-8"] }
-		GVariantBuilder options;
-		g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
-		GError *error = NULL;
-
-		const gchar* mimeTypes[] = {
-			"text/plain;charset=utf-8",
-			nullptr
-		};
-
-		g_variant_builder_add(
-				&options,
-				"{sv}",
-				"mime_types",
-				g_variant_new_strv(mimeTypes, -1));
-
-		GVariant* reply = g_dbus_connection_call_sync(
-				busCopyClipboard,
-				"org.freedesktop.portal.Desktop",
-				"/org/freedesktop/portal/desktop",
-				"org.freedesktop.portal.Clipboard",
-				"SetSelection",
-				g_variant_new("(o@a{sv})",
-					portalCopySession.utf8_str().data(),
-					g_variant_builder_end(&options)),
-				nullptr, // відповідь — порожній tuple
-				G_DBUS_CALL_FLAGS_NONE,
-				-1,
-				nullptr,
-				&error);
-		if(!reply)
-		{
-			OPOLYGLOT_ERROR(wxT("OPolyglot::OnFinishThreadClipboardTranslator Failed  SetSelection: %s"),error->message);
-			timerClipboardTranslation->Stop();
-			checkClipboardTranslation->SetValue(false);
-			checkClipboardTranslation->Enable(false);
-			OPolyglotDialogError ode(this,wxString::Format(wxS("Failed SetSelection: %s"),error->message));
-			g_clear_error(&error);
-		} else
-		{
-			g_variant_unref(reply);
-		}
+		portalStartWriteClipboard();
 #endif
 	} else
 	{
 		if(wxTheClipboard->Open())
 		{
 			wxTheClipboard->SetData(new wxTextDataObject(event.GetString()));
+			oldValueClipboard = event.GetString();
 			wxTheClipboard->Close();
 		} else
 		{
@@ -1590,6 +1786,7 @@ void OPolyglot::OnFinishThreadClipboardTranslator(wxThreadEvent& event)
 		}
 	}
 
+	ViewTranslate();
 	timerClipboardTranslation->Start(1500);
 }
 
@@ -1644,7 +1841,7 @@ void OPolyglot::SetShow(bool flag)
 	OPOLYGLOT_MESSAGE(wxT("SetShow(%s) %s"),OPOLYGLOT_BOOL_TO_STRING(flag),OPOLYGLOT_BOOL_TO_STRING(this->IsShown()));
 	ScanLanguageFrom();
 	ScanLanguageTo();
-	viewTextTranslate->LoadXML();
+	LoadXML();
 	if(flag)
 	{
 
@@ -1654,7 +1851,6 @@ void OPolyglot::SetShow(bool flag)
 	} else
 	{
 		this->Show(false);
-		viewTextTranslate->Show(false);
 		flagShow = false;
 	}
 }
@@ -1707,248 +1903,568 @@ void OPolyglot::OnScreenshot(wxThreadEvent &event)
 	}
 }
 
-
-void OPolyglot::OnShowTranslation( wxCommandEvent& event )
+void OPolyglot::OnShowTranslator(wxCommandEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnShowTranslation"));
-	viewTextTranslate->Show(true);
-	viewTextTranslate->Raise();
-}
-
-void OPolyglot::OnCloseTranslator(wxThreadEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnCloseTranslator"));
-	frameTranslator->Destroy();
-	frameTranslator = NULL;
-	buttonCaptureScreen->Enable(true);
-	buttonShowTranslator->Enable(true);
-	this->SetFocus();
-}
-
-OPolyglotTranslator::OPolyglotTranslator(wxWindow *parent,wxString languageFrom,wxString languageTo) : GUIOPolyglotTranslator(parent)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator %s -> %s"),languageFrom,languageTo);
-	this->SetTitle(wxString::Format(wxT("OPolyglot %s"),_("translator")));
-#ifdef __WXMSW__
-	SetIcon(wxIcon("MAINICON"));
-	this->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE));
-#else
-	SetIcon(wxICON(icon));
-#endif
-	Bind(wxEVT_THREAD,&OPolyglotTranslator::OnThreadTranslatorFinish,this);
-	Bind(wxEVT_TIMER,&OPolyglotTranslator::OnStartTranslator,this);
-	startTranslation = new wxTimer(this);
-	wxBitmap copyIcon = wxArtProvider::GetBitmap(wxART_COPY,wxART_BUTTON);
-	wxBitmap rechangeIcon = wxArtProvider::GetBitmap(OPOLYGLOT_ART_RECHANGE,wxART_BUTTON,copyIcon.GetSize());
-	buttonCopy->SetBitmap(copyIcon);
-	buttonRechange->SetBitmap(rechangeIcon);
-	wxArrayString languages = OPolyglotGetTranslatedLanguages(OPolyglotGetInstalledLanguagesFrom());
-	languages.Sort(CompareLocaleNoCase);
-	LanguageFrom->Append(languages);
-	if(LanguageFrom->GetStrings().Index(languageFrom) != wxNOT_FOUND)
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnShowTranslator %s"),OPOLYGLOT_BOOL_TO_STRING(buttonShowTranslator->GetValue()));
+	if(buttonShowTranslator->GetValue())
 	{
-		LanguageFrom->Select(LanguageFrom->GetStrings().Index(languageFrom));
+		notebookTranslator->Show(true);
+		buttonShowTranslator->SetLabel(_("Hide"));
 	} else
 	{
-		LanguageFrom->Select(0);
+		notebookTranslator->Show(false);
+		buttonShowTranslator->SetLabel(_("Show Translator"));
 	}
-	languages = OPolyglotGetTranslatedLanguages(
-			OPolyglotGetInstalledLanguagesTo(
-				OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection())));
-	languages.Sort(CompareLocaleNoCase);
-	LanguageTo->Append(languages);
-	if(LanguageTo->GetStrings().Index(languageTo) != wxNOT_FOUND)
-	{
-		LanguageTo->Select(LanguageTo->GetStrings().Index(languageTo));
-	} else
-	{
-		LanguageTo->Select(0);
-	}
-	wxRect rect = parent->GetRect();
-	wxPoint pos = GetPosition();
-	pos.y = (rect.GetY()+rect.GetHeight()+5);
-	SetPosition(pos);
-	buttonCopy->Enable(false);
-	this->parent = parent;
-	configsTranslator = OPolyglotCreateConfigsFromBergamot(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()),OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+	MainVBox->Fit(this);
+	MainVBox->Layout();
+	//this->Layout();
 }
 
-OPolyglotTranslator::~OPolyglotTranslator()
+void OPolyglot::OnTextSource(wxCommandEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::~OPolyglotTranslator"));
-	if(startTranslation->IsRunning())
-	{
-		startTranslation->Stop();
-	}
-	delete startTranslation;
+	timerStartSimpleTranslation->Start(1500,wxTIMER_ONE_SHOT);
+	LanguageFrom->Enable(false);
+	LanguageTo->Enable(false);
+	buttonCopySimple->Enable(false);
 }
 
-void OPolyglotTranslator::OnClose(wxCloseEvent& event)
+void OPolyglot::OnTimeStartSimpleTranslation(wxTimerEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnClose"));
-	wxQueueEvent(parent,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_TRANSLATOR));
-}
-
-void OPolyglotTranslator::OnRechange(wxCommandEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnRechange"));
-	wxString oldLangFrom = LanguageFrom->GetStringSelection();
-	wxString oldLangTo = LanguageTo->GetStringSelection();
-	wxArrayString newLanguagesTo = OPolyglotGetTranslatedLanguages(
-			OPolyglotGetInstalledLanguagesTo(
-				OPolyglotGetOriginalLanguage(oldLangTo)));
-	newLanguagesTo.Sort(CompareLocaleNoCase);
-	if((newLanguagesTo.Index(oldLangFrom)==wxNOT_FOUND)||(LanguageFrom->GetStrings().Index(oldLangTo) == wxNOT_FOUND))
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnRechange not found \"%s -> %s\" in installed languages"),oldLangTo,oldLangFrom);
-		OPolyglotDialogError msg(this,wxString::Format(wxS("%s \"%s -> %s\""),_("Not found in installed languages"),oldLangTo,oldLangFrom));
-		return;
-	}
-	OPOLYGLOT_DEBUG(wxT("OPolyglotTranslator::OnRechange old languages \"%s -> %s\""),oldLangFrom,oldLangTo);
-	LanguageFrom->Select(LanguageFrom->GetStrings().Index(oldLangTo));
-	LanguageTo->Clear();
-
-	LanguageTo->Append(newLanguagesTo);
-	LanguageTo->Select(LanguageTo->GetStrings().Index(oldLangFrom));
-	buttonCopy->Enable(false);
-	if((IS_NULLPTR(GetThread()))||(!GetThread()->IsRunning()))
-	{
-		if(textTranslate->GetValue().Length() != 0)
-		{
-			textOriginal->SetValue(textTranslate->GetValue());
-		}
-	}
-	configsTranslator = OPolyglotCreateConfigsFromBergamot(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()),OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
-	buttonCopy->Enable(false);
-	buttonRechange->Enable(false);
-	startTranslation->Start(50,wxTIMER_ONE_SHOT);
-}
-
-void OPolyglotTranslator::OnLanguageFrom(wxCommandEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnLanguageFrom(%s)"),LanguageFrom->GetStringSelection());
-	wxString oldLangTo = LanguageTo->GetStringSelection();
-	LanguageTo->Clear();
-	wxArrayString languages = OPolyglotGetTranslatedLanguages(
-			OPolyglotGetInstalledLanguagesTo(
-				OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection())));
-	languages.Sort(CompareLocaleNoCase);
-	LanguageTo->Append(languages);
-	if(LanguageTo->GetStrings().Index(oldLangTo) != wxNOT_FOUND)
-	{
-		LanguageTo->Select(LanguageTo->GetStrings().Index(oldLangTo));
-	} else
-	{
-		LanguageTo->Select(0);
-	}
-	configsTranslator.Clear();
-	configsTranslator = OPolyglotCreateConfigsFromBergamot(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()),OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
-	if(textOriginal->GetValue().Length() != 0)
-	{
-		startTranslation->Start(50,wxTIMER_ONE_SHOT);
-	}
-
-}
-
-void OPolyglotTranslator::OnLanguageTo(wxCommandEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnLanguageTo(%s)"),LanguageTo->GetStringSelection());
-	configsTranslator = OPolyglotCreateConfigsFromBergamot(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()),OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
-	if(textOriginal->GetValue().Length() != 0)
-	{
-		startTranslation->Start(50,wxTIMER_ONE_SHOT);
-	}
-}
-
-wxThread::ExitCode OPolyglotTranslator::Entry()
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::Entry"));
-	wxString input =textOriginal->GetValue();
-	OPOLYGLOT_DEBUG(wxT("Start translator\n%s"),input);
-	wxString result = wxEmptyString;
-	if(!input.IsEmpty())
-	{
-		result = LibOPolyglotTranslator(input,configsTranslator);
-	}
-	wxThreadEvent *event = new wxThreadEvent();
-	if(((input.IsEmpty())&&(result.IsEmpty()))||(!result.IsEmpty()))
-	{
-		event->SetInt(0);
-	} else
-	{
-		//Error LibOPolyglotTranslator
-		event->SetInt(-1);
-	}
-	event->SetString(wxString(result));
-	wxQueueEvent(GetEventHandler(),event);
-	return (wxThread::ExitCode)0;
-}
-
-void OPolyglotTranslator::OnThreadTranslatorFinish(wxThreadEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnThreadTranslatorFinish"));
-	textOriginal->Enable(true);
-	textTranslate->Enable(true);
-	buttonRechange->Enable(true);
-	textTranslate->SetValue(wxT(""));
-	if(event.GetInt()!=0)
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnThreadTranslatorFinish return IsNull"));
-		OPolyglotDialogError msg(this,wxT("Error: \"OPolyglotTranslator\" return thread is error"));
-		return;
-	}
-	OPOLYGLOT_DEBUG(wxT("OPolyglotTranslator::OnThreadTranslatorFinish %s"),event.GetString());
-	textTranslate->SetValue(event.GetString());
-	if(0 < event.GetString().Length())
-	{
-		buttonCopy->Enable(true);
-	}
-}
-
-void OPolyglotTranslator::OnTextSource(wxCommandEvent& event) 
-{
-	startTranslation->Start(1500,wxTIMER_ONE_SHOT);
-	buttonCopy->Enable(false);
-	buttonRechange->Enable(false);
-}
-
-void OPolyglotTranslator::OnStartTranslator(wxTimerEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnStartTranslator configsTranslator.GetCount(%zu)"),configsTranslator.GetCount());
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnTimeStartSimpleTranslation"));
 	if((IS_NULLPTR(GetThread()))||(!(GetThread()->IsRunning())))
 	{
 		textTranslate->Enable(false);
 		textTranslate->SetValue(_("translation process..."));
+		typeThreadOPolyglot = OPOLYGLOT_THREAD_TYPE_SIMPLE;
+		dataForTranslate = textOriginal->GetValue();
+		timerClipboardTranslation->Stop();
+		if(dataForTranslate.IsEmpty())
+		{
+			return;
+		}
 		if(CreateThread(wxTHREAD_JOINABLE) != wxTHREAD_NO_ERROR)
 		{
-			OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnStartTranslator could not create the worker thread!"));
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeStartSimpleTranslation could not create the worker thread!"));
 			OPolyglotDialogError msg(this,_("Could not create the worker thread!"));
 			return;
 		}
-		OPOLYGLOT_DEBUG(wxT("OPolyglotTranslator::OnStartTranslator thread created"));
 		if(GetThread()->Run() != wxTHREAD_NO_ERROR)
 		{
-			OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnStartTranslator could not run the worker thread!"));
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnTimeStartSimpleTranslation could not run the worker thread!"));
 			OPolyglotDialogError msg(this,_("Could not run the worker thread!"));
 			return;
 		}
-		OPOLYGLOT_DEBUG(wxT("OPolyglotTranslator::OnStartTranslator thread runing"));
 	} else
 	{
-		startTranslation->Start(100,wxTIMER_ONE_SHOT);
+		timerStartSimpleTranslation->Start(100,wxTIMER_ONE_SHOT);
 	}
 }
 
-
-void OPolyglotTranslator::OnCopy( wxCommandEvent& event )
+void OPolyglot::OnFinishThreadSimpleTranslator(wxThreadEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("OPolyglotTranslator::OnCopy"));
-	if(wxTheClipboard->Open())
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishThreadSimpleTranslator"));
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadSimpleTranslator,this);
+	LanguageFrom->Enable(true);
+	LanguageTo->Enable(true);
+	if(!event.GetString().IsEmpty())
 	{
-		wxTheClipboard->SetData( new wxTextDataObject(textTranslate->GetValue()) );
-		wxTheClipboard->Close();
-	} else
+		buttonCopySimple->Enable(true);
+		textTranslate->Enable(true);
+		textTranslate->SetValue(event.GetString());
+	}
+	if(checkClipboardTranslation->GetValue())
 	{
-		OPOLYGLOT_ERROR(wxT("OPolyglotTranslator::OnCopy not open clipboard"));
+		timerClipboardTranslation->Start(1500);
 	}
 }
+
+void OPolyglot::OnDoubleClickViewTranslate(wxStyledTextEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnDoubleClickViewTranslate"));
+	wxString findId = wxEmptyString;
+	for(size_t i = 0; (i < ids.GetCount())&&findId.IsEmpty();++i)
+	{
+		if((ids.Item(i).GetStart() <= event.GetLine())&&(event.GetLine() < ids.Item(i).GetEnd()))
+		{
+			findId = ids.Item(i).GetId();
+		}
+	}
+	if(findId.IsEmpty())
+	{
+		OPOLYGLOT_DEBUG(wxT("OPolyglot::OnDoubleClickViewTranslate from line %d not find ID"),event.GetLine());
+	} else
+	{
+		OPOLYGLOT_DEBUG(wxT("OPolyglot::OnDoubleClickViewTranslate %d %s"),event.GetLine(),findId);
+		OPolyglotEditTranslating *edit=new OPolyglotEditTranslating(this,OPOLYGLOT_GET_XML_FILE_TRANSLATE,findId,event.GetLine()+1);
+		edit->Show(true);
+		this->Show(false);
+	}
+}
+
+
+void OPolyglot::LoadXML(int oldLineCount )
+{
+	int countLines = 0;
+	textViewTranslate->SetReadOnly(false);
+	textViewTranslate->AnnotationClearAll();
+	textViewTranslate->AnnotationSetVisible(wxSTC_ANNOTATION_STANDARD);
+	if(oldLineCount == -1)
+	{
+		oldLineCount = textViewTranslate->GetLineCount();
+		for(int i =0; i < textViewTranslate->GetLineCount();i++)
+		{
+			countLines += textViewTranslate->WrapCount(i);
+		}
+	} else
+	{
+
+		for(int  i = 0; i < oldLineCount-1;i++)
+		{
+			countLines += textViewTranslate->WrapCount(i);
+		}
+	}
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::LoadXML(%d) ids %zu"),oldLineCount,ids.GetCount());
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML old document %d visible lines %d"),textTranslate->GetLineCount(),countLines);
+	textViewTranslate->Clear();
+	textViewTranslate->ClearAll();
+	wxXmlDocument doc;
+	if(!doc.Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::LoadXML not load %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+		return;
+	}
+	if(!doc.GetRoot()->GetName().IsSameAs(wxT("Texts")))
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::LoadXML not valid root %s not \"Texts\n"),doc.GetRoot()->GetName());
+		return;
+	}
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML start GetLineCount(%d)"),textViewTranslate->GetLineCount());
+	ids.Clear();
+	int s = textViewTranslate->GetLineCount();
+	for(wxXmlNode *child = doc.GetRoot()->GetChildren();child;child = child->GetNext())
+	{
+		if(child->GetName().IsSameAs(wxT("Text")))
+		{
+			int start= textViewTranslate->GetTextLength();
+			int startLine = textViewTranslate->GetLineCount() -s;
+			if(child->GetAttribute(wxS("onlyOCR")).IsEmpty())
+			{
+				wxString value = child->GetAttribute(wxT("text"));
+				if(value.GetChar(value.Length()-1) != '\n')
+				{
+					value = wxString::Format(wxT("%s\n"),value);
+				}
+				textViewTranslate->AppendText(value);
+				int end = textViewTranslate->GetTextLength();
+				textViewTranslate->StartStyling(start);
+				textViewTranslate->SetStyling(end-start,STYLE_TRANSLATE);
+			} else
+			{
+				wxString value = child->GetAttribute(wxT("original"));
+				if(value.GetChar(value.Length()) != '\n')
+				{
+					value = wxString::Format(wxT("%s\n"),value);
+				}
+				textViewTranslate->AppendText(value);
+				int end = textViewTranslate->GetTextLength();
+				textViewTranslate->StartStyling(start);
+				textViewTranslate->SetStyling(end-start,STYLE_TRANSLATE);
+			}
+			int endLine = textViewTranslate->GetLineCount() - s;
+			if(!child->GetAttribute(wxS("id")).IsEmpty())
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML %s(%d,%d)"),child->GetAttribute(wxS("id")),startLine,endLine);
+				wxString id = child->GetAttribute(wxS("id"));
+				ids.Add(OPolyglotIdLine(id,startLine,endLine));
+			} else
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML WARNING not find id"));
+			}
+		}
+	}
+	if((countLines != 0)&&(oldLineCount < textViewTranslate->GetLineCount())&&(0 <= (oldLineCount-2)))
+	{
+		textViewTranslate->AnnotationSetText(oldLineCount-2,wxS("----------------------------------------------------"));
+		textViewTranslate->AnnotationSetStyle(oldLineCount-2,STYLE_NOT_TRANSLATE);
+		OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML oldLineCount-2 %d"),oldLineCount);
+
+	} else
+	{
+		countLines = 0;
+	}
+	if(textViewTranslate->GetLineCount() != 0)
+	{
+		buttonCopyTranslation->Enable(true);
+		buttonClearTranslation->Enable(true);
+	}
+	textViewTranslate->Update();
+	textViewTranslate->SetFirstVisibleLine(countLines);
+	textViewTranslate->SetReadOnly(true);
+	textViewTranslate->Update();
+}
+
+void OPolyglot::ViewTranslate()
+{
+	LoadXML();
+	notebookTranslator->SetSelection(1);
+	if(!buttonShowTranslator->GetValue())
+	{
+		buttonShowTranslator->SetValue(true);
+		wxQueueEvent(this->buttonShowTranslator,new wxCommandEvent(wxEVT_TOGGLEBUTTON,buttonShowTranslator->GetId()));
+	}
+}
+
+void OPolyglot::OnFinishEditingTranslate(wxThreadEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishEditingTranslate"));
+	this->Show(true);
+	LoadXML(event.GetInt());
+}
+
+void OPolyglot::OnOpenPDF(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnOpenPDF"));
+	wxFileDialog
+		openFileDialog(this, _("Open pdf file"), wxGetHomeDir(), "",
+				"*.pdf", wxFD_OPEN|wxFD_FILE_MUST_EXIST);
+
+	if (openFileDialog.ShowModal() == wxID_CANCEL)
+	{
+		OPOLYGLOT_WARNING(wxT("OPolyglot::OnOpenPDF cancelled by user"));
+		return;     
+	}
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnOpenPDF(%s)"),openFileDialog.GetPath());
+	FPDF_DOCUMENT doc = FPDF_LoadDocument(openFileDialog.GetPath(),nullptr);
+	if(!doc)
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::OnOpenPDF error load %s"),openFileDialog.GetPath());
+		OPolyglotDialogError ode(this,wxString::Format(wxT("%s %s"),_("Error loading PDF file"),openFileDialog.GetPath()));
+		pdfDoc = nullptr;
+		return;
+	}
+	pdfDoc = static_cast<void *>(doc);
+	allCountPagePDF->SetLabel(wxString::Format(wxT("%d"),FPDF_GetPageCount(static_cast<FPDF_DOCUMENT>(pdfDoc))));
+	currentPagePDF->SetRange(1,FPDF_GetPageCount(static_cast<FPDF_DOCUMENT>(pdfDoc)));
+	currentPagePDF->SetValue(1);
+	documentViewPDF->Bind( wxEVT_LEFT_DOWN,  &OPolyglot::OnLeftDownPDF , this );
+	documentViewPDF->Bind( wxEVT_LEFT_UP,  &OPolyglot::OnStartTranslatePDF, this );
+	documentViewPDF->Bind( wxEVT_MOTION, &OPolyglot::OnMotionPDF , this );
+	documentViewPDF->Bind( wxEVT_MOUSEWHEEL,  &OPolyglot::OnMouseWheelPDF , this );
+	documentViewPDF->SendSizeEvent();
+	currentPagePDF->Show(true);
+	staticTextOf->Show(true);
+	allCountPagePDF->Show(true);
+	DocumentZoomPDF->Show(true);
+	InvertColorOCRPDF->Show(true);
+	OnlyOCRPDF->Show(true);
+	PdfToolBar->Layout();
+}
+
+
+void OPolyglot::OnPaintPDF(wxPaintEvent& event)
+{
+	//OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnPaintPDF"));
+	if(IS_NULLPTR(pdfDoc))
+	{
+		return;
+	}
+	wxMutexLocker lock(mutexPaintPDF);
+	wxAutoBufferedPaintDC dc(documentViewPDF);
+	dc.SetBackground(wxColour(128,128,128));
+	dc.Clear();
+	int w,h;
+	w = pageDocumentPDF.GetWidth();
+	h = pageDocumentPDF.GetHeight();
+	if(documentViewPDF->GetSize().GetWidth() < w)
+	{
+		w = documentViewPDF->GetSize().GetWidth();
+		pdfStartPage = wxPoint(0,pdfStartPage.y);
+		pdfEndPage = wxPoint(w,pdfEndPage.y);
+	} else
+	{
+		pdfStartPage = wxPoint((documentViewPDF->GetSize().GetWidth()-w)/2,pdfStartPage.y);
+		pdfEndPage = wxPoint(pdfStartPage.x + w,pdfEndPage.y);
+	}
+	if(documentViewPDF->GetSize().GetHeight() < h)
+	{
+		h = documentViewPDF->GetSize().GetHeight();
+		pdfStartPage = wxPoint(pdfStartPage.x,0);
+		pdfEndPage = wxPoint(pdfEndPage.x,h);
+	} else
+	{
+		pdfStartPage = wxPoint(pdfStartPage.y,(documentViewPDF->GetSize().GetHeight()-h)/2);
+		pdfEndPage = wxPoint(pdfEndPage.x,pdfStartPage.y+h);
+	}
+	wxMemoryDC memDC(pageDocumentPDF);
+	dc.Blit(pdfStartPage.x,pdfStartPage.y,w,h,&memDC,hScrollPDF->GetThumbPosition(),vScrollPDF->GetThumbPosition(),wxCOPY,false,-1,-1);
+	if(pdfStartBox.x != -1)
+	{
+		wxColour col;
+		//dc.GetPixel(startBoxX,startBoxY,&col);
+		//col.Set(~col.GetRed(),~col.GetGreen(),~col.GetBlue());
+		col.Set(118,184,42);
+		wxPen pen(col,2,wxPENSTYLE_SHORT_DASH);
+		dc.SetPen(pen);
+		wxPoint screenPos = documentViewPDF->ScreenToClient(wxGetMousePosition());
+		int x1,x2,y1,y2;
+		if(screenPos.x < pdfStartBox.x)
+		{
+			x1 = screenPos.x;
+			x2 = pdfStartBox.x;
+		} else
+		{
+			x1 = pdfStartBox.x;
+			x2 = screenPos.x;
+		}
+		if(screenPos.y < pdfStartBox.y)
+		{
+			y1 = screenPos.y;
+			y2 = pdfStartBox.y;
+		} else
+		{
+			y1 = pdfStartBox.y;
+			y2 = screenPos.y;
+		}
+		if(pdfEndPage.x < x2)
+		{
+			x2 = pdfEndPage.x;
+		}
+		if(pdfEndPage.y < y2)
+		{
+			y2 = pdfEndPage.y;
+		}
+		dc.DrawLine(x1,y1,x2,y1);
+		dc.DrawLine(x2,y1,x2,y2);
+		dc.DrawLine(x2,y2,x1,y2);
+		dc.DrawLine(x1,y2,x1,y1);
+	}
+}
+
+void OPolyglot::OnVScrollPDF(wxScrollEvent& event)
+{
+	documentViewPDF->Refresh();
+}
+
+void OPolyglot::OnHScrollPDF(wxScrollEvent& event) 
+{
+	documentViewPDF->Refresh();
+}
+
+void OPolyglot::OnLeftDownPDF(wxMouseEvent& event)
+{
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnLeftDownPDF %d %d"),event.GetX(),event.GetY());
+	if((pdfStartPage.x<= event.GetX())&&
+			(event.GetX() <= pdfEndPage.x)&&
+			(pdfStartPage.y <= event.GetY())&&
+			(event.GetY() <= pdfEndPage.y))
+	{
+		this->SetCursor(wxCURSOR_SIZING );
+		pdfStartBox = wxPoint(event.GetX(),event.GetY());
+	}
+}
+
+void OPolyglot::OnStartTranslatePDF(wxMouseEvent& event)
+{
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnStartTranslatePDF start %d %d, event %d %d"),startBoxXPDF,startBoxYPDF,event.GetX(),event.GetY());
+	pdfEndBox = wxPoint(event.GetX(),event.GetY());
+	if(pdfStartBox.x == -1)
+	{
+		return;
+	}
+	if(pdfEndBox.x <= pdfStartBox.x)
+	{
+		if((pdfStartBox.x- pdfEndBox.x) < 50)
+		{
+			this->SetCursor(wxCURSOR_ARROW);
+			pdfStartBox = wxDefaultPosition;
+			documentViewPDF->Refresh();
+			return;
+		}
+	} else
+	{
+		if((pdfEndBox.x -pdfStartBox.x) < 50)
+		{
+			this->SetCursor(wxCURSOR_ARROW);
+			pdfStartBox = wxDefaultPosition;
+			documentViewPDF->Refresh();
+			return;
+		}
+	}
+	if(pdfEndBox.y <= pdfStartBox.y)
+	{
+		if((pdfStartBox.y - pdfEndBox.y)<10)
+		{
+			this->SetCursor(wxCURSOR_ARROW);
+			pdfStartBox = wxDefaultPosition;
+			documentViewPDF->Refresh();
+			return;
+		}
+	} else
+	{
+		if((pdfEndBox.y - pdfStartBox.y)<10)
+		{
+			this->SetCursor(wxCURSOR_ARROW);
+			pdfStartBox = wxDefaultPosition;
+			documentViewPDF->Refresh();
+			return;
+		}
+	}
+	documentViewPDF->Unbind( wxEVT_LEFT_DOWN,  &OPolyglot::OnLeftDownPDF , this );
+	documentViewPDF->Unbind( wxEVT_LEFT_UP,  &OPolyglot::OnStartTranslatePDF , this );
+	documentViewPDF->Unbind( wxEVT_MOTION, &OPolyglot::OnMotionPDF , this );
+	documentViewPDF->Unbind( wxEVT_MOUSEWHEEL,  &OPolyglot::OnMouseWheelPDF , this );
+	currentPagePDF->Enable(false);
+	vScrollPDF->Enable(false);
+	hScrollPDF->Enable(false);
+	currentPagePDF->Enable(false);
+	LanguageFrom->Enable(false);
+	LanguageTo->Enable(false);
+	buttonCaptureScreen->Enable(false);
+
+	this->SetWindowStyle(this->GetWindowStyle() & (~((long)wxSTAY_ON_TOP)));
+	OPOLYGLOT_DEBUG(wxT("OPolyglotDocument::OnStartTranslate %d %d %d"),currentPagePDF->GetValue()-1,event.GetX(),event.GetY());
+	this->SetCursor(wxCURSOR_ARROW);
+	documentViewPDF->Refresh();
+	typeThreadOPolyglot = OPOLYGLOT_THREAD_TYPE_PDF;
+	progress = new OPolyglotDialogProgress(this,_("Translating..."));
+	progress->Show();
+	timerClipboardTranslation->Stop();
+	if (CreateThread(wxTHREAD_JOINABLE) != wxTHREAD_NO_ERROR)
+	{
+		OPOLYGLOT_ERROR("OPolyglot::OnStartTranslatePDF Could not create the worker thread!");
+		OPolyglotDialogError msg(this,_("Could not create the worker thread!"));
+		return;
+	}
+
+	if (GetThread()->Run() != wxTHREAD_NO_ERROR)
+	{
+		OPOLYGLOT_ERROR("OPolyglot::OnStartTranslatePDF Could not run the worker thread!");
+		OPolyglotDialogError msg(this,_("Could not run the worker thread!"));
+		return;
+	}
+}
+
+void OPolyglot::OnMotionPDF(wxMouseEvent& event)
+{
+	if(pdfStartBox.x != -1)
+	{
+		documentViewPDF->Refresh();
+	}
+}
+
+void OPolyglot::OnMouseWheelPDF(wxMouseEvent& event)
+{
+	vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()+-1*event.GetWheelRotation()/10);
+	documentViewPDF->Refresh();
+}
+
+void OPolyglot::OnRenderPagePDF(wxSizeEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnRenderPagePDF"));
+	if(IS_NULLPTR(pdfDoc))
+	{
+		return;
+	}
+	int pageNumber = currentPagePDF->GetValue()-1;
+	FPDF_DOCUMENT doc = static_cast<FPDF_DOCUMENT>(pdfDoc);
+	FPDF_PAGE page = FPDF_LoadPage(doc,pageNumber);
+	if(!page)
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglot::OnRenderPagePDF failed to load page %d"),pageNumber);
+		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to load page"),pageNumber));
+		this->Destroy();
+		return;
+	}
+	int width = FPDF_GetPageWidth(page)*documentViewPDF->GetDPI().GetWidth()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())/
+		(72*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection()));
+	int height = FPDF_GetPageHeight(page)*documentViewPDF->GetDPI().GetHeight()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())/
+		(72*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection()));
+	bool flagLayout = hScrollPDF->IsShown() != (documentViewPDF->GetSize().GetWidth() < width);
+	hScrollPDF->Show(documentViewPDF->GetSize().GetWidth() < width);
+	hScrollPDF->SetScrollbar(0,documentViewPDF->GetSize().GetWidth(),width,documentViewPDF->GetSize().GetWidth(),true);
+	if(flagLayout)
+	{
+		vBoxPDF2->Layout();
+		this->Layout();
+	}
+	flagLayout = vScrollPDF->IsShown() != (documentViewPDF->GetSize().GetHeight() < height);
+	vScrollPDF->Show(documentViewPDF->GetSize().GetHeight() < height);
+	vScrollPDF->SetScrollbar(0,documentViewPDF->GetSize().GetHeight(),height,documentViewPDF->GetSize().GetHeight(),true);
+	if(flagLayout)
+	{
+		hBoxPDF->Layout();
+		this->Layout();
+	}
+	pdfStartBox = wxDefaultPosition;
+	FPDF_BITMAP bitmap = FPDFBitmap_CreateEx(width,height,FPDFBitmap_BGR,NULL,0);
+	FPDFBitmap_FillRect(bitmap,0,0,width,height,0xffffffff);
+	FPDF_RenderPageBitmap(bitmap,page,0,0,width,height,0,FPDF_ANNOT | FPDF_LCD_TEXT);
+	uint8_t *buffer = static_cast<uint8_t *>(FPDFBitmap_GetBuffer(bitmap));
+	wxImage image(width,height,true);
+	uint8_t *dataImage = image.GetData();
+	for(int iy = 0; iy < height;iy++)
+	{
+		for(int ix = 0; ix < width;ix++)
+		{
+
+			int idSrc = iy*FPDFBitmap_GetStride(bitmap)+ix*3;
+			int idDst = (iy*width+ix)*3;
+			dataImage[idDst] = buffer[idSrc+2];		//R
+			dataImage[idDst+1] = buffer[idSrc+1];	//G
+			dataImage[idDst+2] = buffer[idSrc];		//B
+		}
+	}
+	pageDocumentPDF = wxBitmap(image);
+	FPDFBitmap_Destroy(bitmap);
+	FPDF_ClosePage(page);
+	documentViewPDF->Refresh();
+	event.Skip();
+}
+
+
+void OPolyglot::OnSetCurrentPagePDF(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnSetCurrentPagePDF(%d)"),currentPagePDF->GetValue());
+	documentViewPDF->SendSizeEvent();
+}
+
+
+void OPolyglot::OnDocumentZoomPDF(wxCommandEvent& event) 
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnDocumentZoomPDF %s"),DocumentZoomPDF->GetStringSelection());
+	documentViewPDF->SendSizeEvent();
+}
+
+void OPolyglot::OnFinishThreadPDFTRanslator(wxThreadEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishThreadPDFTRanslator"));
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadPDFTRanslator,this);
+	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
+	if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP,OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP_DEFAULT))
+	{
+		this->SetWindowStyle(this->GetWindowStyle()|wxSTAY_ON_TOP);
+	} else
+	{
+		this->SetWindowStyle(this->GetWindowStyle() & (~((long)wxSTAY_ON_TOP)));
+	}
+	documentViewPDF->DeletePendingEvents();
+	wxYield();
+	documentViewPDF->Bind( wxEVT_LEFT_DOWN,  &OPolyglot::OnLeftDownPDF , this );
+	documentViewPDF->Bind( wxEVT_LEFT_UP,  &OPolyglot::OnStartTranslatePDF, this );
+	documentViewPDF->Bind( wxEVT_MOTION, &OPolyglot::OnMotionPDF , this );
+	documentViewPDF->Bind( wxEVT_MOUSEWHEEL,  &OPolyglot::OnMouseWheelPDF , this );
+	currentPagePDF->Enable(true);
+	vScrollPDF->Enable(true);
+	hScrollPDF->Enable(true);
+	LanguageFrom->Enable(true);
+	LanguageTo->Enable(true);
+	buttonCaptureScreen->Enable(true);
+	progress->Finish();
+	ViewTranslate();
+	if(checkClipboardTranslation->GetValue())
+	{
+		timerClipboardTranslation->Start(1500);
+	}
+	this->Refresh();
+}
+
