@@ -281,7 +281,11 @@ void OPolyglotSettings::OnSauvolaMindiff( wxSpinEvent& event )
 void OPolyglotSettings::OnClose( wxCloseEvent& event )
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotSettings::OnClose"));
-	wxQueueEvent(handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP));
+	if(!IS_NULLPTR(handler))
+	{
+		wxQueueEvent(handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
+	}
+	this->Destroy();
 }
 
 void OPolyglotSettings::OnAdditionalLanguage(wxCommandEvent& event)
@@ -404,7 +408,7 @@ void OPolyglotSettings::OnEnablePostprocessing( wxCommandEvent& event )
 void OPolyglotSettings::OnRulesPreprocessing( wxCommandEvent& event )
 {
 	OPOLYGLOT_MESSAGE(wxT("OnRulesPreprocessing "));
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotSettings::OnRulesPreprocessingFinish,this);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotSettings::OnRulesPreprocessingFinish,this);
 	listRules = new OPolyglotListProcessingRules(this,wxS("RulesPreProcessing"));
 	this->Show(false);
 }
@@ -412,7 +416,7 @@ void OPolyglotSettings::OnRulesPreprocessing( wxCommandEvent& event )
 void OPolyglotSettings::OnRulesPreprocessingFinish(wxThreadEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OnRulesPostprocessingFinish"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotSettings::OnRulesPreprocessingFinish,this);
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotSettings::OnRulesPreprocessingFinish,this);
 	delete listRules;
 	listRules = NULL;
 	this->Show(true);
@@ -421,7 +425,7 @@ void OPolyglotSettings::OnRulesPreprocessingFinish(wxThreadEvent& event)
 void OPolyglotSettings::OnRulesPostprocessing( wxCommandEvent& event )
 {
 	OPOLYGLOT_MESSAGE(wxT("OnRulesPostprocessing "));
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotSettings::OnRulesPostprocessingFinish,this);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotSettings::OnRulesPostprocessingFinish,this);
 	listRules = new OPolyglotListProcessingRules(this,wxS("RulesPostProcessing"));
 	this->Show(false);
 }
@@ -429,7 +433,7 @@ void OPolyglotSettings::OnRulesPostprocessing( wxCommandEvent& event )
 void OPolyglotSettings::OnRulesPostprocessingFinish(wxThreadEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OnRulesPostprocessingFinish"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotSettings::OnRulesPostprocessingFinish,this);
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotSettings::OnRulesPostprocessingFinish,this);
 	delete listRules;
 	listRules = NULL;
 	this->Show(true);

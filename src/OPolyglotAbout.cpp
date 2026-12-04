@@ -16,6 +16,7 @@
 
 
 #include "OPolyglotAbout.h"
+#include "OPolyglotEvent.h"
 #include "Utils.h"
 #ifndef __WXMSW__
 #include "../res/icon.xpm"
@@ -37,6 +38,7 @@ OPolyglotAbout::OPolyglotAbout(wxWindow* parent) : GUIAbout(parent)
 	readmeOpolyglot->Bind(wxEVT_HTML_LINK_CLICKED,&OPolyglotAbout::OnLinkClicked,this);	
 	labelOpolyglot->SetLabel(wxString::Format(wxT("OPolyglot %s %s %s"),_("version"),OPOLYGLOT_VERSION,wxEmptyString));
 	licensesOpolyglot->LoadFile(OPOLYGLOT_LICENSES_FILE);
+	this->parent = parent;
 	wxString md = wxEmptyString;
 	wxTextFile file(OPOLYGLOT_README);
 	if(file.Open())
@@ -60,6 +62,7 @@ OPolyglotAbout::OPolyglotAbout(wxWindow* parent) : GUIAbout(parent)
 OPolyglotAbout::~OPolyglotAbout()
 {
 	OPOLYGLOT_MESSAGE(wxT("~OPolyglotAbout"));
+	wxQueueEvent(this->parent,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
 }
 
 

@@ -211,7 +211,7 @@ void OPolyglotFullscreenFrame::OnCharHook(wxKeyEvent& event)
 		OPOLYGLOT_MESSAGE(wxT("OPolyglotFullscreenFrame::OnCharHook(WXK_ESCAPE)"));
 		OPOLYGLOT_DEBUG(wxT("OnCharHook(WXK_ESCAPE)"));
 		delete nodeScreenshot;
-		wxThreadEvent *ev = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_OCR_START);
+		wxThreadEvent *ev = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 		ev->SetString(wxEmptyString);
 		wxQueueEvent(parent,ev);
 		this->Destroy();
@@ -256,7 +256,7 @@ void OPolyglotFullscreenFrame::OnCharHook(wxKeyEvent& event)
 		doc.SetRoot(nodeScreenshot);
 		doc.Save(so);
 		OPOLYGLOT_MESSAGE(wxT("OPolyglotFullscreenFrame::OnCharHook(WXK_RETURN)"));
-		wxThreadEvent *ev = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_OCR_START);
+		wxThreadEvent *ev = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 		ev->SetString(wxString(s));
 		wxQueueEvent(parent,ev);
 		this->Destroy();

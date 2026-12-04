@@ -51,9 +51,11 @@ class MainOPolyglot: public wxApp
 		static wxString GetLastLog(wxString& lastError);
 		~MainOPolyglot();
 	protected:
+#if 0
 		void OnSetup(wxThreadEvent& event);
 		void OnSetupFinish(wxThreadEvent& event);
 		void OnAbout(wxThreadEvent& event);
+#endif
 		void OnExitProgramm(wxThreadEvent& event);
 		void OnShow(wxThreadEvent& event);
 		void OnHide(wxThreadEvent& event);
@@ -61,10 +63,12 @@ class MainOPolyglot: public wxApp
 		//static MainOPolyglot 	*currentMainOPolyglot;
 		wxSingleInstanceChecker *singleRun;
 		OPolyglotTaskBar	*taskBar = NULL;
+#if 0
 		OPolyglotSettings *frameSetup = NULL;
+#endif
 		OPolyglot *frame = NULL;
 		wxLocale locale;
-#if OPOLYGLOT_DEBUG_ENABLED == 0
+#ifdef OPOLYGLOT_DEBUG_ENABLED
 		std::streambuf* oldCoutBuf = nullptr;
 	    std::streambuf* oldCerrBuf = nullptr;
 		OPolyglotStreamBufTOwxLog* coutRedirect = nullptr;

@@ -20,7 +20,8 @@
 
 class OPolyglotAbout : public GUIAbout
 {
-
+	private:
+		wxWindow *parent;
 	public:
 		OPolyglotAbout(wxWindow *parent);
 		~OPolyglotAbout();

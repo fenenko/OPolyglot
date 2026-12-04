@@ -272,7 +272,7 @@ version-header:
 	cat $(VERSION_FILE)
 
 	
-build: version-header bin build/obj build/obj/MainOPolyglot.o build/obj/GuiOPolyglot.o build/obj/OPolyglot.o build/obj/OPolyglotDownload.o build/obj/OPolyglotSettings.o build/obj/Utils.o build/obj/OPolyglotFullscreenFrame.o build/obj/OPolyglotEvent.o build/obj/OPolyglotTaskBar.o build/obj/OPolyglotProcessingRules.o build/obj/OPolyglotAbout.o build/obj/LibOPolyglot.o build/obj/OPolyglotDocument.o build/obj/OPolyglotDebug.o build/obj/OPolyglotViewTextTranslate.o build/obj/OPolyglotEditTranslating.o build/obj/OPolyglotDialogError.o linuxdeploy-plugin-gtk.sh linuxdeploy-x86_64.AppImage
+build: version-header bin build/obj build/obj/MainOPolyglot.o build/obj/GuiOPolyglot.o build/obj/OPolyglot.o build/obj/OPolyglotDownload.o build/obj/OPolyglotSettings.o build/obj/Utils.o build/obj/OPolyglotFullscreenFrame.o build/obj/OPolyglotEvent.o build/obj/OPolyglotTaskBar.o build/obj/OPolyglotProcessingRules.o build/obj/OPolyglotAbout.o build/obj/LibOPolyglot.o build/obj/OPolyglotDebug.o build/obj/OPolyglotEditTranslating.o build/obj/OPolyglotDialogError.o linuxdeploy-plugin-gtk.sh linuxdeploy-x86_64.AppImage
 	cp res/cacert.pem bin
 ifdef MINGW
 	@echo "USING MINGW"
@@ -372,17 +372,8 @@ build/obj/OPolyglotAbout.o: src/OPolyglotAbout.cpp src/OPolyglotAbout.h
 build/obj/OPolyglot.o: src/OPolyglot.cpp src/OPolyglot.h
 	$(CPP) -Wall $(WX_CFLAGS) $(GIO2_CFLAGS) $(PDFIUM_INC) $(OPTIONS) $(DEBUG_OPTIONS) -c src/OPolyglot.cpp -o build/obj/OPolyglot.o
 
-
-build/obj/OPolyglotDocument.o: src/OPolyglotDocument.cpp src/OPolyglotDocument.h
-	$(CPP) -Wall $(WX_CFLAGS) $(PDFIUM_INC) $(OPTIONS) $(DEBUG_OPTIONS) -c src/OPolyglotDocument.cpp -o build/obj/OPolyglotDocument.o
-
-
 build/obj/OPolyglotDebug.o: src/OPolyglotDebug.cpp src/OPolyglotDebug.h
 	$(CPP) -Wall $(WX_CFLAGS) $(TESSERACT_CFLAGS) $(OPTIONS) $(DEBUG_OPTIONS) -c src/OPolyglotDebug.cpp -o build/obj/OPolyglotDebug.o
-
-build/obj/OPolyglotViewTextTranslate.o: src/OPolyglotViewTextTranslate.cpp src/OPolyglotViewTextTranslate.h
-	$(CPP) -Wall $(WX_CFLAGS) $(OPTIONS) $(DEBUG_OPTIONS) -c src/OPolyglotViewTextTranslate.cpp -o build/obj/OPolyglotViewTextTranslate.o
-
 
 build/obj/OPolyglotEditTranslating.o: src/OPolyglotEditTranslating.cpp src/OPolyglotEditTranslating.h
 	$(CPP) -Wall $(WX_CFLAGS) $(OPTIONS) $(DEBUG_OPTIONS) -c src/OPolyglotEditTranslating.cpp -o build/obj/OPolyglotEditTranslating.o

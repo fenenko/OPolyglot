@@ -45,20 +45,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 
 	bSizer38->Add( 0, 0, 2, wxALL|wxEXPAND, 5 );
 
-	buttonShowTranslator = new wxButton( panelMain, wxID_ANY, _("Open Translator"), wxDefaultPosition, wxDefaultSize, 0 );
-	buttonShowTranslator->SetToolTip( _("Open text translator") );
-
-	bSizer38->Add( buttonShowTranslator, 0, wxALL, 5 );
-
-	m_staticline5 = new wxStaticLine( panelMain, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
-	bSizer38->Add( m_staticline5, 0, wxEXPAND | wxALL, 5 );
-
-	buttonViewResult = new wxButton( panelMain, wxID_ANY, _("Show Translation"), wxDefaultPosition, wxDefaultSize, 0 );
-	buttonViewResult->SetToolTip( _("View screen translation results") );
-
-	bSizer38->Add( buttonViewResult, 0, wxALL, 5 );
-
-	checkClipboardTranslation = new wxCheckBox( panelMain, wxID_ANY, _("Clipboard Translation"), wxDefaultPosition, wxDefaultSize, 0 );
+	checkClipboardTranslation = new wxCheckBox( panelMain, wxID_ANY, _("Clipboard Translate"), wxDefaultPosition, wxDefaultSize, 0 );
 	bSizer38->Add( checkClipboardTranslation, 0, wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
 	buttonCaptureScreen = new wxButton( panelMain, wxID_ANY, _("Screen Translator"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -66,10 +53,11 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 
 	bSizer38->Add( buttonCaptureScreen, 0, wxALL, 5 );
 
-	buttonOpenDocument = new wxButton( panelMain, wxID_ANY, _("Document Translator"), wxDefaultPosition, wxDefaultSize, 0 );
-	buttonOpenDocument->SetToolTip( _("PDF Document Translation") );
+	m_staticline5 = new wxStaticLine( panelMain, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
+	bSizer38->Add( m_staticline5, 0, wxEXPAND | wxALL, 5 );
 
-	bSizer38->Add( buttonOpenDocument, 0, wxALL, 5 );
+	buttonShowTranslator = new wxToggleButton( panelMain, wxID_ANY, _("Show Translator"), wxDefaultPosition, wxDefaultSize, 0 );
+	bSizer38->Add( buttonShowTranslator, 0, wxALL, 5 );
 
 
 	panelMain->SetSizer( bSizer38 );
@@ -78,11 +66,172 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	h_box1->Add( panelMain, 1, wxEXPAND | wxALL, 0 );
 
 
-	MainVBox->Add( h_box1, 0, wxALL|wxEXPAND, 0 );
+	MainVBox->Add( h_box1, 0, wxALL, 0 );
+
+	notebookTranslator = new wxNotebook( this, wxID_ANY, wxDefaultPosition, wxSize( -1,640 ), 0 );
+	panelSimpleTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	wxBoxSizer* bSizer59;
+	bSizer59 = new wxBoxSizer( wxVERTICAL );
+
+	wxBoxSizer* bSizer60;
+	bSizer60 = new wxBoxSizer( wxHORIZONTAL );
+
+
+	bSizer60->Add( 0, 0, 1, wxEXPAND, 5 );
+
+	buttonCopySimple = new wxBitmapButton( panelSimpleTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
+	bSizer60->Add( buttonCopySimple, 0, wxALL, 5 );
+
+
+	bSizer59->Add( bSizer60, 0, wxEXPAND, 5 );
+
+	wxBoxSizer* bSizer61;
+	bSizer61 = new wxBoxSizer( wxHORIZONTAL );
+
+	textOriginal = new wxTextCtrl( panelSimpleTranslator, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
+	bSizer61->Add( textOriginal, 1, wxALL|wxEXPAND, 5 );
+
+	textTranslate = new wxTextCtrl( panelSimpleTranslator, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY );
+	bSizer61->Add( textTranslate, 1, wxALL|wxEXPAND, 5 );
+
+
+	bSizer59->Add( bSizer61, 1, wxEXPAND, 5 );
+
+
+	panelSimpleTranslator->SetSizer( bSizer59 );
+	panelSimpleTranslator->Layout();
+	bSizer59->Fit( panelSimpleTranslator );
+	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), false );
+	panelViewTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	wxBoxSizer* bSizer33;
+	bSizer33 = new wxBoxSizer( wxVERTICAL );
+
+	wxBoxSizer* bSizer34;
+	bSizer34 = new wxBoxSizer( wxHORIZONTAL );
+
+	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
+	bSizer34->Add( buttonClearTranslation, 0, wxALL, 5 );
+
+	buttonCopyTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( -1,-1 ), wxBU_AUTODRAW|0 );
+	buttonCopyTranslation->Enable( false );
+	buttonCopyTranslation->SetToolTip( _("copy the entire document to the clipboard") );
+
+	bSizer34->Add( buttonCopyTranslation, 0, wxALL, 5 );
+
+
+	bSizer33->Add( bSizer34, 0, wxEXPAND, 5 );
+
+	textViewTranslate = new wxStyledTextCtrl( panelViewTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, wxEmptyString );
+	textViewTranslate->SetUseTabs( true );
+	textViewTranslate->SetTabWidth( 4 );
+	textViewTranslate->SetIndent( 4 );
+	textViewTranslate->SetTabIndents( true );
+	textViewTranslate->SetBackSpaceUnIndents( true );
+	textViewTranslate->SetViewEOL( false );
+	textViewTranslate->SetViewWhiteSpace( false );
+	textViewTranslate->SetMarginWidth( 2, 0 );
+	textViewTranslate->SetIndentationGuides( true );
+	textViewTranslate->SetReadOnly( false );
+	textViewTranslate->SetMarginType( 1, wxSTC_MARGIN_SYMBOL );
+	textViewTranslate->SetMarginMask( 1, wxSTC_MASK_FOLDERS );
+	textViewTranslate->SetMarginWidth( 1, 16);
+	textViewTranslate->SetMarginSensitive( 1, true );
+	textViewTranslate->SetProperty( wxT("fold"), wxT("1") );
+	textViewTranslate->SetFoldFlags( wxSTC_FOLDFLAG_LINEBEFORE_CONTRACTED | wxSTC_FOLDFLAG_LINEAFTER_CONTRACTED );
+	textViewTranslate->SetMarginType( 0, wxSTC_MARGIN_NUMBER );
+	textViewTranslate->SetMarginWidth( 0, textViewTranslate->TextWidth( wxSTC_STYLE_LINENUMBER, wxT("_99999") ) );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDER, wxSTC_MARK_BOXPLUS );
+	textViewTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("BLACK") ) );
+	textViewTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("WHITE") ) );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEROPEN, wxSTC_MARK_BOXMINUS );
+	textViewTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("BLACK") ) );
+	textViewTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("WHITE") ) );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERSUB, wxSTC_MARK_EMPTY );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEREND, wxSTC_MARK_BOXPLUS );
+	textViewTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("BLACK") ) );
+	textViewTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("WHITE") ) );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEROPENMID, wxSTC_MARK_BOXMINUS );
+	textViewTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("BLACK") ) );
+	textViewTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("WHITE") ) );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERMIDTAIL, wxSTC_MARK_EMPTY );
+	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERTAIL, wxSTC_MARK_EMPTY );
+	textViewTranslate->SetSelBackground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT ) );
+	textViewTranslate->SetSelForeground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHTTEXT ) );
+	bSizer33->Add( textViewTranslate, 1, wxEXPAND | wxALL, 5 );
+
+
+	panelViewTranslator->SetSizer( bSizer33 );
+	panelViewTranslator->Layout();
+	bSizer33->Fit( panelViewTranslator );
+	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), true );
+	panelPDF = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	vBoxPDF = new wxBoxSizer( wxVERTICAL );
+
+	PdfToolBar = new wxToolBar( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTB_HORIZONTAL );
+	buttonOpen = new wxButton( PdfToolBar, wxID_ANY, _("Open"), wxDefaultPosition, wxDefaultSize, 0 );
+	PdfToolBar->AddControl( buttonOpen );
+	m_staticline7 = new wxStaticLine( PdfToolBar, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
+	PdfToolBar->AddControl( m_staticline7 );
+	currentPagePDF = new wxSpinCtrl( PdfToolBar, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 10, 0 );
+	PdfToolBar->AddControl( currentPagePDF );
+	staticTextOf = new wxStaticText( PdfToolBar, wxID_ANY, _("of "), wxDefaultPosition, wxDefaultSize, 0 );
+	staticTextOf->Wrap( -1 );
+	PdfToolBar->AddControl( staticTextOf );
+	allCountPagePDF = new wxStaticText( PdfToolBar, wxID_ANY, _("88888888"), wxDefaultPosition, wxDefaultSize, 0 );
+	allCountPagePDF->Wrap( -1 );
+	PdfToolBar->AddControl( allCountPagePDF );
+	PdfToolBar->AddSeparator();
+
+	wxString DocumentZoomPDFChoices[] = { _("50%"), _("75%"), _("100%"), _("150%"), _("200%") };
+	int DocumentZoomPDFNChoices = sizeof( DocumentZoomPDFChoices ) / sizeof( wxString );
+	DocumentZoomPDF = new wxChoice( PdfToolBar, wxID_ANY, wxDefaultPosition, wxDefaultSize, DocumentZoomPDFNChoices, DocumentZoomPDFChoices, 0 );
+	DocumentZoomPDF->SetSelection( 2 );
+	PdfToolBar->AddControl( DocumentZoomPDF );
+	InvertColorOCRPDF = new wxCheckBox( PdfToolBar, wxID_ANY, _("Invert colors"), wxDefaultPosition, wxDefaultSize, 0 );
+	InvertColorOCRPDF->SetToolTip( _("Invert background and text colors (swaps black and white mutually)") );
+
+	PdfToolBar->AddControl( InvertColorOCRPDF );
+	OnlyOCRPDF = new wxCheckBox( PdfToolBar, wxID_ANY, _("Only OCR"), wxDefaultPosition, wxDefaultSize, 0 );
+	OnlyOCRPDF->SetToolTip( _("Recognition only, without translation") );
+
+	PdfToolBar->AddControl( OnlyOCRPDF );
+	PdfToolBar->Realize();
+
+	vBoxPDF->Add( PdfToolBar, 0, wxALL|wxEXPAND, 5 );
+
+	hBoxPDF = new wxBoxSizer( wxHORIZONTAL );
+
+	vBoxPDF2 = new wxBoxSizer( wxVERTICAL );
+
+	documentViewPDF = new wxPanel( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	documentViewPDF->SetToolTip( _("Using the mouse to select an area for translation") );
+
+	vBoxPDF2->Add( documentViewPDF, 1, wxEXPAND | wxALL, 0 );
+
+	hScrollPDF = new wxScrollBar( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_HORIZONTAL );
+	vBoxPDF2->Add( hScrollPDF, 0, wxALL|wxEXPAND, 5 );
+
+
+	hBoxPDF->Add( vBoxPDF2, 1, wxALL|wxEXPAND, 5 );
+
+	vScrollPDF = new wxScrollBar( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_VERTICAL );
+	hBoxPDF->Add( vScrollPDF, 0, wxALL|wxEXPAND, 5 );
+
+
+	vBoxPDF->Add( hBoxPDF, 1, wxALL|wxEXPAND, 5 );
+
+
+	panelPDF->SetSizer( vBoxPDF );
+	panelPDF->Layout();
+	vBoxPDF->Fit( panelPDF );
+	notebookTranslator->AddPage( panelPDF, _("PDF Translator"), false );
+
+	MainVBox->Add( notebookTranslator, 9, wxEXPAND | wxALL, 5 );
 
 
 	this->SetSizer( MainVBox );
 	this->Layout();
+	MainVBox->Fit( this );
 	menuBar = new wxMenuBar( 0 );
 	menuSettings = new wxMenu();
 	wxMenuItem* menuSetup;
@@ -105,14 +254,37 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 
 	// Connect Events
 	this->Connect( wxEVT_CLOSE_WINDOW, wxCloseEventHandler( GuiOPolyglot::OnClose ) );
-	this->Connect( wxEVT_SIZE, wxSizeEventHandler( GuiOPolyglot::OnSize ) );
 	LanguageFrom->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnSelectLanguageFrom ), NULL, this );
 	LanguageTo->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnSelectLanguageTo ), NULL, this );
-	buttonShowTranslator->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnOpenTranslator ), NULL, this );
-	buttonViewResult->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnShowTranslation ), NULL, this );
-	checkClipboardTranslation->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClipboardTranslation ), NULL, this );
+	checkClipboardTranslation->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClipboardTranslator ), NULL, this );
 	buttonCaptureScreen->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCaptureScreen ), NULL, this );
-	buttonOpenDocument->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnDocumentTranslator ), NULL, this );
+	buttonShowTranslator->Connect( wxEVT_COMMAND_TOGGLEBUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnShowTranslator ), NULL, this );
+	buttonCopySimple->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCopySimple ), NULL, this );
+	textOriginal->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GuiOPolyglot::OnTextSource ), NULL, this );
+	buttonClearTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClearTranslation ), NULL, this );
+	buttonCopyTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCopyTranslation ), NULL, this );
+	buttonOpen->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnOpenPDF ), NULL, this );
+	currentPagePDF->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GuiOPolyglot::OnSetCurrentPagePDF ), NULL, this );
+	DocumentZoomPDF->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnDocumentZoomPDF ), NULL, this );
+	documentViewPDF->Connect( wxEVT_SIZE, wxSizeEventHandler( GuiOPolyglot::OnRenderPagePDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_TOP, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_BOTTOM, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_LINEUP, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_LINEDOWN, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_PAGEUP, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_PAGEDOWN, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_THUMBTRACK, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_THUMBRELEASE, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	hScrollPDF->Connect( wxEVT_SCROLL_CHANGED, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_TOP, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_BOTTOM, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_LINEUP, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_LINEDOWN, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_PAGEUP, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_PAGEDOWN, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_THUMBTRACK, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_THUMBRELEASE, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
+	vScrollPDF->Connect( wxEVT_SCROLL_CHANGED, wxScrollEventHandler( GuiOPolyglot::OnVScrollPDF ), NULL, this );
 	menuSettings->Bind(wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnMenuSetup ), this, menuSetup->GetId());
 	menuHelp->Bind(wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnMenuAbout ), this, menuAbout->GetId());
 }
@@ -826,171 +998,21 @@ GUIViewLog::~GUIViewLog()
 {
 }
 
-GUIOPolyglotViewTextTranslate::GUIOPolyglotViewTextTranslate( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxFrame( parent, id, title, pos, size, style )
-{
-	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
-
-	wxBoxSizer* bSizer33;
-	bSizer33 = new wxBoxSizer( wxVERTICAL );
-
-	wxBoxSizer* bSizer34;
-	bSizer34 = new wxBoxSizer( wxHORIZONTAL );
-
-	buttonClear = new wxBitmapButton( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	bSizer34->Add( buttonClear, 0, wxALL, 5 );
-
-	buttonCopy = new wxBitmapButton( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( -1,-1 ), wxBU_AUTODRAW|0 );
-	buttonCopy->Enable( false );
-	buttonCopy->SetToolTip( _("copy the entire document to the clipboard") );
-
-	bSizer34->Add( buttonCopy, 0, wxALL, 5 );
-
-
-	bSizer33->Add( bSizer34, 0, wxEXPAND, 5 );
-
-	textTranslate = new wxStyledTextCtrl( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, wxEmptyString );
-	textTranslate->SetUseTabs( true );
-	textTranslate->SetTabWidth( 4 );
-	textTranslate->SetIndent( 4 );
-	textTranslate->SetTabIndents( true );
-	textTranslate->SetBackSpaceUnIndents( true );
-	textTranslate->SetViewEOL( false );
-	textTranslate->SetViewWhiteSpace( false );
-	textTranslate->SetMarginWidth( 2, 0 );
-	textTranslate->SetIndentationGuides( true );
-	textTranslate->SetReadOnly( false );
-	textTranslate->SetMarginType( 1, wxSTC_MARGIN_SYMBOL );
-	textTranslate->SetMarginMask( 1, wxSTC_MASK_FOLDERS );
-	textTranslate->SetMarginWidth( 1, 16);
-	textTranslate->SetMarginSensitive( 1, true );
-	textTranslate->SetProperty( wxT("fold"), wxT("1") );
-	textTranslate->SetFoldFlags( wxSTC_FOLDFLAG_LINEBEFORE_CONTRACTED | wxSTC_FOLDFLAG_LINEAFTER_CONTRACTED );
-	textTranslate->SetMarginType( 0, wxSTC_MARGIN_NUMBER );
-	textTranslate->SetMarginWidth( 0, textTranslate->TextWidth( wxSTC_STYLE_LINENUMBER, wxT("_99999") ) );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDER, wxSTC_MARK_BOXPLUS );
-	textTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("BLACK") ) );
-	textTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("WHITE") ) );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEROPEN, wxSTC_MARK_BOXMINUS );
-	textTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("BLACK") ) );
-	textTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("WHITE") ) );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERSUB, wxSTC_MARK_EMPTY );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEREND, wxSTC_MARK_BOXPLUS );
-	textTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("BLACK") ) );
-	textTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("WHITE") ) );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDEROPENMID, wxSTC_MARK_BOXMINUS );
-	textTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("BLACK") ) );
-	textTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("WHITE") ) );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERMIDTAIL, wxSTC_MARK_EMPTY );
-	textTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDERTAIL, wxSTC_MARK_EMPTY );
-	textTranslate->SetSelBackground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT ) );
-	textTranslate->SetSelForeground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHTTEXT ) );
-	bSizer33->Add( textTranslate, 1, wxEXPAND | wxALL, 5 );
-
-
-	this->SetSizer( bSizer33 );
-	this->Layout();
-
-	this->Centre( wxBOTH );
-
-	// Connect Events
-	this->Connect( wxEVT_CLOSE_WINDOW, wxCloseEventHandler( GUIOPolyglotViewTextTranslate::OnClose ) );
-	buttonClear->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotViewTextTranslate::OnClear ), NULL, this );
-	buttonCopy->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotViewTextTranslate::OnCopy ), NULL, this );
-}
-
-GUIOPolyglotViewTextTranslate::~GUIOPolyglotViewTextTranslate()
-{
-}
-
-GUIOPolyglotTranslator::GUIOPolyglotTranslator( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxFrame( parent, id, title, pos, size, style )
-{
-	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
-
-	wxBoxSizer* bSizer32;
-	bSizer32 = new wxBoxSizer( wxHORIZONTAL );
-
-	wxBoxSizer* bSizer33;
-	bSizer33 = new wxBoxSizer( wxVERTICAL );
-
-	wxArrayString LanguageFromChoices;
-	LanguageFrom = new wxChoice( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, LanguageFromChoices, 0 );
-	LanguageFrom->SetSelection( 0 );
-	bSizer33->Add( LanguageFrom, 0, wxALL, 5 );
-
-	textOriginal = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
-	bSizer33->Add( textOriginal, 1, wxALL|wxEXPAND, 5 );
-
-
-	bSizer32->Add( bSizer33, 1, wxALL|wxEXPAND, 0 );
-
-	wxBoxSizer* bSizer35;
-	bSizer35 = new wxBoxSizer( wxVERTICAL );
-
-	buttonRechange = new wxBitmapButton( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	bSizer35->Add( buttonRechange, 0, wxALL, 5 );
-
-
-	bSizer32->Add( bSizer35, 0, wxALL|wxEXPAND, 0 );
-
-	wxBoxSizer* bSizer36;
-	bSizer36 = new wxBoxSizer( wxVERTICAL );
-
-	wxBoxSizer* bSizer37;
-	bSizer37 = new wxBoxSizer( wxHORIZONTAL );
-
-	wxArrayString LanguageToChoices;
-	LanguageTo = new wxChoice( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, LanguageToChoices, 0 );
-	LanguageTo->SetSelection( 0 );
-	bSizer37->Add( LanguageTo, 0, wxALL, 5 );
-
-
-	bSizer37->Add( 0, 0, 1, wxEXPAND, 5 );
-
-	buttonCopy = new wxBitmapButton( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	bSizer37->Add( buttonCopy, 0, wxALL, 5 );
-
-
-	bSizer36->Add( bSizer37, 0, wxEXPAND, 5 );
-
-	textTranslate = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY );
-	bSizer36->Add( textTranslate, 1, wxALL|wxEXPAND, 5 );
-
-
-	bSizer32->Add( bSizer36, 1, wxALL|wxEXPAND, 0 );
-
-
-	this->SetSizer( bSizer32 );
-	this->Layout();
-
-	this->Centre( wxBOTH );
-
-	// Connect Events
-	this->Connect( wxEVT_CLOSE_WINDOW, wxCloseEventHandler( GUIOPolyglotTranslator::OnClose ) );
-	LanguageFrom->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotTranslator::OnLanguageFrom ), NULL, this );
-	textOriginal->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GUIOPolyglotTranslator::OnTextSource ), NULL, this );
-	buttonRechange->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotTranslator::OnRechange ), NULL, this );
-	LanguageTo->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotTranslator::OnLanguageTo ), NULL, this );
-	buttonCopy->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotTranslator::OnCopy ), NULL, this );
-}
-
-GUIOPolyglotTranslator::~GUIOPolyglotTranslator()
-{
-}
-
 GUIOpolyglotEditTranslating::GUIOpolyglotEditTranslating( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxFrame( parent, id, title, pos, size, style )
 {
 	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
 
 	mainBox = new wxBoxSizer( wxVERTICAL );
 
+	viewIdtiff = new wxPanel( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 	vBox1 = new wxBoxSizer( wxVERTICAL );
 
 	hBox1_1 = new wxBoxSizer( wxHORIZONTAL );
 
-	imageView = new wxPanel( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
+	imageView = new wxPanel( viewIdtiff, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
 	hBox1_1->Add( imageView, 1, wxEXPAND | wxALL, 5 );
 
-	vScroll = new wxScrollBar( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_VERTICAL );
+	vScroll = new wxScrollBar( viewIdtiff, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_VERTICAL );
 	hBox1_1->Add( vScroll, 0, wxALL|wxEXPAND, 5 );
 
 
@@ -998,17 +1020,20 @@ GUIOpolyglotEditTranslating::GUIOpolyglotEditTranslating( wxWindow* parent, wxWi
 
 	hBox1_2 = new wxBoxSizer( wxHORIZONTAL );
 
-	hScroll = new wxScrollBar( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_HORIZONTAL );
+	hScroll = new wxScrollBar( viewIdtiff, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_HORIZONTAL );
 	hBox1_2->Add( hScroll, 1, wxALL, 5 );
 
 
 	vBox1->Add( hBox1_2, 0, wxEXPAND, 0 );
 
-	m_staticline3 = new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
+	m_staticline3 = new wxStaticLine( viewIdtiff, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
 	vBox1->Add( m_staticline3, 0, wxEXPAND | wxALL, 5 );
 
 
-	mainBox->Add( vBox1, 1, wxEXPAND, 5 );
+	viewIdtiff->SetSizer( vBox1 );
+	viewIdtiff->Layout();
+	vBox1->Fit( viewIdtiff );
+	mainBox->Add( viewIdtiff, 1, wxEXPAND | wxALL, 5 );
 
 	wxBoxSizer* hBox2;
 	hBox2 = new wxBoxSizer( wxHORIZONTAL );
@@ -1087,117 +1112,6 @@ GUIOpolyglotEditTranslating::GUIOpolyglotEditTranslating( wxWindow* parent, wxWi
 }
 
 GUIOpolyglotEditTranslating::~GUIOpolyglotEditTranslating()
-{
-}
-
-GUIOPolyglotDocumentView::GUIOPolyglotDocumentView( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxFrame( parent, id, title, pos, size, style )
-{
-	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
-
-	vBox1 = new wxBoxSizer( wxVERTICAL );
-
-	m_toolBar1 = new wxToolBar( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTB_HORIZONTAL );
-	wxString LanguageFromChoices[] = { _("ADD LANGUAGE") };
-	int LanguageFromNChoices = sizeof( LanguageFromChoices ) / sizeof( wxString );
-	LanguageFrom = new wxChoice( m_toolBar1, wxID_ANY, wxDefaultPosition, wxDefaultSize, LanguageFromNChoices, LanguageFromChoices, 0 );
-	LanguageFrom->SetSelection( 0 );
-	m_toolBar1->AddControl( LanguageFrom );
-	m_staticText28 = new wxStaticText( m_toolBar1, wxID_ANY, _("->"), wxDefaultPosition, wxDefaultSize, 0 );
-	m_staticText28->Wrap( -1 );
-	m_toolBar1->AddControl( m_staticText28 );
-	wxString LanguageToChoices[] = { _("ADD LANGUAGE") };
-	int LanguageToNChoices = sizeof( LanguageToChoices ) / sizeof( wxString );
-	LanguageTo = new wxChoice( m_toolBar1, wxID_ANY, wxDefaultPosition, wxDefaultSize, LanguageToNChoices, LanguageToChoices, 0 );
-	LanguageTo->SetSelection( 0 );
-	m_toolBar1->AddControl( LanguageTo );
-	m_staticline7 = new wxStaticLine( m_toolBar1, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
-	m_toolBar1->AddControl( m_staticline7 );
-	currentPage = new wxSpinCtrl( m_toolBar1, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 10, 0 );
-	m_toolBar1->AddControl( currentPage );
-	m_staticText29 = new wxStaticText( m_toolBar1, wxID_ANY, _("of "), wxDefaultPosition, wxDefaultSize, 0 );
-	m_staticText29->Wrap( -1 );
-	m_toolBar1->AddControl( m_staticText29 );
-	allCountPage = new wxStaticText( m_toolBar1, wxID_ANY, _("88888888"), wxDefaultPosition, wxDefaultSize, 0 );
-	allCountPage->Wrap( -1 );
-	m_toolBar1->AddControl( allCountPage );
-	m_toolBar1->AddSeparator();
-
-	wxString DocumentZoomChoices[] = { _("50%"), _("75%"), _("100%"), _("150%"), _("200%") };
-	int DocumentZoomNChoices = sizeof( DocumentZoomChoices ) / sizeof( wxString );
-	DocumentZoom = new wxChoice( m_toolBar1, wxID_ANY, wxDefaultPosition, wxDefaultSize, DocumentZoomNChoices, DocumentZoomChoices, 0 );
-	DocumentZoom->SetSelection( 2 );
-	m_toolBar1->AddControl( DocumentZoom );
-	InvertColorOCR = new wxCheckBox( m_toolBar1, wxID_ANY, _("Invert colors"), wxDefaultPosition, wxDefaultSize, 0 );
-	InvertColorOCR->SetToolTip( _("Invert background and text colors (swaps black and white mutually)") );
-
-	m_toolBar1->AddControl( InvertColorOCR );
-	OnlyOCR = new wxCheckBox( m_toolBar1, wxID_ANY, _("Only OCR"), wxDefaultPosition, wxDefaultSize, 0 );
-	OnlyOCR->SetToolTip( _("Recognition only, without translation") );
-
-	m_toolBar1->AddControl( OnlyOCR );
-	buttonViewResult = new wxButton( m_toolBar1, wxID_ANY, _("Show Translation"), wxDefaultPosition, wxDefaultSize, 0 );
-	buttonViewResult->SetToolTip( _("Using the mouse to select an area for translation") );
-
-	m_toolBar1->AddControl( buttonViewResult );
-	m_toolBar1->Realize();
-
-	vBox1->Add( m_toolBar1, 0, wxALL|wxEXPAND, 5 );
-
-	hBox1 = new wxBoxSizer( wxHORIZONTAL );
-
-	vBox2 = new wxBoxSizer( wxVERTICAL );
-
-	documentView = new wxPanel( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
-	documentView->SetToolTip( _("Using the mouse to select an area for translation") );
-
-	vBox2->Add( documentView, 1, wxEXPAND | wxALL, 0 );
-
-	hScroll = new wxScrollBar( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_HORIZONTAL );
-	vBox2->Add( hScroll, 0, wxALL|wxEXPAND, 5 );
-
-
-	hBox1->Add( vBox2, 1, wxALL|wxEXPAND, 5 );
-
-	vScroll = new wxScrollBar( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSB_VERTICAL );
-	hBox1->Add( vScroll, 0, wxALL|wxEXPAND, 5 );
-
-
-	vBox1->Add( hBox1, 1, wxALL|wxEXPAND, 5 );
-
-
-	this->SetSizer( vBox1 );
-	this->Layout();
-
-	this->Centre( wxBOTH );
-
-	// Connect Events
-	this->Connect( wxEVT_SIZE, wxSizeEventHandler( GUIOPolyglotDocumentView::OnRenderPage ) );
-	LanguageFrom->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotDocumentView::OnSelectLanguageFrom ), NULL, this );
-	LanguageTo->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotDocumentView::OnSelectLanguageTo ), NULL, this );
-	currentPage->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GUIOPolyglotDocumentView::OnSetCurrentPage ), NULL, this );
-	DocumentZoom->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotDocumentView::OnDocumentZoom ), NULL, this );
-	buttonViewResult->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotDocumentView::OnShowTranslation ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_TOP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_BOTTOM, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_LINEUP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_LINEDOWN, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_PAGEUP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_PAGEDOWN, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_THUMBTRACK, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_THUMBRELEASE, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	hScroll->Connect( wxEVT_SCROLL_CHANGED, wxScrollEventHandler( GUIOPolyglotDocumentView::OnHScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_TOP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_BOTTOM, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_LINEUP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_LINEDOWN, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_PAGEUP, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_PAGEDOWN, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_THUMBTRACK, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_THUMBRELEASE, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-	vScroll->Connect( wxEVT_SCROLL_CHANGED, wxScrollEventHandler( GUIOPolyglotDocumentView::OnVScroll ), NULL, this );
-}
-
-GUIOPolyglotDocumentView::~GUIOPolyglotDocumentView()
 {
 }
 

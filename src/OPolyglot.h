@@ -22,35 +22,25 @@
 #include "Utils.h"
 #include "OPolyglotDownload.h"
 #include "OPolyglotFullscreenFrame.h"
-#include "OPolyglotViewTextTranslate.h"
 #include <wx/dynarray.h>
 #include <wx/dynlib.h>
 #include <wx/thread.h>
-#include "OPolyglotDocument.h"
 
 
-
-
-class OPolyglotTranslator : public GUIOPolyglotTranslator , public wxThreadHelper
-{
+class OPolyglotIdLine{
 	private:
-		wxWindow *parent;
-		wxTimer *startTranslation;
-	protected:
-		void OnClose(wxCloseEvent& event) wxOVERRIDE;
-		void OnRechange(wxCommandEvent& event) wxOVERRIDE;
-		void OnLanguageFrom( wxCommandEvent& event ) wxOVERRIDE;
-		void OnLanguageTo( wxCommandEvent& event ) wxOVERRIDE;
-		virtual wxThread::ExitCode Entry();
-		void OnThreadTranslatorFinish(wxThreadEvent& event);
-		void OnTextSource( wxCommandEvent& event ) wxOVERRIDE;
-		void OnStartTranslator(wxTimerEvent& event) ;
-		void OnCopy(wxCommandEvent& event )wxOVERRIDE;
+		wxString idText;
+		int startLine;
+		int endLine;
 	public:
-		wxArrayString configsTranslator;
-		OPolyglotTranslator(wxWindow* parent,wxString languageFrom,wxString languageTo);
-		~OPolyglotTranslator();
+		OPolyglotIdLine(wxString &id,int start,int end);
+		int GetStart();
+		int GetEnd();
+		wxString GetId();
 };
+
+WX_DECLARE_OBJARRAY(OPolyglotIdLine,OPolyglotArrayIdLine);
+
 
 class OPolyglot : public GuiOPolyglot , public wxThreadHelper 
 {
@@ -58,46 +48,72 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		OPolyglot(wxEvtHandler *handler);
 		~OPolyglot();
 		void OnClose( wxCloseEvent& event ) wxOVERRIDE;
+#if 0
 		void OnFinishSetupLanguages(wxThreadEvent &event);
+#endif
 		void OnStartThreadTranslator(wxThreadEvent &event);
 		void OnFinishThreadTranslator(wxThreadEvent &event);
 		void OnScreenshot(wxThreadEvent &event);
 		void OnSelectLanguageFrom( wxCommandEvent& event ) wxOVERRIDE;
 		void OnSelectLanguageTo( wxCommandEvent& event ) wxOVERRIDE;
-		void OnShowTranslation( wxCommandEvent& event ) wxOVERRIDE;
 		void OnCaptureScreen(wxCommandEvent& event) wxOVERRIDE;
 		void ScanLanguageFrom();
 		void ScanLanguageTo();
-		void SetShow(bool flag);
 		void OnCopyTextTranslate( wxCommandEvent& event ) ;
 		void OnMenuSetup( wxCommandEvent& event )wxOVERRIDE;		
 		void OnMenuAbout( wxCommandEvent& event )wxOVERRIDE;
-		void OnOpenTranslator( wxCommandEvent& event ) wxOVERRIDE;
-		void OnDocumentTranslator( wxCommandEvent& event ) wxOVERRIDE;
-		void OnCloseDocumentTranslator(wxThreadEvent& event);
-		void OnCloseTranslator(wxThreadEvent& event);
 		void OnTimeCheckClipboard(wxTimerEvent& event);
-		void OnClipboardTranslation(wxCommandEvent& event) wxOVERRIDE;
+		void OnTimeStartSimpleTranslation(wxTimerEvent& event);
+		void OnClipboardTranslator(wxCommandEvent& event) wxOVERRIDE;
 		void OnFinishThreadClipboardTranslator(wxThreadEvent& event);
+		void OnShowTranslator(wxCommandEvent& event) wxOVERRIDE;
+		void OnTextSource(wxCommandEvent& event) wxOVERRIDE;
+		void OnFinishThreadSimpleTranslator(wxThreadEvent& event);
+		void OnDoubleClickViewTranslate(wxStyledTextEvent& event);
+		void LoadXML(int oldLineCount=-1);
+		void ViewTranslate();
+		void OnFinishEditingTranslate(wxThreadEvent& event);
+		void OnOpenPDF(wxCommandEvent& event) wxOVERRIDE;
+		void OnPaintPDF(wxPaintEvent& event);
+		void OnVScrollPDF(wxScrollEvent& event) wxOVERRIDE;
+		void OnHScrollPDF(wxScrollEvent& event) wxOVERRIDE;
+		void OnLeftDownPDF(wxMouseEvent& event);
+		void OnStartTranslatePDF(wxMouseEvent& event);
+		void OnMotionPDF(wxMouseEvent& event);
+		void OnMouseWheelPDF(wxMouseEvent& event);
+		void OnRenderPagePDF(wxSizeEvent& event);
+		void OnSetCurrentPagePDF(wxCommandEvent& event) wxOVERRIDE;
+		void OnDocumentZoomPDF(wxCommandEvent& event) wxOVERRIDE;
+		void OnFinishThreadPDFTRanslator(wxThreadEvent& event);
+		void OnCloseDownloadLanguage(wxThreadEvent& event);
+		void OnCloseSetup(wxThreadEvent& event);
+		void OnCloseAbout(wxThreadEvent& event);
+
 	protected:
 		virtual wxThread::ExitCode Entry();
 	private:
+		OPolyglotArrayIdLine ids;
 		wxEvtHandler *handler;
 		OPolyglotDialogProgress *progress;
 		wxString		messageProgressThreadTranslation;
 		wxMutex 		mutexProgressThreadTranslation;
+		wxMutex			mutexPaintPDF;
 		wxTimer 		*timerClipboardTranslation;
-		OPolyglotDownloadLanguage	*frameDownload = NULL;
+		wxTimer			*timerStartSimpleTranslation;
 		wxString textForTranslate;
 		wxString oldValueClipboard;
 		wxArrayString codeTranslateLanguageFrom;
 		wxString valueXML;
-		bool flagShow = true;
+		wxString dataForTranslate;
+		wxWindow *child = nullptr;
 		bool flagCreateScreenshotOnlyPortal = true;
 		bool flagCopyClipboardOnlyPortal = true;
 		int 	typeThreadOPolyglot = 0;
-		OPolyglotViewTextTranslate *viewTextTranslate;
-		OPolyglotFullscreenFrame *fullscreen = nullptr;
-		OPolyglotTranslator	*frameTranslator = NULL;
+		void	*pdfDoc=NULL;
+		wxBitmap pageDocumentPDF;
+		wxPoint pdfStartBox;
+		wxPoint pdfEndBox;
+		wxPoint pdfStartPage;
+		wxPoint pdfEndPage;
 };
 

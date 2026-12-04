@@ -112,7 +112,7 @@ OPolyglotEditorRule::~OPolyglotEditorRule()
 void OPolyglotEditorRule::OnClose(wxCloseEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotEditorRule::OnClose"));
-	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP);
+	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 	sendEvent->SetInt(-1);
 	wxQueueEvent(parent,sendEvent);
 }
@@ -120,7 +120,7 @@ void OPolyglotEditorRule::OnClose(wxCloseEvent& event)
 void OPolyglotEditorRule::OnSave(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotEditorRule::OnSave"));
-	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP);
+	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 	sendEvent->SetInt(0);
 	wxQueueEvent(parent,sendEvent);
 }
@@ -146,7 +146,7 @@ wxString OPolyglotEditorRule::GetComment()
 void OPolyglotEditorRule::OnCancel(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotEditorRule::OnCancel"));
-	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP);
+	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 	sendEvent->SetInt(-1);
 	wxQueueEvent(parent,sendEvent);
 }
@@ -202,7 +202,7 @@ OPolyglotListProcessingRules::OPolyglotListProcessingRules(wxEvtHandler *handler
 	{
 		OPOLYGLOT_ERROR(wxT("OPolyglotListProcessingRules error load data file %s"),OPOLYGLOT_GET_XML_DATA_FILE);
 		OPolyglotDialogError msg(this,wxString::Format(wxT("%s :%s"),_("Error load file"),OPOLYGLOT_GET_XML_DATA_FILE));
-		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP));
+		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
 		return;
 	}
 	this->ListRules->InsertColumn(0,wxT("RegEx"));
@@ -269,14 +269,14 @@ void OPolyglotListProcessingRules::OnClose(wxCloseEvent& event)
 	}
 	if(flagExit)
 	{
-		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP));
+		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
 	}
 }
 
 void OPolyglotListProcessingRules::OnFinishNewRule(wxThreadEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnFinishNewRule"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotListProcessingRules::OnFinishNewRule,this);
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotListProcessingRules::OnFinishNewRule,this);
 	if(event.GetInt() == 0)
 	{
 		size_t index = this->ListRules->InsertItem(this->ListRules->GetItemCount(),editor->GetRegEx());
@@ -293,7 +293,7 @@ void OPolyglotListProcessingRules::OnFinishNewRule(wxThreadEvent& event)
 void OPolyglotListProcessingRules::OnFinishChangeRule(wxThreadEvent& event) 
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnFinishChangeRule"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotListProcessingRules::OnFinishChangeRule,this);
+	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotListProcessingRules::OnFinishChangeRule,this);
 	if(event.GetInt() == 0)
 	{
 		size_t index = editor->GetItem();
@@ -312,7 +312,7 @@ void OPolyglotListProcessingRules::OnFinishChangeRule(wxThreadEvent& event)
 void OPolyglotListProcessingRules::OnSelectItem(wxListEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnSelectItem(%zu)"),event.GetIndex());
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotListProcessingRules::OnFinishChangeRule,this);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotListProcessingRules::OnFinishChangeRule,this);
 	editor = new OPolyglotEditorRule(this
 			,event.GetIndex()
 			,ListRules->GetItemText(event.GetIndex(),0)
@@ -324,7 +324,7 @@ void OPolyglotListProcessingRules::OnSelectItem(wxListEvent& event)
 void OPolyglotListProcessingRules::OnAdd(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnAdd"));
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotListProcessingRules::OnFinishNewRule,this);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotListProcessingRules::OnFinishNewRule,this);
 	editor = new OPolyglotEditorRule(this,-1,wxEmptyString,wxEmptyString,wxEmptyString);
 	this->Show(false);
 }
@@ -375,7 +375,7 @@ void OPolyglotListProcessingRules::OnMenuEdit(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnMenuEdit(%zu)"),itemSelect);
 	this->Unbind(wxEVT_MENU,&OPolyglotListProcessingRules::OnMenuEdit,this,MENU_EDIT);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglotListProcessingRules::OnFinishNewRule,this);
+	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD,&OPolyglotListProcessingRules::OnFinishNewRule,this);
 	editor = new OPolyglotEditorRule(this
 			,itemSelect
 			,ListRules->GetItemText(itemSelect,0)

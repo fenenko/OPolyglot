@@ -17,6 +17,8 @@
 
 #include "OPolyglotTaskBar.h"
 #include "OPolyglotEvent.h"
+#include "OPolyglotSettings.h"
+#include "OPolyglotAbout.h"
 #include "Utils.h"
 #include "../res/icon.xpm"
 #include <wx/bmpbndl.h>
@@ -55,20 +57,6 @@ void OPolyglotTaskBar::OnMenuExit(wxCommandEvent& WXUNUSED(event))
 	wxQueueEvent(handler,event);
 }
 
-
-void OPolyglotTaskBar::OnSetupLanguage(wxCommandEvent& WXUNUSED(event))
-{
-	OPOLYGLOT_MESSAGE(wxT("OnSetupLanguage"));
-	wxQueueEvent(handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_SETUP));
-}
-
-void OPolyglotTaskBar::OnMenuAbout(wxCommandEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OnMenuAbout"));
-	wxQueueEvent(handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_ABOUT));
-}
-
-
 void OPolyglotTaskBar::OnView(wxCommandEvent& WXUNUSED(event))
 {
 	OPOLYGLOT_MESSAGE(wxT("OnView"));
@@ -93,13 +81,9 @@ wxMenu *OPolyglotTaskBar::CreatePopupMenu()
 	} else
 	{
 	}
-	menu->Append(MENU_SETUP_LANGUAGES,_("Settings"),_("Settings OPolyglot"));
-	//menu->Append(MENU_ABOUT,_("About"),_("about OPolyglot"));
 	menu->Append(MENU_EXIT,_("E&xit"),_("exit in application OPolyglot"));
 	
 	this->Bind(wxEVT_MENU,&OPolyglotTaskBar::OnMenuExit,this,MENU_EXIT);
-	this->Bind(wxEVT_MENU,&OPolyglotTaskBar::OnSetupLanguage,this,MENU_SETUP_LANGUAGES);
-	//this->Bind(wxEVT_MENU,&OPolyglotTaskBar::OnMenuAbout,this,MENU_ABOUT);
 	return menu;
 }
 

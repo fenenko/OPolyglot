@@ -17,28 +17,29 @@
 #include <wx/colour.h>
 #include <wx/settings.h>
 #include <wx/stattext.h>
+#include <wx/checkbox.h>
 #include <wx/button.h>
 #include <wx/bitmap.h>
 #include <wx/image.h>
 #include <wx/icon.h>
 #include <wx/statline.h>
-#include <wx/checkbox.h>
+#include <wx/tglbtn.h>
 #include <wx/sizer.h>
 #include <wx/panel.h>
+#include <wx/bmpbuttn.h>
+#include <wx/textctrl.h>
+#include <wx/stc/stc.h>
+#include <wx/spinctrl.h>
+#include <wx/toolbar.h>
+#include <wx/scrolbar.h>
+#include <wx/notebook.h>
 #include <wx/menu.h>
 #include <wx/frame.h>
 #include <wx/scrolwin.h>
 #include <wx/gauge.h>
-#include <wx/spinctrl.h>
-#include <wx/textctrl.h>
 #include <wx/dialog.h>
 #include <wx/listctrl.h>
 #include <wx/html/htmlwin.h>
-#include <wx/notebook.h>
-#include <wx/stc/stc.h>
-#include <wx/bmpbuttn.h>
-#include <wx/scrolbar.h>
-#include <wx/toolbar.h>
 #include <wx/statbmp.h>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -57,33 +58,63 @@ class GuiOPolyglot : public wxFrame
 		wxChoice* LanguageFrom;
 		wxStaticText* labelDirect;
 		wxChoice* LanguageTo;
-		wxButton* buttonShowTranslator;
-		wxStaticLine* m_staticline5;
-		wxButton* buttonViewResult;
 		wxCheckBox* checkClipboardTranslation;
 		wxButton* buttonCaptureScreen;
-		wxButton* buttonOpenDocument;
+		wxStaticLine* m_staticline5;
+		wxToggleButton* buttonShowTranslator;
+		wxNotebook* notebookTranslator;
+		wxPanel* panelSimpleTranslator;
+		wxBitmapButton* buttonCopySimple;
+		wxTextCtrl* textOriginal;
+		wxTextCtrl* textTranslate;
+		wxPanel* panelViewTranslator;
+		wxBitmapButton* buttonClearTranslation;
+		wxBitmapButton* buttonCopyTranslation;
+		wxStyledTextCtrl* textViewTranslate;
+		wxPanel* panelPDF;
+		wxBoxSizer* vBoxPDF;
+		wxToolBar* PdfToolBar;
+		wxButton* buttonOpen;
+		wxStaticLine* m_staticline7;
+		wxSpinCtrl* currentPagePDF;
+		wxStaticText* staticTextOf;
+		wxStaticText* allCountPagePDF;
+		wxChoice* DocumentZoomPDF;
+		wxCheckBox* InvertColorOCRPDF;
+		wxCheckBox* OnlyOCRPDF;
+		wxBoxSizer* hBoxPDF;
+		wxBoxSizer* vBoxPDF2;
+		wxPanel* documentViewPDF;
+		wxScrollBar* hScrollPDF;
+		wxScrollBar* vScrollPDF;
 		wxMenuBar* menuBar;
 		wxMenu* menuSettings;
 		wxMenu* menuHelp;
 
 		// Virtual event handlers, override them in your derived class
 		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
-		virtual void OnSize( wxSizeEvent& event ) { event.Skip(); }
 		virtual void OnSelectLanguageFrom( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnSelectLanguageTo( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnOpenTranslator( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnShowTranslation( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnClipboardTranslation( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnClipboardTranslator( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnCaptureScreen( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnDocumentTranslator( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnShowTranslator( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnCopySimple( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnTextSource( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnClearTranslation( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnCopyTranslation( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnOpenPDF( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnSetCurrentPagePDF( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnDocumentZoomPDF( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnRenderPagePDF( wxSizeEvent& event ) { event.Skip(); }
+		virtual void OnHScrollPDF( wxScrollEvent& event ) { event.Skip(); }
+		virtual void OnVScrollPDF( wxScrollEvent& event ) { event.Skip(); }
 		virtual void OnMenuSetup( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnMenuAbout( wxCommandEvent& event ) { event.Skip(); }
 
 
 	public:
 
-		GuiOPolyglot( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("OPolyglot"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 1200,-1 ), long style = wxCAPTION|wxCLOSE_BOX|wxSTAY_ON_TOP|wxSYSTEM_MENU|wxTAB_TRAVERSAL );
+		GuiOPolyglot( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("OPolyglot"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxCAPTION|wxCLOSE_BOX|wxDEFAULT_FRAME_STYLE|wxRESIZE_BORDER|wxSTAY_ON_TOP|wxSYSTEM_MENU|wxTAB_TRAVERSAL );
 
 		~GuiOPolyglot();
 
@@ -401,64 +432,6 @@ class GUIViewLog : public wxFrame
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-/// Class GUIOPolyglotViewTextTranslate
-///////////////////////////////////////////////////////////////////////////////
-class GUIOPolyglotViewTextTranslate : public wxFrame
-{
-	private:
-
-	protected:
-		wxBitmapButton* buttonClear;
-		wxBitmapButton* buttonCopy;
-		wxStyledTextCtrl* textTranslate;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
-		virtual void OnClear( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnCopy( wxCommandEvent& event ) { event.Skip(); }
-
-
-	public:
-
-		GUIOPolyglotViewTextTranslate( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("OPolyglot"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 800,480 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
-
-		~GUIOPolyglotViewTextTranslate();
-
-};
-
-///////////////////////////////////////////////////////////////////////////////
-/// Class GUIOPolyglotTranslator
-///////////////////////////////////////////////////////////////////////////////
-class GUIOPolyglotTranslator : public wxFrame
-{
-	private:
-
-	protected:
-		wxChoice* LanguageFrom;
-		wxTextCtrl* textOriginal;
-		wxBitmapButton* buttonRechange;
-		wxChoice* LanguageTo;
-		wxBitmapButton* buttonCopy;
-		wxTextCtrl* textTranslate;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
-		virtual void OnLanguageFrom( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnTextSource( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnRechange( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnLanguageTo( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnCopy( wxCommandEvent& event ) { event.Skip(); }
-
-
-	public:
-
-		GUIOPolyglotTranslator( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = wxEmptyString, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 800,480 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
-
-		~GUIOPolyglotTranslator();
-
-};
-
-///////////////////////////////////////////////////////////////////////////////
 /// Class GUIOpolyglotEditTranslating
 ///////////////////////////////////////////////////////////////////////////////
 class GUIOpolyglotEditTranslating : public wxFrame
@@ -467,6 +440,7 @@ class GUIOpolyglotEditTranslating : public wxFrame
 
 	protected:
 		wxBoxSizer* mainBox;
+		wxPanel* viewIdtiff;
 		wxBoxSizer* vBox1;
 		wxBoxSizer* hBox1_1;
 		wxPanel* imageView;
@@ -496,52 +470,6 @@ class GUIOpolyglotEditTranslating : public wxFrame
 		GUIOpolyglotEditTranslating( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("OPolyglot"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 800,640 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
 
 		~GUIOpolyglotEditTranslating();
-
-};
-
-///////////////////////////////////////////////////////////////////////////////
-/// Class GUIOPolyglotDocumentView
-///////////////////////////////////////////////////////////////////////////////
-class GUIOPolyglotDocumentView : public wxFrame
-{
-	private:
-
-	protected:
-		wxBoxSizer* vBox1;
-		wxToolBar* m_toolBar1;
-		wxChoice* LanguageFrom;
-		wxStaticText* m_staticText28;
-		wxChoice* LanguageTo;
-		wxStaticLine* m_staticline7;
-		wxSpinCtrl* currentPage;
-		wxStaticText* m_staticText29;
-		wxStaticText* allCountPage;
-		wxChoice* DocumentZoom;
-		wxCheckBox* InvertColorOCR;
-		wxCheckBox* OnlyOCR;
-		wxButton* buttonViewResult;
-		wxBoxSizer* hBox1;
-		wxBoxSizer* vBox2;
-		wxPanel* documentView;
-		wxScrollBar* hScroll;
-		wxScrollBar* vScroll;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnRenderPage( wxSizeEvent& event ) { event.Skip(); }
-		virtual void OnSelectLanguageFrom( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnSelectLanguageTo( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnSetCurrentPage( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnDocumentZoom( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnShowTranslation( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnHScroll( wxScrollEvent& event ) { event.Skip(); }
-		virtual void OnVScroll( wxScrollEvent& event ) { event.Skip(); }
-
-
-	public:
-
-		GUIOPolyglotDocumentView( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("OPolyglot document view"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 1024,800 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
-
-		~GUIOPolyglotDocumentView();
 
 };
 

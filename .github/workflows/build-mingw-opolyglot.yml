@@ -26,6 +26,19 @@ jobs:
         with:
           fetch-depth: 0
 
+
+      - name: View systeminfo
+        run: |
+          lsb_release -a
+          echo "------------------------------------"
+          uname -r
+          echo "------------------------------------"
+          free -h
+          echo "------------------------------------"
+          df -h
+          echo "------------------------------------"
+          cat /proc/cpuinfo
+
       - name: Install MinGW toolchain
         run: |
           sudo apt-get -o Acquire::ForceIPv4=true update

@@ -171,12 +171,12 @@ bool MainOPolyglot::OnInit()
 			return false;
 		}
 	}
-#if OPOLYGLOT_DEBUG_ENABLED
+#if OPOLYGLOT_DEBUG_ENABLED == 1
 	wxLog::SetLogLevel(wxLOG_Debug);
 #else
 	wxLog::SetLogLevel(OPolyglotGetLogLevel(config.Read(OPOLYGLOT_CONFIG_STRING_LOG_LEVEL,OPOLYGLOT_CONFIG_STRING_LOG_LEVEL_DEFAULT)));
 #endif
-#if OPOLYGLOT_DEBUG_ENABLED == 0
+#ifdef OPOLYGLOT_DEBUG_ENABLED 
 	MainOPolyglotLogFile = new wxFFile(OPOLYGLOT_LOG_FILENAME,"a");
 	MainOPolyglotFileLogger = new wxLogStderr(MainOPolyglotLogFile->fp());
 	wxLog::SetActiveTarget(MainOPolyglotFileLogger);
@@ -224,7 +224,7 @@ bool MainOPolyglot::OnInit()
 	{
 		OPOLYGLOT_ERROR(wxT("MainOPolyglot::OnInit Another instance of the application is already running."));
 		delete singleRun;
-#if OPOLYGLOT_DEBUG_ENABLED == 0
+#ifdef OPOLYGLOT_DEBUG_ENABLED
 			wxLog::SetActiveTarget(NULL);
 			if(coutRedirect)
 			{
@@ -327,8 +327,6 @@ bool MainOPolyglot::OnInit()
 	taskBar= new OPolyglotTaskBar(this,_("Hide"));
 	frame = new OPolyglot(this);
 	SetTopWindow(frame);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&MainOPolyglot::OnSetup,this);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_ABOUT,&MainOPolyglot::OnAbout,this);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_EXIT,&MainOPolyglot::OnExitProgramm,this);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW,&MainOPolyglot::OnShow,this);
 	return true;
@@ -340,75 +338,28 @@ MainOPolyglot::~MainOPolyglot()
 }
 
 
-void MainOPolyglot::OnSetup(wxThreadEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnSetup"));
-	frameSetup = new OPolyglotSettings(this);
-	frameSetup->Show();
-	frame->SetShow(false);
-	taskBar->SetLabel(wxEmptyString);
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&MainOPolyglot::OnSetup,this);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&MainOPolyglot::OnSetupFinish,this);
-}
-
-void MainOPolyglot::OnAbout(wxThreadEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnAbout"));
-	OPolyglotAbout *about = new  OPolyglotAbout(NULL);
-	about->Show();
-}
-
-void MainOPolyglot::OnSetupFinish(wxThreadEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnSetupFinish"));
-	if(!IS_NULLPTR(frameSetup))
-	{
-		delete frameSetup;
-		frameSetup = NULL;
-	}
-	frame->ScanLanguageFrom();
-	frame->ScanLanguageTo();
-	frame->SetShow(true);
-	taskBar->SetLabel(_("Hide"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&MainOPolyglot::OnSetupFinish,this);
-	this->Bind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&MainOPolyglot::OnSetup,this);
-	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
-	if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP,OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP_DEFAULT))
-	{
-		frame->SetWindowStyle(frame->GetWindowStyle()|wxSTAY_ON_TOP);
-	} else
-	{
-		frame->SetWindowStyle(frame->GetWindowStyle() & (~((long)wxSTAY_ON_TOP)));
-	}
-
-}
-
 void MainOPolyglot::OnShow(wxThreadEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnShow(%p)"),frameSetup);
+	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnShow(%p)"),frame);
 	if(frame->IsShown())
 	{
-		frame->SetShow(false);
+		frame->Show(false);
 		taskBar->SetLabel(_("Show"));
 	} else
 	{
-		frame->SetShow(true);
+		frame->Show(true);
 		taskBar->SetLabel(_("Hide"));
 	}
 }
 
 void MainOPolyglot::OnHide(wxThreadEvent& event)
 {
-	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnHide(%p)"),frameSetup);
+	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnHide(%p)"),frame);
 }
 
 void MainOPolyglot::OnExitProgramm(wxThreadEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnExitProgramm"));
-	if(!IS_NULLPTR(frameSetup))
-	{
-		frameSetup->Destroy();
-	}
 	frame->Destroy();
 	LibOPolyglotFree();
 	OPOLYGLOT_DEBUG(wxT("MainOPolyglot::OnExitProgramm %s"),OPOLYGLOT_BOOL_TO_STRING(frame == nullptr));
@@ -419,7 +370,7 @@ int MainOPolyglot::OnExit()
 {
 	OPOLYGLOT_MESSAGE(wxT("MainOPolyglot::OnExit"));
 	delete singleRun;
-#if OPOLYGLOT_DEBUG_ENABLED == 0
+#ifdef OPOLYGLOT_DEBUG_ENABLED
 	wxLog::SetActiveTarget(NULL);
 	if(coutRedirect)
 	{
@@ -439,7 +390,7 @@ int MainOPolyglot::OnExit()
 
 wxString MainOPolyglot::GetLastLog(wxString& lastError)
 {
-#if OPOLYGLOT_DEBUG_ENABLED == 0
+#ifdef OPOLYGLOT_DEBUG_ENABLED
 	//currentMainOPolyglot->fileLogger->Flush();
 	wxLog::FlushActive();
 	wxLogNull logNo;
