@@ -120,6 +120,19 @@ void OPolyglotEditorRule::OnClose(wxCloseEvent& event)
 void OPolyglotEditorRule::OnSave(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotEditorRule::OnSave"));
+	wxRegEx regex(this->RegEx->GetValue());
+	if(!regex.IsValid())
+	{
+			OPOLYGLOT_ERROR(wxT("OPolyglotListProcessingRules::OnSave Not a valid regular expression.%s"),this->RegEx->GetValue());
+			wxMessageDialog msg(this,
+					wxString::Format(wxT("%s\n%s"),
+						_("Not a valid regular expression."),
+						this->RegEx->GetValue()),
+					wxT("OPolyglot"),
+					wxICON_ERROR|wxOK|wxCENTRE);
+			msg.ShowModal();
+			return;
+	}
 	wxThreadEvent *sendEvent = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD);
 	sendEvent->SetInt(0);
 	wxQueueEvent(parent,sendEvent);
@@ -164,6 +177,18 @@ void OPolyglotEditorRule::OnTest(wxCommandEvent& event)
 	testString = inputTest->GetValue();
 	delete inputTest;
 	wxRegEx regex(RegEx->GetValue());
+	if(!regex.IsValid())
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglotEditorRule::OnTest Not a valid regular expression.%s"),RegEx->GetValue());
+		wxMessageDialog msg(this,
+				wxString::Format(wxT("%s\n%s"),
+					_("Not a valid regular expression."),
+					RegEx->GetValue()),
+				wxT("OPolyglot"),
+				wxICON_ERROR|wxOK|wxCENTRE);
+		msg.ShowModal();
+		return;
+	}
 	wxString result = wxString::Format(wxS("%s"),testString);
 	wxString replace = ReplacementRule->GetValue();
 	replace.Replace(wxS("\\n"),"\n");
@@ -188,7 +213,7 @@ void OPolyglotEditorRule::OnFinishTest(wxThreadEvent& event)
 }
 
 
-OPolyglotListProcessingRules::OPolyglotListProcessingRules(wxEvtHandler *handler,wxString nodeName) : GUIOPolyglotListRules(NULL)
+OPolyglotListProcessingRules::OPolyglotListProcessingRules(wxWindow *parent,wxString nodeName) : GUIOPolyglotListRules(NULL)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules(%s)"),nodeName);
 #ifdef __WXMSW__
@@ -196,13 +221,13 @@ OPolyglotListProcessingRules::OPolyglotListProcessingRules(wxEvtHandler *handler
 #else
 	SetIcon(wxICON(icon));
 #endif
-	this->handler = handler;
+	this->parent = parent;
 	doc = new wxXmlDocument();
 	if(!doc->Load(OPOLYGLOT_GET_XML_DATA_FILE))
 	{
 		OPOLYGLOT_ERROR(wxT("OPolyglotListProcessingRules error load data file %s"),OPOLYGLOT_GET_XML_DATA_FILE);
 		OPolyglotDialogError msg(this,wxString::Format(wxT("%s :%s"),_("Error load file"),OPOLYGLOT_GET_XML_DATA_FILE));
-		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
+		wxQueueEvent(this->parent ,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
 		return;
 	}
 	this->ListRules->InsertColumn(0,wxT("RegEx"));
@@ -269,7 +294,7 @@ void OPolyglotListProcessingRules::OnClose(wxCloseEvent& event)
 	}
 	if(flagExit)
 	{
-		wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
+		wxQueueEvent(this->parent,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CLOSE_CHILD));
 	}
 }
 
@@ -345,6 +370,18 @@ void OPolyglotListProcessingRules::OnTest(wxCommandEvent& event)
 	for(int i = 0; i < this->ListRules->GetItemCount();i++)
 	{
 		wxRegEx regex(this->ListRules->GetItemText(i,0));
+		if(!regex.IsValid())
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglotListProcessingRules::OnTest Not a valid regular expression.%s"),this->ListRules->GetItemText(i,0));
+			wxMessageDialog msg(this,
+					wxString::Format(wxT("%s\n%s"),
+						_("Not a valid regular expression."),
+						this->ListRules->GetItemText(i,0)),
+					wxT("OPolyglot"),
+					wxICON_ERROR|wxOK|wxCENTRE);
+			msg.ShowModal();
+			return;
+		}
 		wxString replace = this->ListRules->GetItemText(i,1);
 		replace.Replace(wxS("\\n"),"\n");
 		replace.Replace(wxS("\\r"),"\r");
@@ -403,6 +440,23 @@ void OPolyglotListProcessingRules::OnMenuDelete(wxCommandEvent& event)
 void OPolyglotListProcessingRules::OnSave(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglotListProcessingRules::OnSave(%d,%d)"),ListRules->GetItemCount(),ListRules->GetColumnCount());
+	for(int i =0; i < this->ListRules->GetItemCount();i++)
+	{
+		wxRegEx regex(this->ListRules->GetItemText(i,0));
+		if(!regex.IsValid())
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglotListProcessingRules::OnSave Not a valid regular expression.%d:%s"),i,this->ListRules->GetItemText(i,0));
+			wxMessageDialog msg(this,
+					wxString::Format(wxT("%d:%s\n%s"),
+						i,
+						_("Not a valid regular expression."),
+						this->ListRules->GetItemText(i,0)),
+					wxT("OPolyglot"),
+					wxICON_ERROR|wxOK|wxCENTRE);
+			msg.ShowModal();
+			return;
+		}
+	}
 	for(wxXmlNode *rule = nodePreprocessing->GetChildren();rule;)
 	{
 		wxXmlNode *deleteNode = rule;

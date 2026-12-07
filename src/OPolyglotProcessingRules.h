@@ -62,7 +62,7 @@ class OPolyglotListProcessingRules: public GUIOPolyglotListRules
 	private:
 		wxXmlNode 	*nodePreprocessing = NULL;
 		wxXmlDocument *doc;
-		wxEvtHandler *handler = NULL;
+		wxWindow *parent = NULL;
 		wxString testString = wxEmptyString;
 		OPolyglotEditorRule	*editor = NULL;
 		long			itemSelect = -1;
@@ -82,7 +82,7 @@ class OPolyglotListProcessingRules: public GUIOPolyglotListRules
 		void OnMenuEdit(wxCommandEvent& event);
 		void OnMenuDelete(wxCommandEvent& event);
 	public:
-		OPolyglotListProcessingRules(wxEvtHandler *handler,wxString node);
+		OPolyglotListProcessingRules(wxWindow *parent,wxString node);
 		~OPolyglotListProcessingRules();
 };
 

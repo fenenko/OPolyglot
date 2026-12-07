@@ -1468,16 +1468,6 @@ void OPolyglot::OnSelectLanguageTo( wxCommandEvent& event )
 	config.Write(OPOLYGLOT_CONFIG_STRING_LANGUAGE_TO,OPolyglotGetOriginalLanguage(this->LanguageTo->GetStringSelection()));
 }
 
-#if 0
-void OPolyglot::OnFinishSetupLanguages(wxThreadEvent &event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnFinishSetupLanguages"));
-	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_SETUP,&OPolyglot::OnFinishSetupLanguages,this);
-	wxQueueEvent(this->handler,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_CHANGE_SHOW));
-}
-#endif
-
-
 wxThread::ExitCode OPolyglot::Entry()
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry"));
@@ -1545,6 +1535,7 @@ wxThread::ExitCode OPolyglot::Entry()
 							l_int32 tresh,fg_val,bg_val;
 							if(pixSplitDistributionFgBg(pixd,0.1f,1,&tresh,&fg_val,&bg_val,NULL) == 0)
 							{
+								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry translate clipboard pixSplitDistributionFgBg"));
 							}
 							if(!child->GetAttribute(wxS("InvertColor")).IsEmpty())
 							{
@@ -1563,7 +1554,10 @@ wxThread::ExitCode OPolyglot::Entry()
 							if(textNode == NULL)
 							{
 								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed ocr and translation"));
-								OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed ocr and translation")));
+								//OPolyglotDialogError msg(this,wxString::Format(wxT("%s"),_("Failed ocr and translation")));
+								wxThreadEvent *event = new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH);
+								event->SetString(_("Failed ocr and translation"));
+								wxQueueEvent(this,event);
 								return (wxThread::ExitCode)0;
 							}
 							xmlTranslate->GetRoot()->AddChild(textNode);
@@ -1585,19 +1579,30 @@ wxThread::ExitCode OPolyglot::Entry()
 		case OPOLYGLOT_THREAD_TYPE_CLIPBOARD: 
 			{
 				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate clipboard"));
+				wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
 				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadClipboardTranslator,this);
 				wxXmlNode *nodeResult = new wxXmlNode(NULL,wxXML_ELEMENT_NODE,wxT("Text"));
 				wxString codeLanguageFrom = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageFrom->GetStringSelection()));
 				wxString codeLanguageTo = OPolyglotGetCodeFromLanguage(OPolyglotGetOriginalLanguage(LanguageTo->GetStringSelection()));
+				wxString dataToTranslate = oldValueClipboard;
+				if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_ENABLED_PREPROCESSING,OPOLYGLOT_CONFIG_BOOL_ENABLED_PREPROCESSING_DEFAULT))
+				{
+					dataToTranslate = OPolyglotPreProcessingText(dataToTranslate);
+				}
 				nodeResult->AddAttribute(wxS("id"),GenerateUUIDv4());
-				nodeResult->AddAttribute(wxS("original"),oldValueClipboard);
+
+				nodeResult->AddAttribute(wxS("original"),dataToTranslate);
 				wxArrayString configs = OPolyglotCreateConfigsFromBergamot(codeLanguageFrom,codeLanguageTo);
 				wxString filesYml = configs.Item(0)+wxS("\n");
 				if(2 == configs.GetCount())
 				{
 					filesYml += configs.Item(1);
 				}
-				wxString res = LibOPolyglotTranslator(oldValueClipboard,configs);
+				wxString res = LibOPolyglotTranslator(dataToTranslate,configs);
+				if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING,OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING_DEFAULT))
+				{
+					res = OPolyglotPostProcessingText(res);
+				}
 				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry data translated\n%s\n--------\n%s"),oldValueClipboard,res);
 				nodeResult->AddAttribute(wxS("text"),res);
 				nodeResult->AddAttribute(wxS("filesBergamot"),filesYml);
@@ -1767,7 +1772,6 @@ void OPolyglot::OnFinishThreadTranslator(wxThreadEvent& event)
 	this->Unbind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 	this->Enable(true);
 	//viewTextTranslate->ViewTranslate();	
-	ViewTranslate();
 	progress->Finish();
 	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
 	if(config.ReadBool(OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP,OPOLYGLOT_CONFIG_BOOL_STAY_ON_TOP_DEFAULT))
@@ -1777,6 +1781,13 @@ void OPolyglot::OnFinishThreadTranslator(wxThreadEvent& event)
 	{
 		this->SetWindowStyle(this->GetWindowStyle() & (~((long)wxSTAY_ON_TOP)));
 	}
+	if(!event.GetString().IsEmpty())
+	{
+		wxMessageDialog msg(this,event.GetString(),wxT("OPolyglot"),wxICON_ERROR|wxOK);
+		msg.ShowModal();
+		return;
+	}
+	ViewTranslate();
 }
 
 void OPolyglot::OnFinishThreadClipboardTranslator(wxThreadEvent& event)
@@ -2501,13 +2512,11 @@ void OPolyglot::OnRenderPagePDF(wxSizeEvent& event)
 	event.Skip();
 }
 
-
 void OPolyglot::OnSetCurrentPagePDF(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnSetCurrentPagePDF(%d)"),currentPagePDF->GetValue());
 	documentViewPDF->SendSizeEvent();
 }
-
 
 void OPolyglot::OnDocumentZoomPDF(wxCommandEvent& event) 
 {
