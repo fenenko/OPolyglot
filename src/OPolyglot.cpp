@@ -1476,6 +1476,7 @@ wxThread::ExitCode OPolyglot::Entry()
 		case OPOLYGLOT_THREAD_TYPE_SCREENSHOT:
 			{
 				OPOLYGLOT_MESSAGE(wxT("OPolyglot::Entry start translate screenshot"));
+				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 				wxStringInputStream sis(valueXML);
 				wxXmlDocument 		inputDoc(sis);
 				wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
@@ -1572,7 +1573,6 @@ wxThread::ExitCode OPolyglot::Entry()
 				delete xmlTranslate;
 				pixDestroy(&pixs);
 				OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry FINISH"));
-				this->Bind(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH,&OPolyglot::OnFinishThreadTranslator,this);
 				wxQueueEvent(this,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH));
 			}
 			break;
