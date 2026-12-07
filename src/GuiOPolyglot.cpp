@@ -19,6 +19,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	h_box1 = new wxBoxSizer( wxHORIZONTAL );
 
 	panelMain = new wxPanel( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	panelMain->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	wxBoxSizer* bSizer38;
 	bSizer38 = new wxBoxSizer( wxHORIZONTAL );
 
@@ -69,7 +71,11 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	MainVBox->Add( h_box1, 0, wxALL, 0 );
 
 	notebookTranslator = new wxNotebook( this, wxID_ANY, wxDefaultPosition, wxSize( -1,640 ), 0 );
+	notebookTranslator->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	panelSimpleTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	panelSimpleTranslator->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	wxBoxSizer* bSizer59;
 	bSizer59 = new wxBoxSizer( wxVERTICAL );
 
@@ -103,6 +109,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	bSizer59->Fit( panelSimpleTranslator );
 	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), false );
 	panelViewTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	panelViewTranslator->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	wxBoxSizer* bSizer33;
 	bSizer33 = new wxBoxSizer( wxVERTICAL );
 
@@ -165,9 +173,13 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	bSizer33->Fit( panelViewTranslator );
 	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), true );
 	panelPDF = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	panelPDF->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	vBoxPDF = new wxBoxSizer( wxVERTICAL );
 
 	PdfToolBar = new wxToolBar( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTB_HORIZONTAL );
+	PdfToolBar->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
+
 	buttonOpen = new wxButton( PdfToolBar, wxID_ANY, _("Open"), wxDefaultPosition, wxDefaultSize, 0 );
 	PdfToolBar->AddControl( buttonOpen );
 	m_staticline7 = new wxStaticLine( PdfToolBar, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
@@ -204,6 +216,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	vBoxPDF2 = new wxBoxSizer( wxVERTICAL );
 
 	documentViewPDF = new wxPanel( panelPDF, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	documentViewPDF->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWFRAME ) );
 	documentViewPDF->SetToolTip( _("Using the mouse to select an area for translation") );
 
 	vBoxPDF2->Add( documentViewPDF, 1, wxEXPAND | wxALL, 0 );
