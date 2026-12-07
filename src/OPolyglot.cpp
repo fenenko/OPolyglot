@@ -421,9 +421,6 @@ _on_clipboard_selection_owner_changed:
 	portalClipboardValue = wxEmptyString;
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::on_clipboard_selection_owner_changed"));
     while ((n = ::read(fd, buffer, sizeof(buffer))) > 0) {
-        // Приклад виводить отримані байти в stdout.
-        // Для реального застосунку додайте їх до власного буфера.
-        (void)::write(STDOUT_FILENO, buffer, static_cast<size_t>(n));
 		text.append(buffer, static_cast<std::size_t>(n));
 
     }
