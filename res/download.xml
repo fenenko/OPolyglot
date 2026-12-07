@@ -638,6 +638,8 @@
     <Id id="9e573be9-6754-45fb-b8a8-6f5aeecd4292"/>
   </Language>
   <RulesPreProcessing>
+    <Rule regEx="(\p{Ll})\p{Pd}\R[ \t]+(\p{Ll})" replaceRule="\1\2" comment="Matches a lowercase letter, a Unicode dash, a line break, one or more spaces or tabs, and another lowercase letter. Captures the two letters in groups 1 and 2."/>
+    <Rule regEx="(\p{Ll})\R[ \t]+(\p{Ll})" replaceRule="\1 \2" comment="Matches a lowercase letter, a line break, one or more spaces or tabs, then another lowercase letter. Captures the two letters in groups 1 and 2."/>
     <Rule regEx="(\p{Ll})[\p{Pd}][\n](\p{Ll})" replaceRule="\1\2" comment="This rule identifies words that have been split by a hyphen and a newline character, and merges them back into a single continuous word."/>
     <Rule regEx="([^.:!?])[\n\r]([\p{Ll}0-9])" replaceRule="\1 \2" comment="This rule identifies line breaks that occur in the middle of a sentence and replaces them with a single space to restore the flow of the text."/>
   </RulesPreProcessing>
