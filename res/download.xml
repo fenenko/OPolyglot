@@ -644,6 +644,6 @@
     <Rule regEx="([^.:!?])[\n\r]([\p{Ll}0-9])" replaceRule="\1 \2" comment="This rule identifies line breaks that occur in the middle of a sentence and replaces them with a single space to restore the flow of the text."/>
   </RulesPreProcessing>
   <RulesPostProcessing>
-    <Rule regEx="(\p{Any}[.:!?]) (\p{L})" replaceRule="\1\n\2" comment="start a new line after each period for better readability."/>
+    <Rule regEx="(\p{Any}[.:!?])[ ]+(\p{L})" replaceRule="\1\n\2" comment="start a new line after each period for better readability."/>
   </RulesPostProcessing>
 </Root>
