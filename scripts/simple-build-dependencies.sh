@@ -135,11 +135,11 @@ echo "--------------------------------------------------"
 echo "--------------------------------------------------"
 
 if [ "$BUILD_WXWIDGETS" -eq 1 ]; then
-if [ ! -f "./wxWidgets-3.2.10.tar.bz2" ]; then
-	wget -nv https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.10/wxWidgets-3.2.10.tar.bz2
-	tar -xf wxWidgets-3.2.10.tar.bz2
+if [ ! -f "./wxWidgets-3.3.4.tar.bz2" ]; then
+	wget -nv https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
+	tar -xf wxWidgets-3.3.4.tar.bz2
 fi
-cd wxWidgets-3.2.10
+cd wxWidgets-3.3.4
 mkdir build-linux
 cd    build-linux
 cmake -DCMAKE_INSTALL_PREFIX=../../../linux -DwxUSE_MEDIACTRL=OFF -DwxBUILD_MONOLITHIC=true \
@@ -147,6 +147,7 @@ cmake -DCMAKE_INSTALL_PREFIX=../../../linux -DwxUSE_MEDIACTRL=OFF -DwxBUILD_MONO
 	-DwxUSE_LIBSDL=OFF -DwxUSE_SOUND=OFF -DwxUSE_JOYSTICK=OFF \
 	-DwxUSE_WEBREQUEST=OFF \
 	-DwxUSE_OPENGL=OFF \
+	-DwxUSE_WAYLAND=OFF \
 	-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" \
 	../
 echo "Build wxWidgets $(date)"

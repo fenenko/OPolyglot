@@ -676,11 +676,11 @@
             <property name="window_extra_style"></property>
             <property name="window_name"></property>
             <property name="window_style"></property>
-            <object class="notebookpage" expanded="false">
+            <object class="notebookpage" expanded="true">
               <property name="bitmap"></property>
               <property name="label">Simple Translator</property>
               <property name="select">0</property>
-              <object class="wxPanel" expanded="false">
+              <object class="wxPanel" expanded="true">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>
                 <property name="RightDockable">1</property>
@@ -732,16 +732,16 @@
                 <property name="window_extra_style"></property>
                 <property name="window_name"></property>
                 <property name="window_style">wxTAB_TRAVERSAL</property>
-                <object class="wxBoxSizer" expanded="false">
+                <object class="wxBoxSizer" expanded="true">
                   <property name="minimum_size"></property>
                   <property name="name">bSizer59</property>
                   <property name="orient">wxVERTICAL</property>
                   <property name="permission">none</property>
-                  <object class="sizeritem" expanded="false">
+                  <object class="sizeritem" expanded="true">
                     <property name="border">5</property>
                     <property name="flag">wxEXPAND</property>
                     <property name="proportion">0</property>
-                    <object class="wxBoxSizer" expanded="false">
+                    <object class="wxBoxSizer" expanded="true">
                       <property name="minimum_size"></property>
                       <property name="name">bSizer60</property>
                       <property name="orient">wxHORIZONTAL</property>
@@ -816,7 +816,7 @@
                           <property name="pressed"></property>
                           <property name="resize">Resizable</property>
                           <property name="show">1</property>
-                          <property name="size"></property>
+                          <property name="size">34,34</property>
                           <property name="style"></property>
                           <property name="subclass">; ; forward_declare</property>
                           <property name="toolbar_pane">0</property>
@@ -1108,7 +1108,7 @@
                           <property name="pressed"></property>
                           <property name="resize">Resizable</property>
                           <property name="show">1</property>
-                          <property name="size"></property>
+                          <property name="size">34,34</property>
                           <property name="style"></property>
                           <property name="subclass">; ; forward_declare</property>
                           <property name="toolbar_pane">0</property>
@@ -1183,7 +1183,7 @@
                           <property name="pressed"></property>
                           <property name="resize">Resizable</property>
                           <property name="show">1</property>
-                          <property name="size">-1,-1</property>
+                          <property name="size">34,34</property>
                           <property name="style"></property>
                           <property name="subclass">; ; forward_declare</property>
                           <property name="toolbar_pane">0</property>

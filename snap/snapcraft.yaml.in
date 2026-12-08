@@ -44,6 +44,61 @@ apps:
       - wayland
 
 parts:
+  nanosvg:
+    plugin: cmake
+    source: https://github.com/memononen/nanosvg.git
+    source-type: git
+    source-branch: master
+
+    build-packages:
+      - cmake
+      - g++
+      - make
+
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+
+    stage:
+      - usr/**
+  wxwidgets:
+    plugin: nil
+    source: https://github.com/wxWidgets/wxWidgets.git
+    source-type: git
+    source-tag: v3.3.4
+    after: [nanosvg]
+
+    build-packages:
+      - build-essential
+      - pkg-config
+      - libgtk-3-dev
+      - libglu1-mesa-dev
+      - libjpeg-dev
+      - libpng-dev
+      - libtiff-dev
+      - libexpat1-dev
+      - libsecret-1-dev
+      - libnotify-dev
+      - libnanosvg-dev
+
+    override-build: |
+      echo "-----------------------------------"
+      gcc --version
+      g++ --version
+      set -eu
+      mkdir -p "$CRAFT_PART_BUILD/build"
+      cd "$CRAFT_PART_BUILD/build"
+
+      "$CRAFT_PART_SRC/configure" \
+        --prefix=/usr \
+        --with-gtk=3 \
+        --enable-utf8 \
+        --enable-shared \
+        --disable-debug
+
+      make -j"$(nproc)"
+      make DESTDIR="$CRAFT_PART_INSTALL" install
   pdfium:
     plugin: nil
     build-packages:
@@ -56,6 +111,7 @@ parts:
       tar -xzf pdfium-linux-x64.tgz
       mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
       cp lib/libpdfium.so $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/
+
   bergamot-lib:
     plugin: nil
     source: https://github.com/mozilla/translations/
@@ -99,13 +155,12 @@ parts:
     source-branch: ${BRANCH_NAME} 
     #source-tag: v0.1.1
     #source-commit: 1a2b3c4d
-    after: [bergamot-lib,pdfium]
+    after: [bergamot-lib,pdfium,wxwidgets]
     build-packages:
       - git
       - gcc
       - g++
       - make
-      - libwxgtk3.2-dev
       - libtesseract-dev
       - libcurl4-openssl-dev
       - libssl-dev
@@ -115,8 +170,6 @@ parts:
       - libglib2.0-dev
       - libpango1.0-dev
     stage-packages:
-      - libwxgtk3.2-1t64:$CRAFT_ARCH_BUILD_FOR
-      - libwxbase3.2-1t64:$CRAFT_ARCH_BUILD_FOR
       - libtesseract5:$CRAFT_ARCH_BUILD_FOR
       - libpango-1.0-0
       - libpangoft2-1.0-0

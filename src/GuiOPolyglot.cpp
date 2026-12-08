@@ -85,7 +85,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 
 	bSizer60->Add( 0, 0, 1, wxEXPAND, 5 );
 
-	buttonCopySimple = new wxBitmapButton( panelSimpleTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
+	buttonCopySimple = new wxBitmapButton( panelSimpleTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
 	bSizer60->Add( buttonCopySimple, 0, wxALL, 5 );
 
 
@@ -117,10 +117,10 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	wxBoxSizer* bSizer34;
 	bSizer34 = new wxBoxSizer( wxHORIZONTAL );
 
-	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
+	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
 	bSizer34->Add( buttonClearTranslation, 0, wxALL, 5 );
 
-	buttonCopyTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( -1,-1 ), wxBU_AUTODRAW|0 );
+	buttonCopyTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
 	buttonCopyTranslation->Enable( false );
 	buttonCopyTranslation->SetToolTip( _("copy the entire document to the clipboard") );
 

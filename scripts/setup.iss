@@ -77,7 +77,7 @@ Source: "E:\bin\libpcre2-8-0.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libstdc++-6.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libtesseract-5.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libwinpthread-1.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\bin\wxmsw32u_gcc_custom.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "E:\bin\wxmsw334u_gcc_custom.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libz.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libcurl.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\bin\libssl-3-x64.dll"; DestDir: "{app}"; Flags: ignoreversion

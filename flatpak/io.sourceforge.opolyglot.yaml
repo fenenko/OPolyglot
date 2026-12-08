@@ -125,12 +125,13 @@ modules:
       - -DwxUSE_RICHTEXT=OFF
       - -DwxUSE_WEBVIEW=OFF
       - -DwxUSE_POSTSCRIPT=ON
+      - -DwxUSE_OPENGL=OFF
       - -DCMAKE_INSTALL_PREFIX=/app
       - -DCMAKE_INSTALL_LIBDIR=lib
     sources:
       - type: archive
-        url: https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.10/wxWidgets-3.2.10.tar.bz2
-        sha256: d66e929569947a4a5920699539089a9bda83a93e5f4917fb313a61f0c344b896
+        url: https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
+        sha256: 815c16cafa4fcbfcf25c5c0a3418309c62257b8a3b6f91d85a1367a134f98c98
   - name: OPolyglot
     buildsystem: simple
     only-arches: [x86_64]

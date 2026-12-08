@@ -90,11 +90,12 @@ cp libjbig/*.h "$(readlink -f ../../mingw64/include/)"
 cp libjbig/*.a "$(readlink -f ../../mingw64/lib/)"
 cd ..
 
-if [ ! -f "./tiff-4.7.1.tar.gz" ]; then
-	wget -nv https://download.osgeo.org/libtiff/tiff-4.7.1.tar.gz
-	tar -xf tiff-4.7.1.tar.gz
+if [ ! -f "./libtiff-4.7.2.tar.gz" ]; then
+	wget -nv https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz
+	tar -xf libtiff-v4.7.2.tar.gz
 fi
-cd tiff-4.7.1/
+cd libtiff-v4.7.2/
+./autogen.sh
 mkdir build-mingw64
 cd build-mingw64
 ../configure --host=x86_64-w64-mingw32 --build=x86_64-linux-gnu --enable-deprecated --prefix=$(readlink -f ../../../mingw64) \
@@ -159,11 +160,11 @@ cd ../
 rm -rf build-mingw64
 cd ..
 
-if [ ! -f "./wxWidgets-3.2.10.tar.bz2" ]; then
-	wget -nv https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.10/wxWidgets-3.2.10.tar.bz2
-	tar -xf wxWidgets-3.2.10.tar.bz2
+if [ ! -f "./wxWidgets-3.3.4.tar.bz2" ]; then
+	wget -nv https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
+	tar -xf wxWidgets-3.3.4.tar.bz2
 fi
-cd wxWidgets-3.2.10
+cd wxWidgets-3.3.4
 mkdir build-mingw64
 cd build-mingw64
 cmake -DCMAKE_TOOLCHAIN_FILE=../../../../scripts/mingw-toolchain.cmake -DCMAKE_INSTALL_PREFIX=../../../mingw64 -DwxUSE_LIBPNG=builtin -DwxUSE_ZLIB=builtin -DwxUSE_LIBTIFF=builtin  -DwxBUILD_MONOLITHIC=true ../

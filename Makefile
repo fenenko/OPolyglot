@@ -36,8 +36,9 @@ BERGAMOT_INC=-I$(SNAPCRAFT_STAGE)/bergamot/inference/src -I$(SNAPCRAFT_STAGE)/be
 BERGAMOT_LIBS=-L$(SNAPCRAFT_STAGE)/usr/lib/$(CRAFT_ARCH_TRIPLET_BUILD_FOR) -lmarian -lbergamot-translator-source
 PDFIUM_INC=-I$(SNAPCRAFT_STAGE)/pdfium/include
 PDFIUM_LIBS=-L$(SNAPCRAFT_STAGE)/pdfium/lib -lpdfium
-WX_CFLAGS=$(shell wx-config --cxxflags)
-WX_LIBS=$(shell wx-config --libs base,core,xml,stc,html)
+WX_PREFIX := $(CRAFT_STAGE)
+WX_CFLAGS=$(shell wx-config --prefix="$(WX_PREFIX)/usr" --cxxflags)
+WX_LIBS=$(shell wx-config --prefix="$(WX_PREFIX)/usr" --libs base,core,xml,stc,html)
 GIO2_CFLAGS=$(shell pkg-config --cflags gio-2.0 gio-unix-2.0 gtk+-3.0 pango)
 GIO2_LIBS=$(shell pkg-config --libs gio-2.0 gio-unix-2.0 gtk+-3.0 pangoft2)
 #PORTAL_CFLAGS=$(shell pkg-config --cflags libportal,libportal-gtk3)
@@ -65,7 +66,7 @@ PDFIUM_INC=-Ibuild/mingw64/include
 PDFIUM_LIBS=-Lbuild/mingw64/bin -lpdfium
 OPTIONS=-mwindows
 WX_CFLAGS=$(shell build/mingw64/bin/wx-config --prefix=build/mingw64 --cxxflags)
-WX_LIBS=-Lbuild/mingw64/lib -lpthread -lwx_mswu-3.2-Windows
+WX_LIBS=-Lbuild/mingw64/lib -lpthread -lwx_mswu-3.3-Windows
 CPP=x86_64-w64-mingw32-g++
 MINGW64_INC=-Ibuild/mingw64/include
 CURL_INC=-Ibuild/mingw64/include
@@ -280,7 +281,7 @@ ifdef MINGW
 		echo "locale not found, run compile-po..."; \
 		$(MAKE) compile-po; \
 	fi
-	x86_64-w64-mingw32-windres  -Ibuild/mingw64/include/wx-3.2 src/resource.rc -O coff -o build/obj/resource.res
+	x86_64-w64-mingw32-windres  -Ibuild/mingw64/include/wx-3.3 src/resource.rc -O coff -o build/obj/resource.res
 endif
 	$(CPP) build/obj/* $(WX_LIBS) $(GIO2_LIBS)  $(OPTIONS) $(BERGAMOT_LIBS) $(OPENSSL_LIBS) $(TESSERACT_LIBS) $(CURL_LIBS) $(PDFIUM_LIBS) -o bin/opolyglot
 ifeq ($(SNAP), 1)
@@ -288,6 +289,7 @@ ifeq ($(SNAP), 1)
 	
 else ifeq ($(FLATPAK), 1)
 	@echo "----FLATPAK----"
+
 else ifeq ($(MINGW), 1)
 	$(MAKE) MINGW=1 dll-copy
 	cp doc/LICENSES.mingw64.txt bin/LICENSES.txt
@@ -342,7 +344,10 @@ endif
 endif
 ifeq ($(MINGW),)
 ifeq ($(WX_SYSTEM),)
-	cp build/linux/lib/libwx_gtk3u-3.2.so.0 bin
+	ls build/linux/lib
+	cp build/linux/lib/libwx_gtk3u-3.3.so bin
+	cp build/linux/lib/libwx_gtk3u-3.3.so.4 bin
+	cp build/linux/lib/libwx_gtk3u-3.3.so.4.0.0 bin
 endif
 endif
 	@echo "-----------------------FINISH-----------------------------"
@@ -446,8 +451,8 @@ bin/libpcre2-8-0.dll: bin
 bin/libtesseract-5.dll: bin
 	cp build/mingw64/bin/libtesseract-5.dll bin
 
-bin/wxmsw32u_gcc_custom.dll: bin
-	cp build/mingw64/bin/wxmsw32u_gcc_custom.dll bin
+bin/wxmsw334u_gcc_custom.dll: bin
+	cp build/mingw64/bin/wxmsw334u_gcc_custom.dll bin
 
 bin/libleptonica-1.87.0.dll: bin
 	cp build/mingw64/bin/libleptonica-1.87.0.dll bin
@@ -468,7 +473,7 @@ bin/libz.dll: bin
 bin/pdfium.dll: bin
 	cp build/mingw64/bin/pdfium.dll bin
 
-dll-copy: bin/libbergamot-translator-source.dll bin/libmarian.dll  bin/libcrypto-3-x64.dll bin/libcurl.dll bin/libopenblas.dll bin/libpcre2-8-0.dll bin/libtesseract-5.dll bin/wxmsw32u_gcc_custom.dll dll-system bin/libleptonica-1.87.0.dll  bin/libssl-3-x64.dll bin/libz.dll bin/pdfium.dll
+dll-copy: bin/libbergamot-translator-source.dll bin/libmarian.dll  bin/libcrypto-3-x64.dll bin/libcurl.dll bin/libopenblas.dll bin/libpcre2-8-0.dll bin/libtesseract-5.dll bin/wxmsw334u_gcc_custom.dll dll-system bin/libleptonica-1.87.0.dll  bin/libssl-3-x64.dll bin/libz.dll bin/pdfium.dll
 	
 endif
 
