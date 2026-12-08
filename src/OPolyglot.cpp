@@ -680,8 +680,6 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot"));
 #ifdef __WXMSW__
 	SetIcon(wxIcon("MAINICON"));
-	panelMain->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
-	this->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
 #else
 	SetIcon(wxICON(icon));
 #endif

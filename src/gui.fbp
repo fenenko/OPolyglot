@@ -34,7 +34,7 @@
     <object class="Frame" expanded="true">
       <property name="aui_managed">0</property>
       <property name="aui_manager_style">wxAUI_MGR_DEFAULT</property>
-      <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+      <property name="bg">wxSYS_COLOUR_WINDOW</property>
       <property name="center">wxBOTH</property>
       <property name="context_help"></property>
       <property name="context_menu">1</property>
@@ -75,11 +75,11 @@
             <property name="name">h_box1</property>
             <property name="orient">wxHORIZONTAL</property>
             <property name="permission">protected</property>
-            <object class="sizeritem" expanded="false">
+            <object class="sizeritem" expanded="true">
               <property name="border">0</property>
               <property name="flag">wxEXPAND | wxALL</property>
               <property name="proportion">1</property>
-              <object class="wxPanel" expanded="false">
+              <object class="wxPanel" expanded="true">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>
                 <property name="RightDockable">1</property>
@@ -89,7 +89,7 @@
                 <property name="aui_position">0</property>
                 <property name="aui_row">0</property>
                 <property name="best_size"></property>
-                <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+                <property name="bg">wxSYS_COLOUR_WINDOW</property>
                 <property name="caption"></property>
                 <property name="caption_visible">1</property>
                 <property name="center_pane">0</property>
@@ -131,7 +131,7 @@
                 <property name="window_extra_style"></property>
                 <property name="window_name"></property>
                 <property name="window_style">wxTAB_TRAVERSAL</property>
-                <object class="wxBoxSizer" expanded="false">
+                <object class="wxBoxSizer" expanded="true">
                   <property name="minimum_size"></property>
                   <property name="name">bSizer38</property>
                   <property name="orient">wxHORIZONTAL</property>
@@ -618,11 +618,11 @@
             </object>
           </object>
         </object>
-        <object class="sizeritem" expanded="true">
+        <object class="sizeritem" expanded="false">
           <property name="border">5</property>
           <property name="flag">wxEXPAND | wxALL</property>
           <property name="proportion">9</property>
-          <object class="wxNotebook" expanded="true">
+          <object class="wxNotebook" expanded="false">
             <property name="BottomDockable">1</property>
             <property name="LeftDockable">1</property>
             <property name="RightDockable">1</property>
@@ -632,7 +632,7 @@
             <property name="aui_position">0</property>
             <property name="aui_row">0</property>
             <property name="best_size"></property>
-            <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+            <property name="bg">wxSYS_COLOUR_WINDOW</property>
             <property name="bitmapsize"></property>
             <property name="caption"></property>
             <property name="caption_visible">1</property>
@@ -676,11 +676,11 @@
             <property name="window_extra_style"></property>
             <property name="window_name"></property>
             <property name="window_style"></property>
-            <object class="notebookpage" expanded="true">
+            <object class="notebookpage" expanded="false">
               <property name="bitmap"></property>
               <property name="label">Simple Translator</property>
               <property name="select">0</property>
-              <object class="wxPanel" expanded="true">
+              <object class="wxPanel" expanded="false">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>
                 <property name="RightDockable">1</property>
@@ -690,7 +690,7 @@
                 <property name="aui_position">0</property>
                 <property name="aui_row">0</property>
                 <property name="best_size"></property>
-                <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+                <property name="bg">wxSYS_COLOUR_WINDOW</property>
                 <property name="caption"></property>
                 <property name="caption_visible">1</property>
                 <property name="center_pane">0</property>
@@ -732,16 +732,16 @@
                 <property name="window_extra_style"></property>
                 <property name="window_name"></property>
                 <property name="window_style">wxTAB_TRAVERSAL</property>
-                <object class="wxBoxSizer" expanded="true">
+                <object class="wxBoxSizer" expanded="false">
                   <property name="minimum_size"></property>
                   <property name="name">bSizer59</property>
                   <property name="orient">wxVERTICAL</property>
                   <property name="permission">none</property>
-                  <object class="sizeritem" expanded="true">
+                  <object class="sizeritem" expanded="false">
                     <property name="border">5</property>
                     <property name="flag">wxEXPAND</property>
                     <property name="proportion">0</property>
-                    <object class="wxBoxSizer" expanded="true">
+                    <object class="wxBoxSizer" expanded="false">
                       <property name="minimum_size"></property>
                       <property name="name">bSizer60</property>
                       <property name="orient">wxHORIZONTAL</property>
@@ -992,7 +992,7 @@
                 <property name="aui_position">0</property>
                 <property name="aui_row">0</property>
                 <property name="best_size"></property>
-                <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+                <property name="bg">wxSYS_COLOUR_WINDOW</property>
                 <property name="caption"></property>
                 <property name="caption_visible">1</property>
                 <property name="center_pane">0</property>
@@ -1271,11 +1271,11 @@
                 </object>
               </object>
             </object>
-            <object class="notebookpage" expanded="true">
+            <object class="notebookpage" expanded="false">
               <property name="bitmap"></property>
               <property name="label">PDF Translator</property>
               <property name="select">0</property>
-              <object class="wxPanel" expanded="true">
+              <object class="wxPanel" expanded="false">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>
                 <property name="RightDockable">1</property>
@@ -1285,7 +1285,7 @@
                 <property name="aui_position">0</property>
                 <property name="aui_row">0</property>
                 <property name="best_size"></property>
-                <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+                <property name="bg">wxSYS_COLOUR_WINDOW</property>
                 <property name="caption"></property>
                 <property name="caption_visible">1</property>
                 <property name="center_pane">0</property>
@@ -1327,16 +1327,16 @@
                 <property name="window_extra_style"></property>
                 <property name="window_name"></property>
                 <property name="window_style">wxTAB_TRAVERSAL</property>
-                <object class="wxBoxSizer" expanded="true">
+                <object class="wxBoxSizer" expanded="false">
                   <property name="minimum_size"></property>
                   <property name="name">vBoxPDF</property>
                   <property name="orient">wxVERTICAL</property>
                   <property name="permission">protected</property>
-                  <object class="sizeritem" expanded="true">
+                  <object class="sizeritem" expanded="false">
                     <property name="border">5</property>
                     <property name="flag">wxALL|wxEXPAND</property>
                     <property name="proportion">0</property>
-                    <object class="wxToolBar" expanded="true">
+                    <object class="wxToolBar" expanded="false">
                       <property name="BottomDockable">1</property>
                       <property name="LeftDockable">1</property>
                       <property name="RightDockable">1</property>
@@ -1346,7 +1346,7 @@
                       <property name="aui_position">0</property>
                       <property name="aui_row">0</property>
                       <property name="best_size"></property>
-                      <property name="bg">wxSYS_COLOUR_WINDOWFRAME</property>
+                      <property name="bg">wxSYS_COLOUR_WINDOW</property>
                       <property name="bitmapsize"></property>
                       <property name="caption"></property>
                       <property name="caption_visible">1</property>
@@ -1393,7 +1393,7 @@
                       <property name="window_extra_style"></property>
                       <property name="window_name"></property>
                       <property name="window_style"></property>
-                      <object class="wxButton" expanded="true">
+                      <object class="wxButton" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1463,7 +1463,7 @@
                         <property name="window_style"></property>
                         <event name="OnButtonClick">OnOpenPDF</event>
                       </object>
-                      <object class="wxStaticLine" expanded="true">
+                      <object class="wxStaticLine" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1517,7 +1517,7 @@
                         <property name="window_name"></property>
                         <property name="window_style"></property>
                       </object>
-                      <object class="wxSpinCtrl" expanded="true">
+                      <object class="wxSpinCtrl" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1576,7 +1576,7 @@
                         <property name="window_style"></property>
                         <event name="OnSpinCtrlText">OnSetCurrentPagePDF</event>
                       </object>
-                      <object class="wxStaticText" expanded="true">
+                      <object class="wxStaticText" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1633,7 +1633,7 @@
                         <property name="window_style"></property>
                         <property name="wrap">-1</property>
                       </object>
-                      <object class="wxStaticText" expanded="true">
+                      <object class="wxStaticText" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1690,10 +1690,10 @@
                         <property name="window_style"></property>
                         <property name="wrap">-1</property>
                       </object>
-                      <object class="toolSeparator" expanded="true">
+                      <object class="toolSeparator" expanded="false">
                         <property name="permission">protected</property>
                       </object>
-                      <object class="wxChoice" expanded="true">
+                      <object class="wxChoice" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1754,7 +1754,7 @@
                         <property name="window_style"></property>
                         <event name="OnChoice">OnDocumentZoomPDF</event>
                       </object>
-                      <object class="wxCheckBox" expanded="true">
+                      <object class="wxCheckBox" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1814,7 +1814,7 @@
                         <property name="window_name"></property>
                         <property name="window_style"></property>
                       </object>
-                      <object class="wxCheckBox" expanded="true">
+                      <object class="wxCheckBox" expanded="false">
                         <property name="BottomDockable">1</property>
                         <property name="LeftDockable">1</property>
                         <property name="RightDockable">1</property>
@@ -1876,20 +1876,20 @@
                       </object>
                     </object>
                   </object>
-                  <object class="sizeritem" expanded="true">
+                  <object class="sizeritem" expanded="false">
                     <property name="border">5</property>
                     <property name="flag">wxALL|wxEXPAND</property>
                     <property name="proportion">1</property>
-                    <object class="wxBoxSizer" expanded="true">
+                    <object class="wxBoxSizer" expanded="false">
                       <property name="minimum_size"></property>
                       <property name="name">hBoxPDF</property>
                       <property name="orient">wxHORIZONTAL</property>
                       <property name="permission">protected</property>
-                      <object class="sizeritem" expanded="true">
+                      <object class="sizeritem" expanded="false">
                         <property name="border">5</property>
                         <property name="flag">wxALL|wxEXPAND</property>
                         <property name="proportion">1</property>
-                        <object class="wxBoxSizer" expanded="true">
+                        <object class="wxBoxSizer" expanded="false">
                           <property name="minimum_size"></property>
                           <property name="name">vBoxPDF2</property>
                           <property name="orient">wxVERTICAL</property>
