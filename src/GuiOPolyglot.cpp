@@ -86,6 +86,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	bSizer60->Add( 0, 0, 1, wxEXPAND, 5 );
 
 	buttonCopySimple = new wxBitmapButton( panelSimpleTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
+	buttonCopySimple->Enable( false );
+
 	bSizer60->Add( buttonCopySimple, 0, wxALL, 5 );
 
 
@@ -107,7 +109,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	panelSimpleTranslator->SetSizer( bSizer59 );
 	panelSimpleTranslator->Layout();
 	bSizer59->Fit( panelSimpleTranslator );
-	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), false );
+	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), true );
 	panelViewTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 	panelViewTranslator->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
 
@@ -171,7 +173,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	panelViewTranslator->SetSizer( bSizer33 );
 	panelViewTranslator->Layout();
 	bSizer33->Fit( panelViewTranslator );
-	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), true );
+	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), false );
 	panelPDF = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 	panelPDF->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
 

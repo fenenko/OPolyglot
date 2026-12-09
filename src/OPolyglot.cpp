@@ -1991,6 +1991,7 @@ void OPolyglot::OnScreenshot(wxThreadEvent &event)
 void OPolyglot::OnShowTranslator(wxCommandEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnShowTranslator %s"),OPOLYGLOT_BOOL_TO_STRING(buttonShowTranslator->GetValue()));
+	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
 	if(buttonShowTranslator->GetValue())
 	{
 		notebookTranslator->Show(true);
@@ -1999,10 +2000,27 @@ void OPolyglot::OnShowTranslator(wxCommandEvent& event)
 	{
 		notebookTranslator->Show(false);
 		buttonShowTranslator->SetLabel(_("Show Translator"));
+		this->Unbind(wxEVT_SIZE,wxSizeEventHandler(OPolyglot::OnSize),this);
 	}
-	MainVBox->Fit(this);
+	if(static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_HEIGHT,OPOLYGLOT_CONFIG_INT_HEIGHT_DEFAULT))== -1)
+	{
+		MainVBox->Fit(this);
+	} else
+	{
+		if(notebookTranslator->IsShown())
+		{
+			this->SetSize(static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_WIDTH,OPOLYGLOT_CONFIG_INT_WIDTH_DEFAULT)),
+						static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_HEIGHT,OPOLYGLOT_CONFIG_INT_HEIGHT_DEFAULT)));
+		} else
+		{
+			MainVBox->Fit(this);
+		}
+	}
 	MainVBox->Layout();
-	//this->Layout();
+	if(buttonShowTranslator->GetValue())
+	{
+		this->Bind(wxEVT_SIZE,wxSizeEventHandler(OPolyglot::OnSize),this);
+	} 
 }
 
 void OPolyglot::OnTextSource(wxCommandEvent& event)
@@ -2553,3 +2571,16 @@ void OPolyglot::OnFinishThreadPDFTRanslator(wxThreadEvent& event)
 	this->Refresh();
 }
 
+void OPolyglot::OnSize(wxSizeEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnSize(%dx%d)"),event.GetSize().GetWidth(),event.GetSize().GetHeight());
+	if(notebookTranslator->IsShown())
+	{
+		wxConfig *config = new wxConfig(OPOLYGLOT_CONFIG_ARGUMENT);
+		config->Write(OPOLYGLOT_CONFIG_INT_WIDTH,event.GetSize().GetWidth());
+		config->Write(OPOLYGLOT_CONFIG_INT_HEIGHT,event.GetSize().GetHeight());
+		delete config;
+		
+	}
+	event.Skip();
+}

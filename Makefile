@@ -344,10 +344,7 @@ endif
 endif
 ifeq ($(MINGW),)
 ifeq ($(WX_SYSTEM),)
-	ls build/linux/lib
-	cp build/linux/lib/libwx_gtk3u-3.3.so bin
 	cp build/linux/lib/libwx_gtk3u-3.3.so.4 bin
-	cp build/linux/lib/libwx_gtk3u-3.3.so.4.0.0 bin
 endif
 endif
 	@echo "-----------------------FINISH-----------------------------"
@@ -387,7 +384,6 @@ build/obj/Utils.o: src/Utils.cpp src/Utils.h
 	$(CPP) -Wall $(WX_CFLAGS) $(OPTIONS) $(DEBUG_OPTIONS) -c src/Utils.cpp -o build/obj/Utils.o
 
 build/obj/MainOPolyglot.o: src/MainOPolyglot.cpp src/MainOPolyglot.h src/Version.h
-	@echo "$(WX_LIBS) $(WX_CFLAGS)"
 	$(CPP) -Wall $(WX_CFLAGS) $(PDFIUM_INC) $(OPTIONS) $(DEBUG_OPTIONS) -c src/MainOPolyglot.cpp -o build/obj/MainOPolyglot.o
 
 build/obj/OPolyglotSettings.o: src/OPolyglotSettings.cpp src/OPolyglotSettings.h

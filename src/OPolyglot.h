@@ -48,9 +48,6 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		OPolyglot(wxEvtHandler *handler);
 		~OPolyglot();
 		void OnClose( wxCloseEvent& event ) wxOVERRIDE;
-#if 0
-		void OnFinishSetupLanguages(wxThreadEvent &event);
-#endif
 		void OnStartThreadTranslator(wxThreadEvent &event);
 		void OnFinishThreadTranslator(wxThreadEvent &event);
 		void OnScreenshot(wxThreadEvent &event);
@@ -88,6 +85,7 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		void OnCloseDownloadLanguage(wxThreadEvent& event);
 		void OnCloseSetup(wxThreadEvent& event);
 		void OnCloseAbout(wxThreadEvent& event);
+		void OnSize(wxSizeEvent& event);
 
 	protected:
 		virtual wxThread::ExitCode Entry();

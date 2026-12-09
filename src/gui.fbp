@@ -679,7 +679,7 @@
             <object class="notebookpage" expanded="false">
               <property name="bitmap"></property>
               <property name="label">Simple Translator</property>
-              <property name="select">0</property>
+              <property name="select">1</property>
               <object class="wxPanel" expanded="false">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>
@@ -787,7 +787,7 @@
                           <property name="dock_fixed">0</property>
                           <property name="docking">Left</property>
                           <property name="drag_accept_files">0</property>
-                          <property name="enabled">1</property>
+                          <property name="enabled">0</property>
                           <property name="fg"></property>
                           <property name="floatable">1</property>
                           <property name="focus"></property>
@@ -981,7 +981,7 @@
             <object class="notebookpage" expanded="false">
               <property name="bitmap"></property>
               <property name="label">Translation</property>
-              <property name="select">1</property>
+              <property name="select">0</property>
               <object class="wxPanel" expanded="false">
                 <property name="BottomDockable">1</property>
                 <property name="LeftDockable">1</property>

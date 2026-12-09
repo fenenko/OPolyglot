@@ -483,7 +483,6 @@ wxThread::ExitCode OPolyglotInstallLanguages::Entry()
 			{
 				const size_t CHUNK_SIZE = 4096;
 				unsigned char chunk[CHUNK_SIZE];
-				wxString hexHash = wxEmptyString;
 				EVP_MD_CTX *mdctx = EVP_MD_CTX_new();
 				if (mdctx == nullptr) 
 				{

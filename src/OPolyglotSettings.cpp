@@ -114,7 +114,6 @@ OPolyglotSettings::OPolyglotSettings(wxEvtHandler *parent) : GUIOPolyglotSetting
 	wxConfig *config = new wxConfig(OPOLYGLOT_CONFIG_ARGUMENT);
 	wxDisplay display(this);
 	wxRect geom = display.GetGeometry();
-	wxPoint position;
 #ifdef __WXMSW__
 	SetIcon(wxIcon("MAINICON"));
 	this->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE));
@@ -259,8 +258,6 @@ void OPolyglotSettings::OnSauvolaEnabled( wxCommandEvent& event )
 	wxConfig *config = new wxConfig(OPOLYGLOT_CONFIG_ARGUMENT);
 	config->Write(OPOLYGLOT_CONFIG_BOOL_ENABLED_SAUVOLA,sauvolaEnabled->GetValue());
 	sauvolaMindiff->Show(sauvolaEnabled->GetValue());
-	//sauvolaWhsize->Show(sauvolaEnabled->GetValue());
-	//sauvolaFactor->Show(sauvolaEnabled->GetValue());
 	if(sauvolaEnabled->GetValue())
 	{
 		HBoxSauvola->Layout();

@@ -131,6 +131,9 @@ bool MainOPolyglot::OnInit()
 #ifdef __APPIMAGE
 	SetAppName(wxT("opolyglot"));
 #endif
+#ifdef __WXGTK__
+	this->GTKSuppressDiagnostics();
+#endif
 	wxInitAllImageHandlers();
 	this->SetAppearance(wxApp::Appearance::System);
 	wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
