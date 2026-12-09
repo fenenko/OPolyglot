@@ -30,11 +30,11 @@ cd ../
 
 
 
-if [ ! -f "./pcre2-10.47.tar.gz" ]; then
-	wget -nv https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.gz
-	tar -xf pcre2-10.47.tar.gz
+if [ ! -f "./pcre2-10.49.tar.gz" ]; then
+	wget -nv https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
+	tar -xf pcre2-10.49.tar.gz
 fi
-cd pcre2-10.47
+cd pcre2-10.49
 ./autogen.sh 
 mkdir build-mingw64
 cd build-mingw64
@@ -54,10 +54,6 @@ cd libjpeg-turbo-3.0.3
 mkdir build-mingw64
 cd build-mingw64
 
-# Збираємо статичну версію бібліотеки. 
-# libjpeg-turbo використовує NASM для апаратного прискорення (SIMD).
-# Якщо NASM не встановлено в системі (наприклад, в Ubuntu runner-і), 
-# CMake автоматично вимкне SIMD, але бібліотека все одно збереться успішно.
 cmake \
 	-DCMAKE_TOOLCHAIN_FILE=../../../../scripts/mingw-toolchain.cmake \
 	-DCMAKE_SYSTEM_PROCESSOR=x86_64 \

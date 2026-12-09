@@ -1,29 +1,36 @@
 #!/bin/sh
 
+echo "---------------------------------------------------------------------"
+echo "---------------------------------------------------------------------"
+echo "---------------------------------------------------------------------"
 
-# Ініціалізація прапорців (за замовчуванням збираємо все)
+# Flag initialization (by default, collecting everything).
+BUILD_LIBRARY=1
 BUILD_CURL=1
-#BUILD_LIBPORTAL=1
 BUILD_TESSERACT=1
 BUILD_WXWIDGETS=1
 BUILD_BERGAMOT=1
 BUILD_OPENBLAS=1
 
-# Обробка опцій командного рядка
+# Command-line option handling.
 while [ "$#" -gt 0 ]; do
     case "$1" in
         -help|--help)
             echo "Використання: $0 [ОПЦІЇ]"
             echo "Доступні опції:"
             echo "  -help          Показати цю довідку та вийти"
+			echo "	-no-library	   Пропустити завантаження та збирання бібліотек(zlib,libtiff,libjpeg)"
             echo "  -no-curl       Пропустити завантаження та збирання curl"
-            echo "  -no-libportal  Пропустити завантаження та збирання libportal"
             echo "  -no-tesseract  Пропустити завантаження та збирання tesseract"
             echo "  -no-wx		   Пропустити завантаження та збирання wxWidgets"
             echo "  -no-bergamot   Пропустити завантаження та збирання bergamot"
             echo "  -no-openblas   Пропустити завантаження та збирання openblas"
             exit 0
             ;;
+		-no-library)
+			BUILD_LIBRARY=0
+			shift
+			;;
         -no-curl)
             BUILD_CURL=0
             shift
@@ -56,7 +63,125 @@ mkdir -p ../build/src
 mkdir -p ../build/linux/bin
 mkdir -p ../build/linux/lib
 mkdir -p ../build/linux/include
+mkdir -p ../build/linux/lib/pkgconfig
+#export PKG_CONFIG_LIBDIR="$(readlink -f ../build/linux/lib/pkgconfig)"
+#export PKG_CONFIG_PATH="$(readlink -f ../build/linux/lib/pkgconfig)"
 cd ../build/src
+
+if [ "$BUILD_LIBRARY" -eq 1 ]; then
+if [ ! -f "./zlib-1.3.2.tar.gz" ]; then
+	wget -nv https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
+	tar -xf zlib-1.3.2.tar.gz
+fi
+cd ./zlib-1.3.2
+mkdir build
+cd build
+cmake -DCMAKE_INSTALL_PREFIX=../../../linux \
+							 ../
+echo "Build zlib $(date)"
+make -j$(nproc)
+make install
+cd ../
+rm -rf build
+cd ../
+
+
+if [ ! -f "./pcre2-10.49.tar.gz" ]; then
+	wget -nv https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
+	tar -xf pcre2-10.49.tar.gz
+fi
+cd pcre2-10.49
+./autogen.sh 
+mkdir build
+cd build
+CFLAGS="${CFLAGS:-} -fPIC" ../configure --prefix=$(readlink -f ../../../linux) --host=x86_64-linux-gnu --build=x86_64-linux-gnu
+echo "Build pcre2 $(date)"
+make -j$(nproc)
+make install
+cd ../
+rm -rf build
+cd ../
+
+
+if [ ! -f "./libjpeg-turbo-3.0.3.tar.gz" ]; then
+	wget -nv https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.0.3/libjpeg-turbo-3.0.3.tar.gz
+	tar -xf libjpeg-turbo-3.0.3.tar.gz
+fi
+cd libjpeg-turbo-3.0.3
+mkdir build
+cd build
+
+cmake \
+	-DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+	-DCMAKE_INSTALL_PREFIX=../../../linux \
+	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+	-DENABLE_SHARED=OFF \
+	-DENABLE_STATIC=ON \
+	-DWITH_JPEG8=ON \
+	../
+
+echo "Build libjpeg-turbo $(date)"
+make -j$(nproc)
+make install
+cd ../
+rm -rf build
+cd ../
+
+
+if [ ! -f "./jbigkit-2.1.tar.gz" ]; then
+	wget -nv https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.1.tar.gz
+	tar -xf jbigkit-2.1.tar.gz
+fi
+cd jbigkit-2.1
+echo "Build jbigkit $(date)"
+make -C libjbig \
+    -j$(nproc)
+
+cp libjbig/*.h "$(readlink -f ../../linux/include/)"
+cp libjbig/*.a "$(readlink -f ../../linux/lib/)"
+cd ..
+
+
+if [ ! -f "./libtiff-4.7.2.tar.gz" ]; then
+	wget -nv https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz
+	tar -xf libtiff-v4.7.2.tar.gz
+fi
+cd libtiff-v4.7.2/
+mkdir build
+cd build
+cmake -S .. -B . \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$(readlink -f ../../../linux)" \
+  -DCMAKE_INSTALL_LIBDIR=lib \
+  -DCMAKE_C_FLAGS="-I$(readlink -f ../../../linux)/include" \
+  -DCMAKE_EXE_LINKER_FLAGS="-L$(readlink -f ../../../linux)/lib" \
+  -DCMAKE_SHARED_LINKER_FLAGS="-L$(readlink -f ../../../linux)/lib" \
+  -Dtiff-deprecated=OFF
+echo "Build tiff $(date)"
+cmake --build . --parallel
+cmake --install .
+cd ../
+rm -rf build
+cd ..
+
+
+if [ ! -f "./libpng-1.6.58.tar.gz" ] ; then
+	wget -nv https://download.sourceforge.net/libpng/libpng-1.6.58.tar.gz
+	tar -xf libpng-1.6.58.tar.gz
+fi
+cd libpng-1.6.58
+mkdir build
+cd build
+cmake -DZLIB_ROOT=../../../linux			\
+	  -DCMAKE_INSTALL_PREFIX=../../../linux \
+	  ../
+make 
+make install
+cd ../
+rm -rf build
+cd ../
+	
+fi
 
 if [ "$BUILD_CURL" -eq 1 ]; then
 	if [ ! -f "./openssl-3.6.2.tar.gz" ]; then
@@ -140,8 +265,8 @@ if [ ! -f "./wxWidgets-3.3.4.tar.bz2" ]; then
 	tar -xf wxWidgets-3.3.4.tar.bz2
 fi
 cd wxWidgets-3.3.4
-mkdir build-linux
-cd    build-linux
+cd    build
+pkg-config --modversion gtk+-3.0
 cmake -DCMAKE_INSTALL_PREFIX=../../../linux -DwxUSE_MEDIACTRL=OFF -DwxBUILD_MONOLITHIC=true \
 	-DCMAKE_INSTALL_LIBDIR=lib \
 	-DwxUSE_LIBSDL=OFF -DwxUSE_SOUND=OFF -DwxUSE_JOYSTICK=OFF \
@@ -154,7 +279,6 @@ echo "Build wxWidgets $(date)"
 make -j$(nproc) 
 make install
 cd ../
-rm -rf build-linux
 cd ../
 echo "--------------------------------------------------"
 echo "--------------------------------------------------"
@@ -171,7 +295,8 @@ cd leptonica-1.87.0
 mkdir build
 cd build
 cmake -DCMAKE_INSTALL_PREFIX=../../../linux	-DCMAKE_INSTALL_LIBDIR=lib \
-	-DBUILD_SHARED_LIBS=ON -DSW_BUILD=OFF ../
+							 -DENABLE_GIF=OFF -DENABLE_WEBP=OFF -DENABLE_OPENJPEG=OFF \
+							 -DBUILD_SHARED_LIBS=ON -DSW_BUILD=OFF ../
 echo "Build leptonica $(date)"
 make -j$(nproc)
 make install
@@ -213,7 +338,7 @@ fi
 cd OpenBLAS-0.3.32
 mkdir build
 cd build
-cmake  -DCMAKE_BUILD_TYPE=Release  -DDYNAMIC_ARCH=0 -DBINARY=64 -DNO_AVX=1 -DNO_AVX2=1 -DUSE_THREAD=0 -DNO_AFFINITY=1 -DTARGET=CORE2 -DBUILD_SHARED_LIBS=ON -DNOFORTRAN=1 -DCMAKE_INSTALL_PREFIX=$(readlink -f ../../../linux) -DCMAKE_INSTALL_LIBDIR=lib ../
+cmake  -DCMAKE_BUILD_TYPE=Release  -DDYNAMIC_ARCH=1 -DBINARY=64 -DDYNAMIC_OLDER=1 -DBUILD_SHARED_LIBS=ON -DNOFORTRAN=1 -DCMAKE_INSTALL_PREFIX=$(readlink -f ../../../linux) -DCMAKE_INSTALL_LIBDIR=lib ../
 echo "Build OpenBLAS $(date)"
 make -j$(nproc)
 make install
@@ -231,7 +356,7 @@ git apply ../../../patch/translations.patch
 mkdir build
 cd build
 cp -r ../inference/ ../../../linux/include
-cmake  -DSSPLIT_USE_INTERNAL_PCRE2=ON -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREAD=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(readlink -f ../../../linux) -DCMAKE_INCLUDE_PATH=$(readlink -f ../../../linux/include/openblas)	-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" ../
+cmake  -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREAD=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(readlink -f ../../../linux) -DCMAKE_INCLUDE_PATH=$(readlink -f ../../../linux/include/openblas)	-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" ../
 echo "Build translations $(date)"
 make -j$(nproc)
 cp libmarian.so ../../../linux/lib/
