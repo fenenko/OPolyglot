@@ -162,6 +162,7 @@ OPolyglotSettings::OPolyglotSettings(wxEvtHandler *parent) : GUIOPolyglotSetting
 	this->RulesPreprocessing->Show(config->ReadBool(OPOLYGLOT_CONFIG_BOOL_ENABLED_PREPROCESSING,OPOLYGLOT_CONFIG_BOOL_ENABLED_PREPROCESSING_DEFAULT));
 	this->EnablePostprocessing->SetValue(config->ReadBool(OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING,OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING_DEFAULT));
 	this->RulesPostprocessing->Show(config->ReadBool(OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING,OPOLYGLOT_CONFIG_BOOL_ENABLED_POSTPROCESSING_DEFAULT));
+	this->HideClipboardTranslationResult->SetValue(config->ReadBool(OPOLYGLOT_CONFIG_BOOL_HIDE_CLIPBOARD,OPOLYGLOT_CONFIG_BOOL_HIDE_CLIPBOARD_DEFAULT));
 	wxDir dir(OPOLYGLOT_LOCALE_DIR);
 	wxString filename;
 	if(!dir.IsOpened())
@@ -589,4 +590,12 @@ void OPolyglotSettings::OnDownloadFinish(wxThreadEvent& event)
 	download = nullptr;
 	ScanLangs();
 	Show(true);
+}
+
+void OPolyglotSettings::OnHideClipboardTranslationResult(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglotSettings::OnHideClipboardTranslationResult"));
+	wxConfig *config = new wxConfig(OPOLYGLOT_CONFIG_ARGUMENT);
+	config->Write(OPOLYGLOT_CONFIG_BOOL_HIDE_CLIPBOARD,HideClipboardTranslationResult->GetValue());
+	delete config;
 }

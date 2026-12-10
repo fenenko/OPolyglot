@@ -223,6 +223,8 @@ class GUIOPolyglotSettings : public wxFrame
 		wxStaticText* LabelPostprocessing;
 		wxButton* RulesPostprocessing;
 		wxCheckBox* EnablePostprocessing;
+		wxStaticText* m_staticText31;
+		wxCheckBox* HideClipboardTranslationResult;
 		wxStaticText* m_staticText9;
 		wxCheckBox* StyleStayOnTop;
 		wxStaticText* m_staticText8;
@@ -241,6 +243,7 @@ class GUIOPolyglotSettings : public wxFrame
 		virtual void OnEnablePreprocessing( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnRulesPostprocessing( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnEnablePostprocessing( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnHideClipboardTranslationResult( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnChangeStayOnTop( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnChangeLogLevel( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnViewLog( wxCommandEvent& event ) { event.Skip(); }

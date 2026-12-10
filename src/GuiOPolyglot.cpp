@@ -547,6 +547,22 @@ GUIOPolyglotSettings::GUIOPolyglotSettings( wxWindow* parent, wxWindowID id, con
 
 	MainBox->Add( HBox5, 0, wxEXPAND, 5 );
 
+	wxBoxSizer* HBox7;
+	HBox7 = new wxBoxSizer( wxHORIZONTAL );
+
+	m_staticText31 = new wxStaticText( this, wxID_ANY, _("Do not show translation when translating the clipboard"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText31->Wrap( -1 );
+	HBox7->Add( m_staticText31, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
+
+
+	HBox7->Add( 0, 0, 1, wxEXPAND, 5 );
+
+	HideClipboardTranslationResult = new wxCheckBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+	HBox7->Add( HideClipboardTranslationResult, 0, wxALL, 5 );
+
+
+	MainBox->Add( HBox7, 0, wxEXPAND, 5 );
+
 	wxBoxSizer* HBox6;
 	HBox6 = new wxBoxSizer( wxHORIZONTAL );
 
@@ -564,29 +580,29 @@ GUIOPolyglotSettings::GUIOPolyglotSettings( wxWindow* parent, wxWindowID id, con
 
 	MainBox->Add( HBox6, 0, wxEXPAND, 5 );
 
-	wxBoxSizer* HBox7;
-	HBox7 = new wxBoxSizer( wxHORIZONTAL );
+	wxBoxSizer* HBox8;
+	HBox8 = new wxBoxSizer( wxHORIZONTAL );
 
 	m_staticText8 = new wxStaticText( this, wxID_ANY, _("Log level"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticText8->Wrap( -1 );
-	HBox7->Add( m_staticText8, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
+	HBox8->Add( m_staticText8, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
 
-	HBox7->Add( 0, 0, 1, wxEXPAND, 5 );
+	HBox8->Add( 0, 0, 1, wxEXPAND, 5 );
 
 	wxString LogLevelChoices[] = { _("MESSAGE"), _("WARNING"), _("ERROR") };
 	int LogLevelNChoices = sizeof( LogLevelChoices ) / sizeof( wxString );
 	LogLevel = new wxChoice( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, LogLevelNChoices, LogLevelChoices, 0 );
 	LogLevel->SetSelection( 0 );
-	HBox7->Add( LogLevel, 0, wxALL, 5 );
+	HBox8->Add( LogLevel, 0, wxALL, 5 );
 
 	ViewLog = new wxButton( this, wxID_ANY, _("View log"), wxDefaultPosition, wxDefaultSize, 0 );
 	ViewLog->SetToolTip( _("Open log file") );
 
-	HBox7->Add( ViewLog, 0, wxALL, 5 );
+	HBox8->Add( ViewLog, 0, wxALL, 5 );
 
 
-	MainBox->Add( HBox7, 0, wxEXPAND, 5 );
+	MainBox->Add( HBox8, 0, wxEXPAND, 5 );
 
 
 	this->SetSizer( MainBox );
@@ -606,6 +622,7 @@ GUIOPolyglotSettings::GUIOPolyglotSettings( wxWindow* parent, wxWindowID id, con
 	EnablePreprocessing->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnEnablePreprocessing ), NULL, this );
 	RulesPostprocessing->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnRulesPostprocessing ), NULL, this );
 	EnablePostprocessing->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnEnablePostprocessing ), NULL, this );
+	HideClipboardTranslationResult->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnHideClipboardTranslationResult ), NULL, this );
 	StyleStayOnTop->Connect( wxEVT_COMMAND_CHECKBOX_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnChangeStayOnTop ), NULL, this );
 	LogLevel->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GUIOPolyglotSettings::OnChangeLogLevel ), NULL, this );
 	ViewLog->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GUIOPolyglotSettings::OnViewLog ), NULL, this );
@@ -1212,7 +1229,7 @@ GUIOPolyglotDialogError::GUIOPolyglotDialogError( wxWindow* parent, wxWindowID i
 	wxBoxSizer* bSizer57;
 	bSizer57 = new wxBoxSizer( wxVERTICAL );
 
-	labelInfo = new wxStaticText( this, wxID_ANY, _("MyLabel"), wxDefaultPosition, wxDefaultSize, 0 );
+	labelInfo = new wxStaticText( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
 	labelInfo->Wrap( -1 );
 	bSizer57->Add( labelInfo, 0, wxALL|wxEXPAND, 5 );
 

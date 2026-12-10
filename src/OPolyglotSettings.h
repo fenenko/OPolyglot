@@ -61,6 +61,7 @@ class OPolyglotSettings : public GUIOPolyglotSettings
 		void OnDownloadFinish(wxThreadEvent& event);
 		void OnSauvolaEnabled( wxCommandEvent& event ) wxOVERRIDE;
 		void OnSauvolaMindiff(wxSpinEvent& event) wxOVERRIDE;
+		void OnHideClipboardTranslationResult(wxCommandEvent& event) wxOVERRIDE;
 
 	private:
 		wxEvtHandler *handler = NULL;

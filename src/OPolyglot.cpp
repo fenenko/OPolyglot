@@ -1823,8 +1823,13 @@ void OPolyglot::OnFinishThreadClipboardTranslator(wxThreadEvent& event)
 			OPolyglotDialogError ode(this,wxS("Failed wxTheClipboard->Open"));
 		}
 	}
-
-	ViewTranslate();
+	if(!config.ReadBool(OPOLYGLOT_CONFIG_BOOL_HIDE_CLIPBOARD,OPOLYGLOT_CONFIG_BOOL_HIDE_CLIPBOARD_DEFAULT))
+	{
+		ViewTranslate();
+	} else
+	{
+		LoadXML();
+	}
 	timerClipboardTranslation->Start(1500);
 }
 
