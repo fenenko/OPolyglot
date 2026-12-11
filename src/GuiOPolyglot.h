@@ -64,6 +64,8 @@ class GuiOPolyglot : public wxFrame
 		wxToggleButton* buttonShowTranslator;
 		wxNotebook* notebookTranslator;
 		wxPanel* panelSimpleTranslator;
+		wxStaticText* m_staticText32;
+		wxStaticText* m_staticText33;
 		wxBitmapButton* buttonCopySimple;
 		wxTextCtrl* textOriginal;
 		wxTextCtrl* textTranslate;

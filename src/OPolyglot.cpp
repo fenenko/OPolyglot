@@ -574,10 +574,6 @@ static bool portalHasScreenshotInterface(GError** error)
 
 WX_DEFINE_OBJARRAY(OPolyglotArrayIdLine);
 
-enum{
-	STYLE_TRANSLATE = 1,
-	STYLE_NOT_TRANSLATE = 2
-};
 
 OPolyglotIdLine::OPolyglotIdLine(wxString &id,int start,int end)
 {
@@ -726,10 +722,6 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	textViewTranslate->Clear();
 	textViewTranslate->SetLexer(wxSTC_LEX_CONTAINER);
 	textViewTranslate->AnnotationClearAll();
-	textViewTranslate->StyleSetForeground(STYLE_TRANSLATE,wxColour(wxS("black")));
-	textViewTranslate->StyleSetBold(STYLE_TRANSLATE,true);
-	textViewTranslate->StyleSetForeground(STYLE_NOT_TRANSLATE,wxColour(wxS("gray")));
-	textViewTranslate->StyleSetBold(STYLE_NOT_TRANSLATE,true);
 	textViewTranslate->SetWrapMode( wxSTC_WRAP_WORD);
 	textViewTranslate->SetLayoutCache(wxSTC_CACHE_DOCUMENT);
 	textViewTranslate->SetEndAtLastLine(false);
@@ -2154,29 +2146,26 @@ void OPolyglot::LoadXML(int oldLineCount )
 		{
 			int start= textViewTranslate->GetTextLength();
 			int startLine = textViewTranslate->GetLineCount() -s;
+			wxString value = wxEmptyString;
 			if(child->GetAttribute(wxS("onlyOCR")).IsEmpty())
 			{
-				wxString value = child->GetAttribute(wxT("text"));
+				value = child->GetAttribute(wxT("text"));
 				if(value.GetChar(value.Length()-1) != '\n')
 				{
 					value = wxString::Format(wxT("%s\n"),value);
 				}
-				textViewTranslate->AppendText(value);
-				int end = textViewTranslate->GetTextLength();
-				textViewTranslate->StartStyling(start);
-				textViewTranslate->SetStyling(end-start,STYLE_TRANSLATE);
 			} else
 			{
-				wxString value = child->GetAttribute(wxT("original"));
+				value = child->GetAttribute(wxT("original"));
 				if(value.GetChar(value.Length()) != '\n')
 				{
 					value = wxString::Format(wxT("%s\n"),value);
 				}
-				textViewTranslate->AppendText(value);
-				int end = textViewTranslate->GetTextLength();
-				textViewTranslate->StartStyling(start);
-				textViewTranslate->SetStyling(end-start,STYLE_TRANSLATE);
 			}
+			textViewTranslate->AppendText(value);
+			int end = textViewTranslate->GetTextLength();
+			textViewTranslate->StartStyling(start);
+			textViewTranslate->SetStyling(end-start,wxSTC_STYLE_DEFAULT);
 			int endLine = textViewTranslate->GetLineCount() - s;
 			if(!child->GetAttribute(wxS("id")).IsEmpty())
 			{
@@ -2192,7 +2181,7 @@ void OPolyglot::LoadXML(int oldLineCount )
 	if((countLines != 0)&&(oldLineCount < textViewTranslate->GetLineCount())&&(0 <= (oldLineCount-2)))
 	{
 		textViewTranslate->AnnotationSetText(oldLineCount-2,wxS("----------------------------------------------------"));
-		textViewTranslate->AnnotationSetStyle(oldLineCount-2,STYLE_NOT_TRANSLATE);
+		textViewTranslate->AnnotationSetStyle(oldLineCount-2,wxSTC_STYLE_DEFAULT);
 		OPOLYGLOT_DEBUG(wxT("OPolyglot::LoadXML oldLineCount-2 %d"),oldLineCount);
 
 	} else

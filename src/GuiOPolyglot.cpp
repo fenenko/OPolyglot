@@ -47,7 +47,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 
 	bSizer38->Add( 0, 0, 2, wxALL|wxEXPAND, 5 );
 
-	checkClipboardTranslation = new wxCheckBox( panelMain, wxID_ANY, _("Clipboard Translate"), wxDefaultPosition, wxDefaultSize, 0 );
+	checkClipboardTranslation = new wxCheckBox( panelMain, wxID_ANY, _("Automatic clipboard translation"), wxDefaultPosition, wxDefaultSize, 0 );
 	bSizer38->Add( checkClipboardTranslation, 0, wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
 	buttonCaptureScreen = new wxButton( panelMain, wxID_ANY, _("Screen Translator"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -82,13 +82,34 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	wxBoxSizer* bSizer60;
 	bSizer60 = new wxBoxSizer( wxHORIZONTAL );
 
+	wxBoxSizer* bSizer601;
+	bSizer601 = new wxBoxSizer( wxHORIZONTAL );
 
-	bSizer60->Add( 0, 0, 1, wxEXPAND, 5 );
+	m_staticText32 = new wxStaticText( panelSimpleTranslator, wxID_ANY, _("Text for translation"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText32->Wrap( -1 );
+	bSizer601->Add( m_staticText32, 0, wxALIGN_BOTTOM|wxALL, 5 );
+
+
+	bSizer60->Add( bSizer601, 1, wxEXPAND, 5 );
+
+	wxBoxSizer* bSizer62;
+	bSizer62 = new wxBoxSizer( wxHORIZONTAL );
+
+	m_staticText33 = new wxStaticText( panelSimpleTranslator, wxID_ANY, _("Translation"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_staticText33->Wrap( -1 );
+	bSizer62->Add( m_staticText33, 0, wxALIGN_BOTTOM|wxALL, 5 );
+
+
+	bSizer62->Add( 0, 0, 1, wxEXPAND, 5 );
 
 	buttonCopySimple = new wxBitmapButton( panelSimpleTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
 	buttonCopySimple->Enable( false );
+	buttonCopySimple->SetToolTip( _("copy the translated result") );
 
-	bSizer60->Add( buttonCopySimple, 0, wxALL, 5 );
+	bSizer62->Add( buttonCopySimple, 0, wxALL, 5 );
+
+
+	bSizer60->Add( bSizer62, 1, wxEXPAND, 5 );
 
 
 	bSizer59->Add( bSizer60, 0, wxEXPAND, 5 );
@@ -96,11 +117,23 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	wxBoxSizer* bSizer61;
 	bSizer61 = new wxBoxSizer( wxHORIZONTAL );
 
+	wxBoxSizer* bSizer58;
+	bSizer58 = new wxBoxSizer( wxVERTICAL );
+
 	textOriginal = new wxTextCtrl( panelSimpleTranslator, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
-	bSizer61->Add( textOriginal, 1, wxALL|wxEXPAND, 5 );
+	bSizer58->Add( textOriginal, 1, wxALL|wxEXPAND, 5 );
+
+
+	bSizer61->Add( bSizer58, 1, wxEXPAND, 5 );
+
+	wxBoxSizer* bSizer591;
+	bSizer591 = new wxBoxSizer( wxVERTICAL );
 
 	textTranslate = new wxTextCtrl( panelSimpleTranslator, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY );
-	bSizer61->Add( textTranslate, 1, wxALL|wxEXPAND, 5 );
+	bSizer591->Add( textTranslate, 1, wxALL|wxEXPAND, 5 );
+
+
+	bSizer61->Add( bSizer591, 1, wxEXPAND, 5 );
 
 
 	bSizer59->Add( bSizer61, 1, wxEXPAND, 5 );
@@ -109,7 +142,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	panelSimpleTranslator->SetSizer( bSizer59 );
 	panelSimpleTranslator->Layout();
 	bSizer59->Fit( panelSimpleTranslator );
-	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), true );
+	notebookTranslator->AddPage( panelSimpleTranslator, _("Simple Translator"), false );
 	panelViewTranslator = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 	panelViewTranslator->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
 
@@ -120,6 +153,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	bSizer34 = new wxBoxSizer( wxHORIZONTAL );
 
 	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
+	buttonClearTranslation->SetToolTip( _("clear the result of the translation") );
+
 	bSizer34->Add( buttonClearTranslation, 0, wxALL, 5 );
 
 	buttonCopyTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
@@ -142,14 +177,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	textViewTranslate->SetMarginWidth( 2, 0 );
 	textViewTranslate->SetIndentationGuides( true );
 	textViewTranslate->SetReadOnly( false );
-	textViewTranslate->SetMarginType( 1, wxSTC_MARGIN_SYMBOL );
-	textViewTranslate->SetMarginMask( 1, wxSTC_MASK_FOLDERS );
-	textViewTranslate->SetMarginWidth( 1, 16);
-	textViewTranslate->SetMarginSensitive( 1, true );
-	textViewTranslate->SetProperty( wxT("fold"), wxT("1") );
-	textViewTranslate->SetFoldFlags( wxSTC_FOLDFLAG_LINEBEFORE_CONTRACTED | wxSTC_FOLDFLAG_LINEAFTER_CONTRACTED );
-	textViewTranslate->SetMarginType( 0, wxSTC_MARGIN_NUMBER );
-	textViewTranslate->SetMarginWidth( 0, textViewTranslate->TextWidth( wxSTC_STYLE_LINENUMBER, wxT("_99999") ) );
+	textViewTranslate->SetMarginWidth( 1, 0 );
+	textViewTranslate->SetMarginWidth( 0, 0 );
 	textViewTranslate->MarkerDefine( wxSTC_MARKNUM_FOLDER, wxSTC_MARK_BOXPLUS );
 	textViewTranslate->MarkerSetBackground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("BLACK") ) );
 	textViewTranslate->MarkerSetForeground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("WHITE") ) );
@@ -173,7 +202,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	panelViewTranslator->SetSizer( bSizer33 );
 	panelViewTranslator->Layout();
 	bSizer33->Fit( panelViewTranslator );
-	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), false );
+	notebookTranslator->AddPage( panelViewTranslator, _("Translation"), true );
 	panelPDF = new wxPanel( notebookTranslator, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 	panelPDF->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
 

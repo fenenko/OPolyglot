@@ -8,9 +8,7 @@ OPolyglotFullscreenFrame.cpp
 OPolyglotSettings.cpp
 OPolyglotProcessingRules.cpp
 OPolyglotTaskBar.cpp
-OPolyglotDocument.cpp
 OPolyglotDebug.cpp
-OPolyglotViewTextTranslate.cpp
 OPolyglotEditTranslating.cpp
 Utils.cpp
 
