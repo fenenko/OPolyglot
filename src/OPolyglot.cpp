@@ -42,6 +42,7 @@
 #include <wx/arrimpl.cpp>
 #include <wx/dcbuffer.h>
 #include <wx/filedlg.h>
+#include <wx/dir.h>
 #include "LibOPolyglot.h"
 #include <leptonica/allheaders.h>
 #ifdef __WXMSW__
@@ -2106,6 +2107,8 @@ void OPolyglot::OnDoubleClickViewTranslate(wxStyledTextEvent& event)
 void OPolyglot::LoadXML(int oldLineCount )
 {
 	int countLines = 0;
+	buttonCopyTranslation->Enable(false);
+	buttonClearTranslation->Enable(false);
 	textViewTranslate->SetReadOnly(false);
 	textViewTranslate->AnnotationClearAll();
 	textViewTranslate->AnnotationSetVisible(wxSTC_ANNOTATION_STANDARD);
@@ -2188,7 +2191,7 @@ void OPolyglot::LoadXML(int oldLineCount )
 	{
 		countLines = 0;
 	}
-	if(textViewTranslate->GetLineCount() != 0)
+	if(!textViewTranslate->GetValue().IsEmpty())
 	{
 		buttonCopyTranslation->Enable(true);
 		buttonClearTranslation->Enable(true);
@@ -2453,6 +2456,7 @@ void OPolyglot::OnMotionPDF(wxMouseEvent& event)
 
 void OPolyglot::OnMouseWheelPDF(wxMouseEvent& event)
 {
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnMouseWheelPDF event %d GetThumbPosition %d GetThumbSize %d"),event.GetWheelRotation(),vScrollPDF->GetThumbPosition(),vScrollPDF->GetRange());
 	vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()+-1*event.GetWheelRotation()/10);
 	documentViewPDF->Refresh();
 }
@@ -2577,4 +2581,102 @@ void OPolyglot::OnSize(wxSizeEvent& event)
 		
 	}
 	event.Skip();
+}
+
+void OPolyglot::OnClearTranslation(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnClearTranslation"));
+	wxMessageDialog msg(this,wxString::Format(wxT("%s"),_("Are you sure you want to clear the translation text?")),wxT("OPolyglot"),wxYES_NO|wxNO_DEFAULT|wxICON_QUESTION);
+	if(msg.ShowModal() == wxID_YES)
+	{
+		wxXmlDocument *doc = new wxXmlDocument();
+		if(!doc->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnClearTranslation error loading %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+			wxMessageDialog msg(this,wxString::Format(wxT("%s %s"),_("Error loading"),OPOLYGLOT_GET_XML_FILE_TRANSLATE),wxT("OPolyglot"),wxOK|wxICON_ERROR);
+			msg.ShowModal();
+			return;
+		}
+		for(;doc->GetRoot()->GetChildren();)
+		{
+			wxXmlNode *child = doc->GetRoot()->GetChildren();
+			doc->GetRoot()->RemoveChild(child);
+			delete child;
+		}
+		if(!doc->Save(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnClearTranslation Failed to save changes %s"),OPOLYGLOT_GET_XML_FILE_TRANSLATE);
+			wxMessageDialog msg(this,wxString::Format(wxT("%s %s"),_("Failed to save changes"),OPOLYGLOT_GET_XML_FILE_TRANSLATE),wxT("OPolyglot"),wxOK|wxICON_ERROR);
+			msg.ShowModal();
+			return;
+		}
+		delete doc;
+		if(!wxFileName::Rmdir(OPOLYGLOT_USER_DATA_IMG,wxPATH_RMDIR_RECURSIVE))
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnClearTranslation Cannot be removed %s"),OPOLYGLOT_USER_DATA_IMG);
+			wxMessageDialog msg(this,wxString::Format(wxT("%s %s"),_("Cannot be removed"),OPOLYGLOT_USER_DATA_IMG),wxT("OPolyglot"),wxOK|wxICON_ERROR);
+			msg.ShowModal();
+		} else
+		{
+			if(!wxDir::Make(OPOLYGLOT_USER_DATA_IMG))	
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnClearTranslation creating dir %s"),OPOLYGLOT_USER_DATA_IMG);
+				wxSafeShowMessage("OPolyglot",wxString::Format(wxT("not created directory %s"),OPOLYGLOT_USER_DATA_IMG));
+			}
+		}
+
+	}
+	LoadXML();
+	ViewTranslate();
+}
+
+void OPolyglot::OnCopySimple(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnCopySimple"));
+	if(flagCopyClipboardOnlyPortal)
+	{
+#ifdef __WXGTK__
+		portalClipboardValue = textTranslate->GetValue();
+		oldValueClipboard = portalClipboardValue;
+		portalStartWriteClipboard();
+#endif
+	} else
+	{
+		if(wxTheClipboard->Open())
+		{
+			wxTheClipboard->SetData(new wxTextDataObject(textTranslate->GetValue()));
+			oldValueClipboard = textTranslate->GetValue();
+			wxTheClipboard->Close();
+		} else
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnCopySimple Failed wxTheClipboard->Open"));
+			OPolyglotDialogError ode(this,wxS("Failed wxTheClipboard->Open"));
+		}
+	}
+}
+
+
+void OPolyglot::OnCopyTranslation(wxCommandEvent& event)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnCopyTranslation"));
+	if(flagCopyClipboardOnlyPortal)
+	{
+#ifdef __WXGTK__
+		portalClipboardValue = textViewTranslate->GetValue();
+		oldValueClipboard = portalClipboardValue;
+		portalStartWriteClipboard();
+#endif
+	} else
+	{
+		if(wxTheClipboard->Open())
+		{
+			wxTheClipboard->SetData(new wxTextDataObject(textViewTranslate->GetValue()));
+			oldValueClipboard = textViewTranslate->GetValue();
+			wxTheClipboard->Close();
+		} else
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::OnCopyTranslation Failed wxTheClipboard->Open"));
+			OPolyglotDialogError ode(this,wxS("Failed wxTheClipboard->Open"));
+		}
+	}
 }

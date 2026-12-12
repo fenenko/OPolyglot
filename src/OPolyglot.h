@@ -86,6 +86,9 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		void OnCloseSetup(wxThreadEvent& event);
 		void OnCloseAbout(wxThreadEvent& event);
 		void OnSize(wxSizeEvent& event);
+		void OnClearTranslation(wxCommandEvent& event) wxOVERRIDE;
+		void OnCopySimple(wxCommandEvent& event) wxOVERRIDE;
+		void OnCopyTranslation(wxCommandEvent& event) wxOVERRIDE;
 
 	protected:
 		virtual wxThread::ExitCode Entry();
