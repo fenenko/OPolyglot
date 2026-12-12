@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OPolyglot Proxima Centauri 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-08 18:28+0300\n"
-"PO-Revision-Date: 2026-08-08 19:04+0300\n"
+"POT-Creation-Date: 2026-12-11 20:18+0200\n"
+"PO-Revision-Date: 2026-12-11 22:46+0200\n"
 "Last-Translator: Oleksandr Fenenko <fenenko@gmail.com>\n"
 "Language-Team: Lithuanian <komp_lt@konferencijos.lt>\n"
 "Language: lt\n"
@@ -17,530 +17,557 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "(n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Gtranslator 46.0\n"
+"X-Generator: Poedit 3.6\n"
 
-#: GuiOPolyglot.cpp:25 GuiOPolyglot.cpp:37 GuiOPolyglot.cpp:1095
-#: GuiOPolyglot.cpp:1103
+#: GuiOPolyglot.cpp:27 GuiOPolyglot.cpp:39
 msgid "ADD LANGUAGE"
 msgstr "PRIDĖTI KALBĄ"
 
-#: GuiOPolyglot.cpp:29
+#: GuiOPolyglot.cpp:31
 msgid "Source language"
 msgstr "Šaltinio kalba"
 
-#: GuiOPolyglot.cpp:33 GuiOPolyglot.cpp:1100
+#: GuiOPolyglot.cpp:35
 msgid "->"
 msgstr ""
 
-#: GuiOPolyglot.cpp:41
+#: GuiOPolyglot.cpp:43
 msgid "Target language"
 msgstr "Tikslo kalba"
 
-#: GuiOPolyglot.cpp:48
-msgid "Open Translator"
-msgstr "Atidaryti vertėją"
+#: GuiOPolyglot.cpp:50
+msgid "Automatic clipboard translation"
+msgstr "Automatinis vertimas iškarpinėje"
 
-#: GuiOPolyglot.cpp:49
-msgid "Open text translator"
-msgstr "Atidaryti teksto vertėją"
-
-#: GuiOPolyglot.cpp:56 GuiOPolyglot.cpp:1133
-msgid "Show Translation"
-msgstr "Rodyti vertimą"
-
-#: GuiOPolyglot.cpp:57
-msgid "View screen translation results"
-msgstr "Peržiūrėti ekrano vertimo rezultatus"
-
-#: GuiOPolyglot.cpp:61 OPolyglotFullscreenFrame.cpp:58
+#: GuiOPolyglot.cpp:53 OPolyglotFullscreenFrame.cpp:58
 #: OPolyglotFullscreenFrame.cpp:67
 msgid "Screen Translator"
 msgstr "Ekrano vertėjas"
 
-#: GuiOPolyglot.cpp:62
+#: GuiOPolyglot.cpp:54
 msgid "Translate selected screen areas"
 msgstr "Verti pasirinktas ekrano sritis"
 
-#: GuiOPolyglot.cpp:66
-msgid "Document Translator"
-msgstr "Dokumentų vertėjas"
+#: GuiOPolyglot.cpp:61 OPolyglot.cpp:1999
+msgid "Show Translator"
+msgstr "Rodyti vertėją"
 
-#: GuiOPolyglot.cpp:84 GuiOPolyglot.cpp:87 OPolyglotTaskBar.cpp:96
-msgid "Settings"
-msgstr "Nustatymai"
+#: GuiOPolyglot.cpp:88
+msgid "Text for translation"
+msgstr "Tekstas vertimui"
 
-#: GuiOPolyglot.cpp:91 OPolyglotAbout.cpp:28
-msgid "About"
-msgstr "Apie"
+#: GuiOPolyglot.cpp:98 GuiOPolyglot.cpp:205
+msgid "Translation"
+msgstr "Vertimas"
 
-#: GuiOPolyglot.cpp:94
-msgid "Help"
-msgstr "Pagalba"
+#: GuiOPolyglot.cpp:107
+msgid "copy the translated result"
+msgstr "nukopijuokite išverstą rezultatą"
 
-#: GuiOPolyglot.cpp:168
-msgid "progress"
-msgstr "pažanga"
+#: GuiOPolyglot.cpp:145
+msgid "Simple Translator"
+msgstr "Paprastas vertėjas"
 
-#: GuiOPolyglot.cpp:182 GuiOPolyglot.cpp:598 GuiOPolyglot.cpp:643
-msgid "Cancel"
-msgstr "Atšaukti"
+#: GuiOPolyglot.cpp:156
+msgid "clear the result of the translation"
+msgstr "išvalykite vertimo rezultatą"
 
-#: GuiOPolyglot.cpp:212
-msgid "Select the interface language."
-msgstr "Pasirinkite sąsajos kalbą"
-
-#: GuiOPolyglot.cpp:242
-msgid "Additional OCR languages"
-msgstr "Papildomos OCR kalbos"
-
-#: GuiOPolyglot.cpp:249 OPolyglotSettings.cpp:225 OPolyglotSettings.cpp:298
-msgid "NONE"
-msgstr "NIEKO"
-
-#: GuiOPolyglot.cpp:260
-msgid "Preferred OCR method"
-msgstr "Pageidaujamas OCR metodas"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:145
-#: OPolyglotSettings.cpp:153 OPolyglotSettings.cpp:351
-#: OPolyglotSettings.cpp:369
-msgid "BEST"
-msgstr "GERIAUSIAS"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:148
-#: OPolyglotSettings.cpp:156
-msgid "FAST"
-msgstr "GREITAS"
-
-#: GuiOPolyglot.cpp:278
-msgid "Preferred translation method"
-msgstr "Pageidaujamas vertimo metodas"
-
-#: GuiOPolyglot.cpp:299
-msgid "Minimum threshold for image binarization (1 - 255)"
-msgstr "Minimali riba vaizdo binarizavimui (1 - 255)"
-
-#: GuiOPolyglot.cpp:307
-msgid "(mindiff) from pixSauvolaOnContrastNorm"
-msgstr "(mindiff) iš pixSauvolaOnContrastNorm"
-
-#: GuiOPolyglot.cpp:311
-msgid "Sauvola"
-msgstr "Sauvola"
-
-#: GuiOPolyglot.cpp:322
-msgid "Enable text pre-processing before translation"
-msgstr "Įjungti teksto apdorojimą prieš vertimą"
-
-#: GuiOPolyglot.cpp:329 GuiOPolyglot.cpp:348
-msgid "Rules"
-msgstr "Taisyklės"
-
-#: GuiOPolyglot.cpp:341
-msgid "Enable post-processing of text after translation"
-msgstr "Įjungti teksto apdorojimą po vertimo"
-
-#: GuiOPolyglot.cpp:360
-msgid "Always on top"
-msgstr "Visada viršuje"
-
-#: GuiOPolyglot.cpp:377
-msgid "Log level"
-msgstr "Žurnalo lygis"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:139
-msgid "MESSAGE"
-msgstr "PRANEŠIMAS"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:136 OPolyglotSettings.cpp:318
-msgid "WARNING"
-msgstr "ĮSPĖJIMAS"
-
-#: GuiOPolyglot.cpp:384 OPolyglotDownloadLanguage.cpp:1239
-#: OPolyglotSettings.cpp:131 OPolyglotSettings.cpp:312
-msgid "ERROR"
-msgstr "KLAIDA"
-
-#: GuiOPolyglot.cpp:390
-msgid "View log"
-msgstr "Peržiūrėti žurnalą"
-
-#: GuiOPolyglot.cpp:391
-msgid "Open log file"
-msgstr "Atidaryti žurnalo failą"
-
-#: GuiOPolyglot.cpp:433
-msgid "Time elapsed"
-msgstr "Praėjęs laikas"
-
-#: GuiOPolyglot.cpp:440 GuiOPolyglot.cpp:476 GuiOPolyglot.cpp:494
-#: GuiOPolyglot.cpp:518
-msgid "0"
-msgstr ""
-
-#: GuiOPolyglot.cpp:451
-msgid "Time remaining"
-msgstr "Liko laiko"
-
-#: GuiOPolyglot.cpp:458
-msgid "∞"
-msgstr ""
-
-#: GuiOPolyglot.cpp:469
-msgid "Speed"
-msgstr "Greitis"
-
-#: GuiOPolyglot.cpp:487
-msgid "File progress"
-msgstr "Failo eiga"
-
-#: GuiOPolyglot.cpp:505
-msgid "file progress"
-msgstr "failo eiga"
-
-#: GuiOPolyglot.cpp:511
-msgid "Remaining to download."
-msgstr "Liko atsisiųsti"
-
-#: GuiOPolyglot.cpp:529 OPolyglotDownloadLanguage.cpp:191
-#: OPolyglotDownloadLanguage.cpp:252
-msgid "Total progress"
-msgstr "Bendra eiga"
-
-#: GuiOPolyglot.cpp:538
-msgid "Cancel install"
-msgstr "Atšaukti diegimą"
-
-#: GuiOPolyglot.cpp:565
-msgid "Comment"
-msgstr "Komentaras"
-
-#: GuiOPolyglot.cpp:572
-msgid "Regular expression:"
-msgstr "Reguliarioji išraiška:"
-
-#: GuiOPolyglot.cpp:579
-msgid "Replacement rule:"
-msgstr "Pakeitimo taisyklė:"
-
-#: GuiOPolyglot.cpp:589
-msgid "Test"
-msgstr "Testuoti"
-
-#: GuiOPolyglot.cpp:595 GuiOPolyglot.cpp:1042
-msgid "Save"
-msgstr "Išsaugoti"
-
-#: GuiOPolyglot.cpp:640
-msgid "OK"
-msgstr "Gerai"
-
-#: GuiOPolyglot.cpp:677
-msgid "Add rule"
-msgstr "Pridėti taisyklę"
-
-#: GuiOPolyglot.cpp:680
-msgid "Test all rules"
-msgstr "Testuoti visas taisykles"
-
-#: GuiOPolyglot.cpp:686
-msgid "Save changes"
-msgstr "Išsaugoti pakeitimus"
-
-#: GuiOPolyglot.cpp:720
-msgid "Opolyglot version dev"
-msgstr "Opolyglot versija dev"
-
-#: GuiOPolyglot.cpp:738
-msgid "Readme"
-msgstr "Readme"
-
-#: GuiOPolyglot.cpp:752
-msgid "Licenses"
-msgstr "Licencijos"
-
-#: GuiOPolyglot.cpp:838
+#: GuiOPolyglot.cpp:162
 msgid "copy the entire document to the clipboard"
 msgstr "kopijuoti visą dokumentą į iškarpinę"
 
-#: GuiOPolyglot.cpp:1011
-msgid "OCR text"
-msgstr "OCR tekstas"
+#: GuiOPolyglot.cpp:214
+msgid "Open"
+msgstr "Atidaryti"
 
-#: GuiOPolyglot.cpp:1018
-msgid "Save and Translate"
-msgstr "Išsaugoti ir Išversti"
-
-#: GuiOPolyglot.cpp:1035
-msgid "Translation text"
-msgstr "Vertimo tekstas"
-
-#: GuiOPolyglot.cpp:1112
+#: GuiOPolyglot.cpp:220
 msgid "of "
 msgstr "iš "
 
-#: GuiOPolyglot.cpp:1115
+#: GuiOPolyglot.cpp:223
 msgid "88888888"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "50%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "75%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "100%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "150%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "200%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1125 OPolyglotFullscreenFrame.cpp:196
+#: GuiOPolyglot.cpp:233 OPolyglotFullscreenFrame.cpp:196
 #: OPolyglotFullscreenFrame.cpp:437
 msgid "Invert colors"
 msgstr "Invertuoti spalvas"
 
-#: GuiOPolyglot.cpp:1126
+#: GuiOPolyglot.cpp:234
 msgid "Invert background and text colors (swaps black and white mutually)"
 msgstr "Invertuoti fono ir teksto spalvas (sukeičia juodą ir baltą)"
 
-#: GuiOPolyglot.cpp:1129 OPolyglotFullscreenFrame.cpp:197
-#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:76
+#: GuiOPolyglot.cpp:237 OPolyglotFullscreenFrame.cpp:197
+#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:77
 msgid "Only OCR"
 msgstr "Tik OCR"
 
-#: GuiOPolyglot.cpp:1130
+#: GuiOPolyglot.cpp:238
 msgid "Recognition only, without translation"
 msgstr "Tik atpažinimas, be vertimo"
 
-#: GuiOPolyglot.cpp:1134 GuiOPolyglot.cpp:1146
+#: GuiOPolyglot.cpp:251
 msgid "Using the mouse to select an area for translation"
 msgstr "Naudokite pelę vertimo sričiai pasirinkti"
 
-#: GuiOPolyglot.cpp:1227
+#: GuiOPolyglot.cpp:271
+msgid "PDF Translator"
+msgstr "PDF vertėjas"
+
+#: GuiOPolyglot.cpp:282 GuiOPolyglot.cpp:285
+msgid "Settings"
+msgstr "Nustatymai"
+
+#: GuiOPolyglot.cpp:289 OPolyglotAbout.cpp:29
+msgid "About"
+msgstr "Apie"
+
+#: GuiOPolyglot.cpp:292
+msgid "Help"
+msgstr "Pagalba"
+
+#: GuiOPolyglot.cpp:390
+msgid "progress"
+msgstr "pažanga"
+
+#: GuiOPolyglot.cpp:404 GuiOPolyglot.cpp:837 GuiOPolyglot.cpp:882
+msgid "Cancel"
+msgstr "Atšaukti"
+
+#: GuiOPolyglot.cpp:434
+msgid "Select the interface language."
+msgstr "Pasirinkite sąsajos kalbą"
+
+#: GuiOPolyglot.cpp:464
+msgid "Additional OCR languages"
+msgstr "Papildomos OCR kalbos"
+
+#: GuiOPolyglot.cpp:471 OPolyglotSettings.cpp:218 OPolyglotSettings.cpp:293
+msgid "NONE"
+msgstr "NIEKO"
+
+#: GuiOPolyglot.cpp:482
+msgid "Preferred OCR method"
+msgstr "Pageidaujamas OCR metodas"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:144
+#: OPolyglotSettings.cpp:152 OPolyglotSettings.cpp:346
+#: OPolyglotSettings.cpp:364
+msgid "BEST"
+msgstr "GERIAUSIAS"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:147
+#: OPolyglotSettings.cpp:155
+msgid "FAST"
+msgstr "GREITAS"
+
+#: GuiOPolyglot.cpp:500
+msgid "Preferred translation method"
+msgstr "Pageidaujamas vertimo metodas"
+
+#: GuiOPolyglot.cpp:521
+msgid "Minimum threshold for image binarization (1 - 255)"
+msgstr "Minimali riba vaizdo binarizavimui (1 - 255)"
+
+#: GuiOPolyglot.cpp:529
+#, fuzzy
+msgid "\"mindiff\" from pixSauvolaOnContrastNorm"
+msgstr "(mindiff) iš pixSauvolaOnContrastNorm"
+
+#: GuiOPolyglot.cpp:533
+msgid "Sauvola"
+msgstr "Sauvola"
+
+#: GuiOPolyglot.cpp:544
+msgid "Enable text pre-processing before translation"
+msgstr "Įjungti teksto apdorojimą prieš vertimą"
+
+#: GuiOPolyglot.cpp:551 GuiOPolyglot.cpp:570
+msgid "Rules"
+msgstr "Taisyklės"
+
+#: GuiOPolyglot.cpp:563
+msgid "Enable post-processing of text after translation"
+msgstr "Įjungti teksto apdorojimą po vertimo"
+
+#: GuiOPolyglot.cpp:582
+msgid "Do not show translation when translating the clipboard"
+msgstr "Nerodyti vertimo verčiant iškarpinę"
+
+#: GuiOPolyglot.cpp:598
+msgid "Always on top"
+msgstr "Visada viršuje"
+
+#: GuiOPolyglot.cpp:615
+msgid "Log level"
+msgstr "Žurnalo lygis"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:138
+msgid "MESSAGE"
+msgstr "PRANEŠIMAS"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:135 OPolyglotSettings.cpp:313
+msgid "WARNING"
+msgstr "ĮSPĖJIMAS"
+
+#: GuiOPolyglot.cpp:622 OPolyglotDownload.cpp:1224 OPolyglotSettings.cpp:130
+#: OPolyglotSettings.cpp:307
+msgid "ERROR"
+msgstr "KLAIDA"
+
+#: GuiOPolyglot.cpp:628
+msgid "View log"
+msgstr "Peržiūrėti žurnalą"
+
+#: GuiOPolyglot.cpp:629
+msgid "Open log file"
+msgstr "Atidaryti žurnalo failą"
+
+#: GuiOPolyglot.cpp:672
+msgid "Time elapsed"
+msgstr "Praėjęs laikas"
+
+#: GuiOPolyglot.cpp:679 GuiOPolyglot.cpp:715 GuiOPolyglot.cpp:733
+#: GuiOPolyglot.cpp:757
+msgid "0"
+msgstr ""
+
+#: GuiOPolyglot.cpp:690
+msgid "Time remaining"
+msgstr "Liko laiko"
+
+#: GuiOPolyglot.cpp:697
+msgid "∞"
+msgstr ""
+
+#: GuiOPolyglot.cpp:708
+msgid "Speed"
+msgstr "Greitis"
+
+#: GuiOPolyglot.cpp:726
+msgid "File progress"
+msgstr "Failo eiga"
+
+#: GuiOPolyglot.cpp:744
+msgid "file progress"
+msgstr "failo eiga"
+
+#: GuiOPolyglot.cpp:750
+msgid "Remaining to download."
+msgstr "Liko atsisiųsti"
+
+#: GuiOPolyglot.cpp:768 OPolyglotDownload.cpp:189 OPolyglotDownload.cpp:248
+msgid "Total progress"
+msgstr "Bendra eiga"
+
+#: GuiOPolyglot.cpp:777
+msgid "Cancel install"
+msgstr "Atšaukti diegimą"
+
+#: GuiOPolyglot.cpp:804
+msgid "Comment"
+msgstr "Komentaras"
+
+#: GuiOPolyglot.cpp:811
+msgid "Regular expression:"
+msgstr "Reguliarioji išraiška:"
+
+#: GuiOPolyglot.cpp:818
+msgid "Replacement rule:"
+msgstr "Pakeitimo taisyklė:"
+
+#: GuiOPolyglot.cpp:828
+msgid "Test"
+msgstr "Testuoti"
+
+#: GuiOPolyglot.cpp:834 GuiOPolyglot.cpp:1133
+msgid "Save"
+msgstr "Išsaugoti"
+
+#: GuiOPolyglot.cpp:879
+msgid "OK"
+msgstr "Gerai"
+
+#: GuiOPolyglot.cpp:916
+msgid "Add rule"
+msgstr "Pridėti taisyklę"
+
+#: GuiOPolyglot.cpp:919
+msgid "Test all rules"
+msgstr "Testuoti visas taisykles"
+
+#: GuiOPolyglot.cpp:925
+msgid "Save changes"
+msgstr "Išsaugoti pakeitimus"
+
+#: GuiOPolyglot.cpp:959
+msgid "Opolyglot version dev"
+msgstr "Opolyglot versija dev"
+
+#: GuiOPolyglot.cpp:977
+msgid "Readme"
+msgstr "Readme"
+
+#: GuiOPolyglot.cpp:991
+msgid "Licenses"
+msgstr "Licencijos"
+
+#: GuiOPolyglot.cpp:1102
+msgid "OCR text"
+msgstr "OCR tekstas"
+
+#: GuiOPolyglot.cpp:1109
+msgid "Save and Translate"
+msgstr "Išsaugoti ir Išversti"
+
+#: GuiOPolyglot.cpp:1126
+msgid "Translation text"
+msgstr "Vertimo tekstas"
+
+#: GuiOPolyglot.cpp:1207
 msgid "Next"
 msgstr "Kitas"
 
-#: MainOPolyglot.cpp:268 MainOPolyglot.cpp:313 MainOPolyglot.cpp:337
+#: GuiOPolyglot.cpp:1277
+msgid "Submit a bug report"
+msgstr "Pateikti klaidos ataskaitą"
+
+#: GuiOPolyglot.cpp:1280
+msgid "Close"
+msgstr "Uždaryti"
+
+#: MainOPolyglot.cpp:331 MainOPolyglot.cpp:355 OPolyglot.cpp:1995
 msgid "Hide"
 msgstr "Slėpti"
 
-#: MainOPolyglot.cpp:333
+#: MainOPolyglot.cpp:351
 msgid "Show"
 msgstr "Rodyti"
 
-#: OPolyglotAbout.cpp:38
-msgid "version"
-msgstr "Versija"
-
-#: OPolyglot.cpp:220
-msgid "Open pdf file"
-msgstr "Atidaryti pdf failą"
-
-#: OPolyglot.cpp:273
-msgid "error saving screenshot"
-msgstr "klaida išsaugant ekrano nuotrauką"
-
-#: OPolyglot.cpp:288
-msgid "Error creating screenshot"
-msgstr "Klaida kuriant ekrano nuotrauką"
-
-#: OPolyglot.cpp:419
-msgid "Error opened file "
-msgstr "Klaida atidarant failą "
-
-#: OPolyglot.cpp:429
-msgid "Failed to convert image to grayscale"
-msgstr "Nepavyko konvertuoti vaizdo į pilkus atspalvius"
-
-#: OPolyglot.cpp:459
-msgid "Failed pixClipRectangle"
-msgstr "Nepavyko pixClipRectangle"
-
-#: OPolyglot.cpp:484
-msgid "Failed ocr and translation"
-msgstr "Nepavyko atlikti OCR ir vertimo"
-
-#: OPolyglot.cpp:497
-msgid "Failed to save changed"
-msgstr "Nepavyko išsaugoti pakeitimų"
-
-#: OPolyglot.cpp:534 OPolyglotDocument.cpp:386 OPolyglotEditTranslating.cpp:297
-msgid "Translating..."
-msgstr "Verčiama..."
-
-#: OPolyglot.cpp:542 OPolyglot.cpp:836 OPolyglotDownloadLanguage.cpp:202
-#: OPolyglotDocument.cpp:391
-msgid "Could not create the worker thread!"
-msgstr "Nepavyko sukurti darbinės gijos!"
-
-#: OPolyglot.cpp:550 OPolyglot.cpp:844 OPolyglotDownloadLanguage.cpp:210
-#: OPolyglotDocument.cpp:399
-msgid "Could not run the worker thread!"
-msgstr "Nepavyko paleisti darbinės gijos!"
-
-#: OPolyglot.cpp:652
-msgid "translator"
-msgstr "vertėjas"
-
-#: OPolyglot.cpp:725
-msgid "Not found in installed languages"
-msgstr "Nerasta tarp įdiegtų kalbų"
-
-#: OPolyglot.cpp:832
-msgid "translation process..."
-msgstr "vertimo procesas..."
-
-#: OPolyglotDownloadLanguage.cpp:40 OPolyglotDownloadLanguage.cpp:43
-msgid "download new languages, files left "
-msgstr "atsisiunčiamos naujos kalbos, liko failų:"
-
-#: OPolyglotDownloadLanguage.cpp:45
-msgid " speed "
-msgstr "greitis"
-
-#: OPolyglotDownloadLanguage.cpp:70
-msgid "B    "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:74
-msgid "KB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:78
-msgid "MB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:82
-msgid "GB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:98
-msgid "install languages"
-msgstr "įdiegti kalbas"
-
-#: OPolyglotDownloadLanguage.cpp:117 OPolyglotDownloadLanguage.cpp:814
-#: OPolyglotDownloadLanguage.cpp:1093 OPolyglotProcessingRules.cpp:203
-msgid "Error load file"
-msgstr "Klaida įkeliant failą"
-
-#: OPolyglotDownloadLanguage.cpp:155 OPolyglotDownloadLanguage.cpp:1120
-#: OPolyglotDownloadLanguage.cpp:1123 OPolyglotDownloadLanguage.cpp:1224
-#: OPolyglotDownloadLanguage.cpp:1234 Utils.cpp:526
-msgid "English"
-msgstr "Anglų"
-
-#: OPolyglotDownloadLanguage.cpp:331
-msgid "not load file"
-msgstr "failas neįkeltas"
-
-#: OPolyglotDownloadLanguage.cpp:350
-msgid "Unable to load"
-msgstr "Nepavyko įkelti"
-
-#: OPolyglotDownloadLanguage.cpp:402
-msgid "Curl not initialized."
-msgstr "„Curl“ neinicijuota."
-
-#: OPolyglotDownloadLanguage.cpp:468
-msgid "File"
-msgstr "Failas"
-
-#: OPolyglotDownloadLanguage.cpp:470
-msgid "sizes do not match"
-msgstr "dydžiai nesutampa"
-
-#: OPolyglotDownloadLanguage.cpp:481
-msgid "extraction"
-msgstr "išgavyba"
-
-#: OPolyglotDownloadLanguage.cpp:496 OPolyglotDownloadLanguage.cpp:507
-#: OPolyglotDownloadLanguage.cpp:531 OPolyglotDownloadLanguage.cpp:554
-#: OPolyglotSettings.cpp:76
+#: MainOPolyglot.cpp:413 OPolyglotDownload.cpp:492 OPolyglotDownload.cpp:502
+#: OPolyglotDownload.cpp:525 OPolyglotDownload.cpp:547 OPolyglotSettings.cpp:76
 msgid "Error"
 msgstr "Klaida"
 
-#: OPolyglotDownloadLanguage.cpp:602
+#: OPolyglotAbout.cpp:39
+msgid "version"
+msgstr "Versija"
+
+#: OPolyglot.cpp:904
+msgid "error opening the clipboard"
+msgstr "klaida atidarant iškarpinę"
+
+#: OPolyglot.cpp:915 OPolyglot.cpp:1913 OPolyglot.cpp:2428
+#: OPolyglotEditTranslating.cpp:305
+msgid "Translating..."
+msgstr "Verčiama..."
+
+#: OPolyglot.cpp:924 OPolyglot.cpp:1922 OPolyglot.cpp:2048 OPolyglot.cpp:2434
+#: OPolyglotDownload.cpp:200
+msgid "Could not create the worker thread!"
+msgstr "Nepavyko sukurti darbinės gijos!"
+
+#: OPolyglot.cpp:931 OPolyglot.cpp:1929 OPolyglot.cpp:2054 OPolyglot.cpp:2441
+#: OPolyglotDownload.cpp:207
+msgid "Could not run the worker thread!"
+msgstr "Nepavyko paleisti darbinės gijos!"
+
+#: OPolyglot.cpp:1307
+msgid "error saving screenshot"
+msgstr "klaida išsaugant ekrano nuotrauką"
+
+#: OPolyglot.cpp:1474
+msgid "Error root node (ScreenshotFile) != "
+msgstr "Klaida šaknies mazge (ScreenshotFile) != "
+
+#: OPolyglot.cpp:1483
+msgid "Error opened file "
+msgstr "Klaida atidarant failą "
+
+#: OPolyglot.cpp:1492
+msgid "Failed to convert image to grayscale"
+msgstr "Nepavyko konvertuoti vaizdo į pilkus atspalvius"
+
+#: OPolyglot.cpp:1521
+msgid "Failed pixClipRectangle"
+msgstr "Nepavyko pixClipRectangle"
+
+#: OPolyglot.cpp:1548
+msgid "Failed ocr and translation"
+msgstr "Nepavyko atlikti OCR ir vertimo"
+
+#: OPolyglot.cpp:1559 OPolyglot.cpp:1608
+msgid "Failed to save changed"
+msgstr "Nepavyko išsaugoti pakeitimų"
+
+#: OPolyglot.cpp:1682 OPolyglot.cpp:2473
+msgid "Failed to load page"
+msgstr "Nepavyko įkelti puslapio"
+
+#: OPolyglot.cpp:1744
+msgid "Failed to save changes"
+msgstr "Nepavyko išsaugoti pakeitimų"
+
+#: OPolyglot.cpp:2037
+msgid "translation process..."
+msgstr "vertimo procesas..."
+
+#: OPolyglot.cpp:2228
+msgid "Open pdf file"
+msgstr "Atidaryti pdf failą"
+
+#: OPolyglot.cpp:2241
+msgid "Error loading PDF file"
+msgstr "Klaida įkeliant PDF failą"
+
+#: OPolyglotDownload.cpp:41 OPolyglotDownload.cpp:44
+msgid "download new languages, files left "
+msgstr "atsisiunčiamos naujos kalbos, liko failų:"
+
+#: OPolyglotDownload.cpp:46
+msgid " speed "
+msgstr "greitis"
+
+#: OPolyglotDownload.cpp:71
+msgid "B    "
+msgstr ""
+
+#: OPolyglotDownload.cpp:75
+msgid "KB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:79
+msgid "MB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:83
+msgid "GB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:99
+msgid "install languages"
+msgstr "įdiegti kalbas"
+
+#: OPolyglotDownload.cpp:117 OPolyglotDownload.cpp:799
+#: OPolyglotDownload.cpp:1078 OPolyglotProcessingRules.cpp:229
+msgid "Error load file"
+msgstr "Klaida įkeliant failą"
+
+#: OPolyglotDownload.cpp:153 OPolyglotDownload.cpp:1105
+#: OPolyglotDownload.cpp:1108 OPolyglotDownload.cpp:1209
+#: OPolyglotDownload.cpp:1219 Utils.cpp:529
+msgid "English"
+msgstr "Anglų"
+
+#: OPolyglotDownload.cpp:328
+msgid "not load file"
+msgstr "failas neįkeltas"
+
+#: OPolyglotDownload.cpp:345
+msgid "Unable to load"
+msgstr "Nepavyko įkelti"
+
+#: OPolyglotDownload.cpp:396
+msgid "Curl not initialized."
+msgstr "„Curl“ neinicijuota."
+
+#: OPolyglotDownload.cpp:478
+msgid "extraction"
+msgstr "išgavyba"
+
+#: OPolyglotDownload.cpp:594
 msgid "cannot create dir"
 msgstr "nepavyko sukurti katalogo"
 
-#: OPolyglotDownloadLanguage.cpp:625
+#: OPolyglotDownload.cpp:616
 msgid "cannot create"
 msgstr "nepavyko sukurti"
 
-#: OPolyglotDownloadLanguage.cpp:643
+#: OPolyglotDownload.cpp:633
 msgid "bad zip file"
 msgstr "sugadintas zip failas"
 
-#: OPolyglotDownloadLanguage.cpp:663 OPolyglotProcessingRules.cpp:435
+#: OPolyglotDownload.cpp:653 OPolyglotProcessingRules.cpp:488
 msgid "Error save file"
 msgstr "Klaida išsaugant failą"
 
-#: OPolyglotDownloadLanguage.cpp:706 OPolyglotDownloadLanguage.cpp:729
+#: OPolyglotDownload.cpp:697 OPolyglotDownload.cpp:717
 msgid "Error downloading the file"
 msgstr "Klaida siunčiant failą"
 
-#: OPolyglotDownloadLanguage.cpp:971 OPolyglotDownloadLanguage.cpp:985
+#: OPolyglotDownload.cpp:956 OPolyglotDownload.cpp:970
 msgid "Are you sure you want to cancel downloading languages?"
 msgstr "Ar tikrai norite atšaukti kalbų atsisiuntimą?"
 
-#: OPolyglotDownloadLanguage.cpp:1000
+#: OPolyglotDownload.cpp:985
 msgid "B/s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1001 OPolyglotDownloadLanguage.cpp:1055
+#: OPolyglotDownload.cpp:986 OPolyglotDownload.cpp:1040
 msgid "s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1030
+#: OPolyglotDownload.cpp:1015
 msgid "KB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1034
+#: OPolyglotDownload.cpp:1019
 msgid "MB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1040 OPolyglotDownloadLanguage.cpp:1058
+#: OPolyglotDownload.cpp:1025 OPolyglotDownload.cpp:1043
 msgid "min  "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1044 OPolyglotDownloadLanguage.cpp:1062
+#: OPolyglotDownload.cpp:1029 OPolyglotDownload.cpp:1047
 msgid "h    "
 msgstr "val. "
 
-#: OPolyglotDownloadLanguage.cpp:1223 OPolyglotDownloadLanguage.cpp:1232
+#: OPolyglotDownload.cpp:1208 OPolyglotDownload.cpp:1217
 msgid "only"
 msgstr "tik"
 
-#: OPolyglotDownloadLanguage.cpp:1255
+#: OPolyglotDownload.cpp:1240
 msgid "setup languages"
 msgstr "kalbų nustatymas"
 
-#: OPolyglotDownloadLanguage.cpp:1305 OPolyglotSettings.cpp:489
+#: OPolyglotDownload.cpp:1290 OPolyglotSettings.cpp:484
 msgid "Download languages for offline translation"
 msgstr "Atsisiųsti kalbas vertimui neprisijungus"
 
-#: OPolyglotDownloadLanguage.cpp:1308 OPolyglotSettings.cpp:492
+#: OPolyglotDownload.cpp:1293 OPolyglotSettings.cpp:487
 msgid "Download All"
 msgstr "Atsisiųsti viską"
 
-#: OPolyglotDownloadLanguage.cpp:1311 OPolyglotSettings.cpp:495
+#: OPolyglotDownload.cpp:1296 OPolyglotSettings.cpp:490
 msgid "Remove All"
 msgstr "Pašalinti viską"
 
-#: OPolyglotDownloadLanguage.cpp:1331 OPolyglotSettings.cpp:515
+#: OPolyglotDownload.cpp:1316 OPolyglotSettings.cpp:510
 msgid "Remove"
 msgstr "Pašalinti"
 
-#: OPolyglotDownloadLanguage.cpp:1341 OPolyglotSettings.cpp:525
+#: OPolyglotDownload.cpp:1326 OPolyglotSettings.cpp:520
 msgid "Download"
 msgstr "Atsisiųsti"
 
@@ -574,7 +601,7 @@ msgstr ""
 "Dešiniuoju pelės mygtuku spustelėkite pasirinktą regioną dėl parinkčių "
 "(Invertuoti spalvas, Tik OCR, Ištrinti)."
 
-#: OPolyglotSettings.cpp:44
+#: OPolyglotSettings.cpp:45
 msgid "log view"
 msgstr "Žurnalo peržiūra"
 
@@ -586,21 +613,26 @@ msgstr "Įspėjimas"
 msgid "settings"
 msgstr "nustatymai"
 
-#: OPolyglotSettings.cpp:177
+#: OPolyglotSettings.cpp:171
 msgid "Locale catalog not found"
 msgstr "Nerastas lokalės katalogas"
 
-#: OPolyglotSettings.cpp:463
+#: OPolyglotSettings.cpp:458
 msgid "To apply the interface language changes, you must restart OPolyglot."
 msgstr ""
 "Norėdami pritaikyti sąsajos kalbos pakeitimus, turite iš naujo paleisti "
 "OPolyglot."
 
-#: OPolyglotProcessingRules.cpp:96
+#: OPolyglotProcessingRules.cpp:97
 msgid "new regular expression rule for processing text"
 msgstr "Nauja reguliariosios išraiškos taisyklė tekstui apdoroti"
 
-#: OPolyglotProcessingRules.cpp:262
+#: OPolyglotProcessingRules.cpp:129 OPolyglotProcessingRules.cpp:185
+#: OPolyglotProcessingRules.cpp:378 OPolyglotProcessingRules.cpp:452
+msgid "Not a valid regular expression."
+msgstr "Negaliojanti reguliarioji išraiška."
+
+#: OPolyglotProcessingRules.cpp:287
 msgid ""
 "Your rules have changed, they have not been saved.\n"
 "Do you want to exit without saving?"
@@ -608,265 +640,265 @@ msgstr ""
 "Jūsų taisyklės pasikeitė, bet jos nebuvo išsaugotos.\n"
 "Ar norite išeiti neišsaugoję?"
 
-#: OPolyglotProcessingRules.cpp:368
+#: OPolyglotProcessingRules.cpp:405
 msgid "Edit rule"
 msgstr "Redaguoti taisyklę"
 
-#: OPolyglotProcessingRules.cpp:369
+#: OPolyglotProcessingRules.cpp:406
 msgid "Remove rule"
 msgstr "Pašalinti taisyklę"
 
-#: OPolyglotProcessingRules.cpp:392
+#: OPolyglotProcessingRules.cpp:429
 msgid "Are you sure you want to remove this rule?"
 msgstr "Ar tikrai norite pašalinti šią taisyklę?"
 
-#: OPolyglotProcessingRules.cpp:415
+#: OPolyglotProcessingRules.cpp:469
 msgid "Failed to remove rule"
 msgstr "Nepavyko pašalinti taisyklės"
 
-#: OPolyglotTaskBar.cpp:38
+#: OPolyglotTaskBar.cpp:40
 msgid "offline translator OPolyglot"
 msgstr "Išjungtinis vertėjas OPolyglot"
 
-#: OPolyglotTaskBar.cpp:96
-msgid "Settings OPolyglot"
-msgstr "Nustatymai OPolyglot"
-
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "E&xit"
 msgstr "Išeiti"
 
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "exit in application OPolyglot"
 msgstr "išeiti iš programos „OPolyglot“"
 
-#: OPolyglotDocument.cpp:55
-msgid "Failed LanguageFrom == 0"
-msgstr "Nepavyko LanguageFrom == 0"
-
-#: OPolyglotDocument.cpp:62
-msgid "Failed LanguageFrom->SetStringSelection"
-msgstr "Nepavyko LanguageFrom->SetStringSelection"
-
-#: OPolyglotDocument.cpp:70
-msgid "Failed LanguageTo == 0"
-msgstr "Nepavyko LanguageTo == 0"
-
-#: OPolyglotDocument.cpp:77
-msgid "Failed LanguageTo->SetStringSelection"
-msgstr "Nepavyko LanguageTo->SetStringSelection"
-
-#: OPolyglotDocument.cpp:86
-msgid "Error loading PDF file"
-msgstr "Klaida įkeliant PDF failą"
-
-#: OPolyglotDocument.cpp:118 OPolyglotDocument.cpp:208
-msgid "Failed to load page"
-msgstr "Nepavyko įkelti puslapio"
-
-#: OPolyglotDocument.cpp:263 OPolyglotViewTextTranslate.cpp:162
-msgid "Failed to save changes"
-msgstr "Nepavyko išsaugoti pakeitimų"
-
-#: OPolyglotViewTextTranslate.cpp:81
-msgid "translation text"
-msgstr "vertimo tekstas"
-
-#: OPolyglotViewTextTranslate.cpp:133
-msgid "Failed to open clipboard"
-msgstr "Nepavyko atidaryti iškarpinės"
-
-#: OPolyglotViewTextTranslate.cpp:142
-msgid "Are you sure you want to clear the translation text?"
-msgstr "Ar tikrai norite išvalyti vertimo tekstą?"
-
-#: OPolyglotViewTextTranslate.cpp:149
-msgid "Error loading"
-msgstr "Klaida įkeliant"
-
-#: OPolyglotViewTextTranslate.cpp:170
-msgid "Cannot be removed"
-msgstr "Negali būti pašalintas"
-
-#: OPolyglotEditTranslating.cpp:42
+#: OPolyglotEditTranslating.cpp:43
 msgid "edit"
 msgstr "redaguoti"
 
-#: OPolyglotEditTranslating.cpp:233
+#: OPolyglotEditTranslating.cpp:242
 msgid "You have unsaved changes. Are you sure you want to exit?"
 msgstr "Turite neišsaugotų pakeitimų. Ar tikrai norite išeiti?"
 
-#: OPolyglotEditTranslating.cpp:276 OPolyglotEditTranslating.cpp:322
+#: OPolyglotEditTranslating.cpp:285 OPolyglotEditTranslating.cpp:330
 msgid "Error saving file"
 msgstr "Klaida įrašant failą"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Albanian"
 msgstr "Albanų"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Arabic"
 msgstr "Arabų"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Azerbaijani"
 msgstr "Azerbaidžaniečių"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Belarusian"
 msgstr "Baltarusių"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Bulgarian"
 msgstr "Bulgarų"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Chinese"
 msgstr "Kinų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Croatian"
 msgstr "Kroatų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Czech"
 msgstr "Čekų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Danish"
 msgstr "Danų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Dutch"
 msgstr "Olandų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Estonian"
 msgstr "Estų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Finnish"
 msgstr "Suomių"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "French"
 msgstr "Prancūzų"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Georgian"
 msgstr "Gruzinų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "German"
 msgstr "Vokiečių"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Greek"
 msgstr "Graikų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hebrew"
 msgstr "Hebrajų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hungarian"
 msgstr "Vengrų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Icelandic"
 msgstr "Islandų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Indonesian"
 msgstr "Indoneziečių"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Italian"
 msgstr "Italų"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Japanese"
 msgstr "Japonų"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Korean"
 msgstr "Korėjiečių"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Latvian"
 msgstr "Latvių"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Lithuanian"
 msgstr "Lietuvių"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Bokmål"
 msgstr "Norvegų (Bokmål)"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Nynorsk"
 msgstr "Norvegų (Nynorsk)"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian"
 msgstr "Norvegų"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Persian"
 msgstr "Persų"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Polish"
 msgstr "Lenkų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Portuguese"
 msgstr "Portugalų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Romanian"
 msgstr "Rumunų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Russian"
 msgstr "Rusų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Serbian"
 msgstr "Serbų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovak"
 msgstr "Slovakų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovenian"
 msgstr "Slovėnų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Spanish"
 msgstr "Ispanų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Swedish"
 msgstr "Švedų"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Turkish"
 msgstr "Turkų"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Ukrainian"
 msgstr "Ukrainiečių"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Vietnamese"
 msgstr "Vietnamiečių"
 
-#: OPolyglot.cpp:409
-msgid "Error root node (ScreenshotFile) != "
-msgstr "Klaida šaknies mazge (ScreenshotFile) != "
+#, fuzzy
+#~ msgid "Clipboard Translate"
+#~ msgstr "Išsaugoti ir Išversti"
+
+#, fuzzy
+#~ msgid "clear translation result"
+#~ msgstr "Peržiūrėti ekrano vertimo rezultatus"
+
+#~ msgid "Open text translator"
+#~ msgstr "Atidaryti teksto vertėją"
+
+#~ msgid "Document Translator"
+#~ msgstr "Dokumentų vertėjas"
+
+#~ msgid "Error creating screenshot"
+#~ msgstr "Klaida kuriant ekrano nuotrauką"
+
+#~ msgid "translator"
+#~ msgstr "vertėjas"
+
+#~ msgid "Not found in installed languages"
+#~ msgstr "Nerasta tarp įdiegtų kalbų"
+
+#~ msgid "File"
+#~ msgstr "Failas"
+
+#~ msgid "sizes do not match"
+#~ msgstr "dydžiai nesutampa"
+
+#~ msgid "Settings OPolyglot"
+#~ msgstr "Nustatymai OPolyglot"
+
+#~ msgid "Failed LanguageFrom == 0"
+#~ msgstr "Nepavyko LanguageFrom == 0"
+
+#~ msgid "Failed LanguageFrom->SetStringSelection"
+#~ msgstr "Nepavyko LanguageFrom->SetStringSelection"
+
+#~ msgid "Failed LanguageTo == 0"
+#~ msgstr "Nepavyko LanguageTo == 0"
+
+#~ msgid "Failed LanguageTo->SetStringSelection"
+#~ msgstr "Nepavyko LanguageTo->SetStringSelection"
+
+#~ msgid "translation text"
+#~ msgstr "vertimo tekstas"
+
+#~ msgid "Are you sure you want to clear the translation text?"
+#~ msgstr "Ar tikrai norite išvalyti vertimo tekstą?"
+
+#~ msgid "Error loading"
+#~ msgstr "Klaida įkeliant"
+
+#~ msgid "Cannot be removed"
+#~ msgstr "Negali būti pašalintas"
 
 #~ msgid "Text OCR    read only"
 #~ msgstr "Teksto OCR    tik skaitymui"
@@ -883,9 +915,6 @@ msgstr "Klaida šaknies mazge (ScreenshotFile) != "
 
 #~ msgid "Enable pre-prossing image"
 #~ msgstr "Įjungti išankstinį vaizdo apdorojimą"
-
-#~ msgid "Text translate"
-#~ msgstr "Teksto vertimas"
 
 #~ msgid "file size request"
 #~ msgstr "failo dydžio užklausa"
@@ -956,17 +985,11 @@ msgstr "Klaida šaknies mazge (ScreenshotFile) != "
 #~ msgid "Ok"
 #~ msgstr "Gerai"
 
-#~ msgid "Copies the translation text to the clipboard."
-#~ msgstr "Nukopijuoja vertimo tekstą į iškarpinę"
-
 #~ msgid "Bytes/S"
 #~ msgstr "Byte/s"
 
 #~ msgid "user cancel"
 #~ msgstr "naudotojas atšaukė"
-
-#~ msgid "Automatic clipboard translation"
-#~ msgstr "Automatinis iškarpinės vertimas"
 
 #~ msgid "Select text, and copy to clipboard."
 #~ msgstr "Pažymėkite tekstą ir nukopijuokite į iškarpinę"

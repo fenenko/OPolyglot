@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OPolyglot Proxima Centauri 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-08 18:28+0300\n"
-"PO-Revision-Date: 2026-08-08 18:54+0300\n"
+"POT-Creation-Date: 2026-12-11 20:18+0200\n"
+"PO-Revision-Date: 2026-12-11 20:28+0200\n"
 "Last-Translator: Oleksandr Fenenko <fenenko@gmail.com>\n"
 "Language-Team: Turkish <gnome-turk@gnome.org>\n"
 "Language: tr\n"
@@ -16,532 +16,559 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Gtranslator 46.0\n"
+"X-Generator: Poedit 3.6\n"
 
-#: GuiOPolyglot.cpp:25 GuiOPolyglot.cpp:37 GuiOPolyglot.cpp:1095
-#: GuiOPolyglot.cpp:1103
+#: GuiOPolyglot.cpp:27 GuiOPolyglot.cpp:39
 msgid "ADD LANGUAGE"
 msgstr "DİL EKLE"
 
-#: GuiOPolyglot.cpp:29
+#: GuiOPolyglot.cpp:31
 msgid "Source language"
 msgstr "Kaynak dil"
 
-#: GuiOPolyglot.cpp:33 GuiOPolyglot.cpp:1100
+#: GuiOPolyglot.cpp:35
 msgid "->"
 msgstr ""
 
-#: GuiOPolyglot.cpp:41
+#: GuiOPolyglot.cpp:43
 msgid "Target language"
 msgstr "Hedef dil"
 
-#: GuiOPolyglot.cpp:48
-msgid "Open Translator"
-msgstr "Çevirmeni Aç"
+#: GuiOPolyglot.cpp:50
+msgid "Automatic clipboard translation"
+msgstr "Otomatik pano çevirisi"
 
-#: GuiOPolyglot.cpp:49
-msgid "Open text translator"
-msgstr "Metin çevirmenini aç"
-
-#: GuiOPolyglot.cpp:56 GuiOPolyglot.cpp:1133
-msgid "Show Translation"
-msgstr "Çeviriyi göster"
-
-#: GuiOPolyglot.cpp:57
-msgid "View screen translation results"
-msgstr "Ekran çeviri sonuçlarını görüntüle"
-
-#: GuiOPolyglot.cpp:61 OPolyglotFullscreenFrame.cpp:58
+#: GuiOPolyglot.cpp:53 OPolyglotFullscreenFrame.cpp:58
 #: OPolyglotFullscreenFrame.cpp:67
 msgid "Screen Translator"
 msgstr "Ekran Çevirmeni"
 
-#: GuiOPolyglot.cpp:62
+#: GuiOPolyglot.cpp:54
 msgid "Translate selected screen areas"
 msgstr "Seçili ekran alanlarını çevir"
 
-#: GuiOPolyglot.cpp:66
-msgid "Document Translator"
-msgstr "Belge Çevirmeni"
+#: GuiOPolyglot.cpp:61 OPolyglot.cpp:1999
+msgid "Show Translator"
+msgstr "Çevirmeni Göster"
 
-#: GuiOPolyglot.cpp:84 GuiOPolyglot.cpp:87 OPolyglotTaskBar.cpp:96
-msgid "Settings"
-msgstr "Ayarlar"
+#: GuiOPolyglot.cpp:88
+msgid "Text for translation"
+msgstr "Çeviri metni"
 
-#: GuiOPolyglot.cpp:91 OPolyglotAbout.cpp:28
-msgid "About"
-msgstr "Hakkında"
+#: GuiOPolyglot.cpp:98 GuiOPolyglot.cpp:205
+msgid "Translation"
+msgstr "Çeviri"
 
-#: GuiOPolyglot.cpp:94
-msgid "Help"
-msgstr "Yardım"
+#: GuiOPolyglot.cpp:107
+msgid "copy the translated result"
+msgstr "Çevrilmiş sonucu kopyala"
 
-#: GuiOPolyglot.cpp:168
-msgid "progress"
-msgstr "ilerleme"
+#: GuiOPolyglot.cpp:145
+msgid "Simple Translator"
+msgstr "Basit Çevirmen"
 
-#: GuiOPolyglot.cpp:182 GuiOPolyglot.cpp:598 GuiOPolyglot.cpp:643
-msgid "Cancel"
-msgstr "İptal"
+#: GuiOPolyglot.cpp:156
+msgid "clear the result of the translation"
+msgstr "çevirinin sonucunu temizle"
 
-#: GuiOPolyglot.cpp:212
-msgid "Select the interface language."
-msgstr "Arayüz dilini seçin."
-
-#: GuiOPolyglot.cpp:242
-msgid "Additional OCR languages"
-msgstr "Ek OCR dilleri"
-
-#: GuiOPolyglot.cpp:249 OPolyglotSettings.cpp:225 OPolyglotSettings.cpp:298
-msgid "NONE"
-msgstr "YOK"
-
-#: GuiOPolyglot.cpp:260
-msgid "Preferred OCR method"
-msgstr "Tercih edilen OCR yöntemi"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:145
-#: OPolyglotSettings.cpp:153 OPolyglotSettings.cpp:351
-#: OPolyglotSettings.cpp:369
-msgid "BEST"
-msgstr "EN İYİ"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:148
-#: OPolyglotSettings.cpp:156
-msgid "FAST"
-msgstr "HIZLI"
-
-#: GuiOPolyglot.cpp:278
-msgid "Preferred translation method"
-msgstr "Tercih edilen çeviri yöntemi"
-
-#: GuiOPolyglot.cpp:299
-msgid "Minimum threshold for image binarization (1 - 255)"
-msgstr "Görüntü ikilileştirme için minimum eşik (1 - 255)"
-
-#: GuiOPolyglot.cpp:307
-msgid "(mindiff) from pixSauvolaOnContrastNorm"
-msgstr "pixSauvolaOnContrastNorm'dan (mindiff)"
-
-#: GuiOPolyglot.cpp:311
-msgid "Sauvola"
-msgstr "Sauvola"
-
-#: GuiOPolyglot.cpp:322
-msgid "Enable text pre-processing before translation"
-msgstr "Çeviri öncesi metin ön işlemeyi etkinleştir"
-
-#: GuiOPolyglot.cpp:329 GuiOPolyglot.cpp:348
-msgid "Rules"
-msgstr "Kurallar"
-
-#: GuiOPolyglot.cpp:341
-msgid "Enable post-processing of text after translation"
-msgstr "Çeviri sonrası metin son işlemini etkinleştir"
-
-#: GuiOPolyglot.cpp:360
-msgid "Always on top"
-msgstr "Her zaman üstte"
-
-#: GuiOPolyglot.cpp:377
-msgid "Log level"
-msgstr "Günlük seviyesi"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:139
-msgid "MESSAGE"
-msgstr "MESAJ"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:136 OPolyglotSettings.cpp:318
-msgid "WARNING"
-msgstr "UYARI"
-
-#: GuiOPolyglot.cpp:384 OPolyglotDownloadLanguage.cpp:1239
-#: OPolyglotSettings.cpp:131 OPolyglotSettings.cpp:312
-msgid "ERROR"
-msgstr "HATA"
-
-#: GuiOPolyglot.cpp:390
-msgid "View log"
-msgstr "Günlüğü görüntüle"
-
-#: GuiOPolyglot.cpp:391
-msgid "Open log file"
-msgstr "Günlük dosyasını aç"
-
-#: GuiOPolyglot.cpp:433
-msgid "Time elapsed"
-msgstr "Geçen süre"
-
-#: GuiOPolyglot.cpp:440 GuiOPolyglot.cpp:476 GuiOPolyglot.cpp:494
-#: GuiOPolyglot.cpp:518
-msgid "0"
-msgstr ""
-
-#: GuiOPolyglot.cpp:451
-msgid "Time remaining"
-msgstr "Kalan süre"
-
-#: GuiOPolyglot.cpp:458
-msgid "∞"
-msgstr ""
-
-#: GuiOPolyglot.cpp:469
-msgid "Speed"
-msgstr "Hız"
-
-#: GuiOPolyglot.cpp:487
-msgid "File progress"
-msgstr "Dosya ilerlemesi"
-
-#: GuiOPolyglot.cpp:505
-msgid "file progress"
-msgstr "dosya ilerlemesi"
-
-#: GuiOPolyglot.cpp:511
-msgid "Remaining to download."
-msgstr "İndirilecek kalan miktar."
-
-#: GuiOPolyglot.cpp:529 OPolyglotDownloadLanguage.cpp:191
-#: OPolyglotDownloadLanguage.cpp:252
-msgid "Total progress"
-msgstr "Toplam ilerleme"
-
-#: GuiOPolyglot.cpp:538
-msgid "Cancel install"
-msgstr "Yüklemeyi iptal et"
-
-#: GuiOPolyglot.cpp:565
-msgid "Comment"
-msgstr "Yorum"
-
-#: GuiOPolyglot.cpp:572
-msgid "Regular expression:"
-msgstr "Düzenli ifade:"
-
-#: GuiOPolyglot.cpp:579
-msgid "Replacement rule:"
-msgstr "Yerine koyma kuralı:"
-
-#: GuiOPolyglot.cpp:589
-msgid "Test"
-msgstr "Test Et"
-
-#: GuiOPolyglot.cpp:595 GuiOPolyglot.cpp:1042
-msgid "Save"
-msgstr "Kaydet"
-
-#: GuiOPolyglot.cpp:640
-msgid "OK"
-msgstr "Tamam"
-
-#: GuiOPolyglot.cpp:677
-msgid "Add rule"
-msgstr "Yeni kural ekle"
-
-#: GuiOPolyglot.cpp:680
-msgid "Test all rules"
-msgstr "Tümünü test et"
-
-#: GuiOPolyglot.cpp:686
-msgid "Save changes"
-msgstr "Değişiklikleri kaydet"
-
-#: GuiOPolyglot.cpp:720
-msgid "Opolyglot version dev"
-msgstr "Opolyglot dev sürümü"
-
-#: GuiOPolyglot.cpp:738
-msgid "Readme"
-msgstr "Benioku"
-
-#: GuiOPolyglot.cpp:752
-msgid "Licenses"
-msgstr "Lisanslar"
-
-#: GuiOPolyglot.cpp:838
+#: GuiOPolyglot.cpp:162
 msgid "copy the entire document to the clipboard"
 msgstr "tüm belgeyi panoya kopyala"
 
-#: GuiOPolyglot.cpp:1011
-msgid "OCR text"
-msgstr "OCR metni"
+#: GuiOPolyglot.cpp:214
+msgid "Open"
+msgstr "Açık"
 
-#: GuiOPolyglot.cpp:1018
-msgid "Save and Translate"
-msgstr "Kaydet ve Çevir"
-
-#: GuiOPolyglot.cpp:1035
-msgid "Translation text"
-msgstr "Çeviri metni"
-
-#: GuiOPolyglot.cpp:1112
+#: GuiOPolyglot.cpp:220
 msgid "of "
-msgstr ""
+msgstr "ile ilgili"
 
-#: GuiOPolyglot.cpp:1115
+#: GuiOPolyglot.cpp:223
 msgid "88888888"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "50%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "75%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "100%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "150%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "200%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1125 OPolyglotFullscreenFrame.cpp:196
+#: GuiOPolyglot.cpp:233 OPolyglotFullscreenFrame.cpp:196
 #: OPolyglotFullscreenFrame.cpp:437
 msgid "Invert colors"
 msgstr "Renkleri tersine çevir"
 
-#: GuiOPolyglot.cpp:1126
+#: GuiOPolyglot.cpp:234
 msgid "Invert background and text colors (swaps black and white mutually)"
 msgstr ""
 "Arka plan ve metin renklerini tersine çevir (siyah ve beyazı karşılıklı "
 "olarak değiştirir)"
 
-#: GuiOPolyglot.cpp:1129 OPolyglotFullscreenFrame.cpp:197
-#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:76
+#: GuiOPolyglot.cpp:237 OPolyglotFullscreenFrame.cpp:197
+#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:77
 msgid "Only OCR"
 msgstr "Yalnızca OCR"
 
-#: GuiOPolyglot.cpp:1130
+#: GuiOPolyglot.cpp:238
 msgid "Recognition only, without translation"
 msgstr "Yalnızca tanıma, çeviri olmadan"
 
-#: GuiOPolyglot.cpp:1134 GuiOPolyglot.cpp:1146
+#: GuiOPolyglot.cpp:251
 msgid "Using the mouse to select an area for translation"
 msgstr "Çeviri için bir alan seçmek amacıyla fareyi kullanma"
 
-#: GuiOPolyglot.cpp:1227
+#: GuiOPolyglot.cpp:271
+msgid "PDF Translator"
+msgstr "PDF Çevirmeni"
+
+#: GuiOPolyglot.cpp:282 GuiOPolyglot.cpp:285
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: GuiOPolyglot.cpp:289 OPolyglotAbout.cpp:29
+msgid "About"
+msgstr "Hakkında"
+
+#: GuiOPolyglot.cpp:292
+msgid "Help"
+msgstr "Yardım"
+
+#: GuiOPolyglot.cpp:390
+msgid "progress"
+msgstr "ilerleme"
+
+#: GuiOPolyglot.cpp:404 GuiOPolyglot.cpp:837 GuiOPolyglot.cpp:882
+msgid "Cancel"
+msgstr "İptal"
+
+#: GuiOPolyglot.cpp:434
+msgid "Select the interface language."
+msgstr "Arayüz dilini seçin."
+
+#: GuiOPolyglot.cpp:464
+msgid "Additional OCR languages"
+msgstr "Ek OCR dilleri"
+
+#: GuiOPolyglot.cpp:471 OPolyglotSettings.cpp:218 OPolyglotSettings.cpp:293
+msgid "NONE"
+msgstr "YOK"
+
+#: GuiOPolyglot.cpp:482
+msgid "Preferred OCR method"
+msgstr "Tercih edilen OCR yöntemi"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:144
+#: OPolyglotSettings.cpp:152 OPolyglotSettings.cpp:346
+#: OPolyglotSettings.cpp:364
+msgid "BEST"
+msgstr "EN İYİ"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:147
+#: OPolyglotSettings.cpp:155
+msgid "FAST"
+msgstr "HIZLI"
+
+#: GuiOPolyglot.cpp:500
+msgid "Preferred translation method"
+msgstr "Tercih edilen çeviri yöntemi"
+
+#: GuiOPolyglot.cpp:521
+msgid "Minimum threshold for image binarization (1 - 255)"
+msgstr "Görüntü ikilileştirme için minimum eşik (1 - 255)"
+
+#: GuiOPolyglot.cpp:529
+#, fuzzy
+msgid "\"mindiff\" from pixSauvolaOnContrastNorm"
+msgstr "pixSauvolaOnContrastNorm'dan (mindiff)"
+
+#: GuiOPolyglot.cpp:533
+msgid "Sauvola"
+msgstr "Sauvola"
+
+#: GuiOPolyglot.cpp:544
+msgid "Enable text pre-processing before translation"
+msgstr "Çeviri öncesi metin ön işlemeyi etkinleştir"
+
+#: GuiOPolyglot.cpp:551 GuiOPolyglot.cpp:570
+msgid "Rules"
+msgstr "Kurallar"
+
+#: GuiOPolyglot.cpp:563
+msgid "Enable post-processing of text after translation"
+msgstr "Çeviri sonrası metin son işlemini etkinleştir"
+
+#: GuiOPolyglot.cpp:582
+msgid "Do not show translation when translating the clipboard"
+msgstr "Panoya kopyalanan içeriği çevirirken çeviriyi gösterme"
+
+#: GuiOPolyglot.cpp:598
+msgid "Always on top"
+msgstr "Her zaman üstte"
+
+#: GuiOPolyglot.cpp:615
+msgid "Log level"
+msgstr "Günlük seviyesi"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:138
+msgid "MESSAGE"
+msgstr "MESAJ"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:135 OPolyglotSettings.cpp:313
+msgid "WARNING"
+msgstr "UYARI"
+
+#: GuiOPolyglot.cpp:622 OPolyglotDownload.cpp:1224 OPolyglotSettings.cpp:130
+#: OPolyglotSettings.cpp:307
+msgid "ERROR"
+msgstr "HATA"
+
+#: GuiOPolyglot.cpp:628
+msgid "View log"
+msgstr "Günlüğü görüntüle"
+
+#: GuiOPolyglot.cpp:629
+msgid "Open log file"
+msgstr "Günlük dosyasını aç"
+
+#: GuiOPolyglot.cpp:672
+msgid "Time elapsed"
+msgstr "Geçen süre"
+
+#: GuiOPolyglot.cpp:679 GuiOPolyglot.cpp:715 GuiOPolyglot.cpp:733
+#: GuiOPolyglot.cpp:757
+msgid "0"
+msgstr ""
+
+#: GuiOPolyglot.cpp:690
+msgid "Time remaining"
+msgstr "Kalan süre"
+
+#: GuiOPolyglot.cpp:697
+msgid "∞"
+msgstr ""
+
+#: GuiOPolyglot.cpp:708
+msgid "Speed"
+msgstr "Hız"
+
+#: GuiOPolyglot.cpp:726
+msgid "File progress"
+msgstr "Dosya ilerlemesi"
+
+#: GuiOPolyglot.cpp:744
+msgid "file progress"
+msgstr "dosya ilerlemesi"
+
+#: GuiOPolyglot.cpp:750
+msgid "Remaining to download."
+msgstr "İndirilecek kalan miktar."
+
+#: GuiOPolyglot.cpp:768 OPolyglotDownload.cpp:189 OPolyglotDownload.cpp:248
+msgid "Total progress"
+msgstr "Toplam ilerleme"
+
+#: GuiOPolyglot.cpp:777
+msgid "Cancel install"
+msgstr "Yüklemeyi iptal et"
+
+#: GuiOPolyglot.cpp:804
+msgid "Comment"
+msgstr "Yorum"
+
+#: GuiOPolyglot.cpp:811
+msgid "Regular expression:"
+msgstr "Düzenli ifade:"
+
+#: GuiOPolyglot.cpp:818
+msgid "Replacement rule:"
+msgstr "Yerine koyma kuralı:"
+
+#: GuiOPolyglot.cpp:828
+msgid "Test"
+msgstr "Test Et"
+
+#: GuiOPolyglot.cpp:834 GuiOPolyglot.cpp:1133
+msgid "Save"
+msgstr "Kaydet"
+
+#: GuiOPolyglot.cpp:879
+msgid "OK"
+msgstr "Tamam"
+
+#: GuiOPolyglot.cpp:916
+msgid "Add rule"
+msgstr "Yeni kural ekle"
+
+#: GuiOPolyglot.cpp:919
+msgid "Test all rules"
+msgstr "Tümünü test et"
+
+#: GuiOPolyglot.cpp:925
+msgid "Save changes"
+msgstr "Değişiklikleri kaydet"
+
+#: GuiOPolyglot.cpp:959
+msgid "Opolyglot version dev"
+msgstr "Opolyglot dev sürümü"
+
+#: GuiOPolyglot.cpp:977
+msgid "Readme"
+msgstr "Benioku"
+
+#: GuiOPolyglot.cpp:991
+msgid "Licenses"
+msgstr "Lisanslar"
+
+#: GuiOPolyglot.cpp:1102
+msgid "OCR text"
+msgstr "OCR metni"
+
+#: GuiOPolyglot.cpp:1109
+msgid "Save and Translate"
+msgstr "Kaydet ve Çevir"
+
+#: GuiOPolyglot.cpp:1126
+msgid "Translation text"
+msgstr "Çeviri metni"
+
+#: GuiOPolyglot.cpp:1207
 msgid "Next"
 msgstr "Sonraki"
 
-#: MainOPolyglot.cpp:268 MainOPolyglot.cpp:313 MainOPolyglot.cpp:337
+#: GuiOPolyglot.cpp:1277
+msgid "Submit a bug report"
+msgstr "Hata raporu gönder"
+
+#: GuiOPolyglot.cpp:1280
+msgid "Close"
+msgstr "Kapalı"
+
+#: MainOPolyglot.cpp:331 MainOPolyglot.cpp:355 OPolyglot.cpp:1995
 msgid "Hide"
 msgstr "Gizle"
 
-#: MainOPolyglot.cpp:333
+#: MainOPolyglot.cpp:351
 msgid "Show"
 msgstr "Göster"
 
-#: OPolyglotAbout.cpp:38
-msgid "version"
-msgstr "sürüm"
-
-#: OPolyglot.cpp:220
-msgid "Open pdf file"
-msgstr "PDF dosyasını aç"
-
-#: OPolyglot.cpp:273
-msgid "error saving screenshot"
-msgstr "ekran görüntüsü kaydedilirken hata"
-
-#: OPolyglot.cpp:288
-msgid "Error creating screenshot"
-msgstr "Ekran görüntüsü oluşturulurken hata"
-
-#: OPolyglot.cpp:419
-msgid "Error opened file "
-msgstr "Dosya açılırken hata oluştu "
-
-#: OPolyglot.cpp:429
-msgid "Failed to convert image to grayscale"
-msgstr "Görüntü gri tonlamaya dönüştürülemedi"
-
-#: OPolyglot.cpp:459
-msgid "Failed pixClipRectangle"
-msgstr "pixClipRectangle başarısız oldu"
-
-#: OPolyglot.cpp:484
-msgid "Failed ocr and translation"
-msgstr "OCR ve çeviri başarısız oldu"
-
-#: OPolyglot.cpp:497
-msgid "Failed to save changed"
-msgstr "Değişiklikler kaydedilemedi"
-
-#: OPolyglot.cpp:534 OPolyglotDocument.cpp:386 OPolyglotEditTranslating.cpp:297
-msgid "Translating..."
-msgstr "Çevriliyor..."
-
-#: OPolyglot.cpp:542 OPolyglot.cpp:836 OPolyglotDownloadLanguage.cpp:202
-#: OPolyglotDocument.cpp:391
-msgid "Could not create the worker thread!"
-msgstr "Çalışan iş parçacığı oluşturulamadı!"
-
-#: OPolyglot.cpp:550 OPolyglot.cpp:844 OPolyglotDownloadLanguage.cpp:210
-#: OPolyglotDocument.cpp:399
-msgid "Could not run the worker thread!"
-msgstr "Çalışan iş parçacığı yürütülemedi!"
-
-#: OPolyglot.cpp:652
-msgid "translator"
-msgstr "çevirmen"
-
-#: OPolyglot.cpp:725
-msgid "Not found in installed languages"
-msgstr "Yüklü diller arasında bulunamadı"
-
-#: OPolyglot.cpp:832
-msgid "translation process..."
-msgstr "çeviri süreci..."
-
-#: OPolyglotDownloadLanguage.cpp:40 OPolyglotDownloadLanguage.cpp:43
-msgid "download new languages, files left "
-msgstr "Yeni dilleri indir, kalan dosya sayısı:"
-
-#: OPolyglotDownloadLanguage.cpp:45
-msgid " speed "
-msgstr "Hız"
-
-#: OPolyglotDownloadLanguage.cpp:70
-msgid "B    "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:74
-msgid "KB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:78
-msgid "MB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:82
-msgid "GB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:98
-msgid "install languages"
-msgstr "dilleri yükle"
-
-#: OPolyglotDownloadLanguage.cpp:117 OPolyglotDownloadLanguage.cpp:814
-#: OPolyglotDownloadLanguage.cpp:1093 OPolyglotProcessingRules.cpp:203
-msgid "Error load file"
-msgstr "Dosya yükleme hatası"
-
-#: OPolyglotDownloadLanguage.cpp:155 OPolyglotDownloadLanguage.cpp:1120
-#: OPolyglotDownloadLanguage.cpp:1123 OPolyglotDownloadLanguage.cpp:1224
-#: OPolyglotDownloadLanguage.cpp:1234 Utils.cpp:526
-msgid "English"
-msgstr "İngilizce"
-
-#: OPolyglotDownloadLanguage.cpp:331
-msgid "not load file"
-msgstr "dosya yüklenmedi"
-
-#: OPolyglotDownloadLanguage.cpp:350
-msgid "Unable to load"
-msgstr "Yüklenemiyor"
-
-#: OPolyglotDownloadLanguage.cpp:402
-msgid "Curl not initialized."
-msgstr "Curl başlatılmadı."
-
-#: OPolyglotDownloadLanguage.cpp:468
-msgid "File"
-msgstr "Dosya"
-
-#: OPolyglotDownloadLanguage.cpp:470
-msgid "sizes do not match"
-msgstr "boyutlar eşleşmiyor"
-
-#: OPolyglotDownloadLanguage.cpp:481
-msgid "extraction"
-msgstr "ayıklama"
-
-#: OPolyglotDownloadLanguage.cpp:496 OPolyglotDownloadLanguage.cpp:507
-#: OPolyglotDownloadLanguage.cpp:531 OPolyglotDownloadLanguage.cpp:554
-#: OPolyglotSettings.cpp:76
+#: MainOPolyglot.cpp:413 OPolyglotDownload.cpp:492 OPolyglotDownload.cpp:502
+#: OPolyglotDownload.cpp:525 OPolyglotDownload.cpp:547 OPolyglotSettings.cpp:76
 msgid "Error"
 msgstr "Hata"
 
-#: OPolyglotDownloadLanguage.cpp:602
+#: OPolyglotAbout.cpp:39
+msgid "version"
+msgstr "sürüm"
+
+#: OPolyglot.cpp:904
+msgid "error opening the clipboard"
+msgstr "Panoyu açarken hata oluştu."
+
+#: OPolyglot.cpp:915 OPolyglot.cpp:1913 OPolyglot.cpp:2428
+#: OPolyglotEditTranslating.cpp:305
+msgid "Translating..."
+msgstr "Çevriliyor..."
+
+#: OPolyglot.cpp:924 OPolyglot.cpp:1922 OPolyglot.cpp:2048 OPolyglot.cpp:2434
+#: OPolyglotDownload.cpp:200
+msgid "Could not create the worker thread!"
+msgstr "Çalışan iş parçacığı oluşturulamadı!"
+
+#: OPolyglot.cpp:931 OPolyglot.cpp:1929 OPolyglot.cpp:2054 OPolyglot.cpp:2441
+#: OPolyglotDownload.cpp:207
+msgid "Could not run the worker thread!"
+msgstr "Çalışan iş parçacığı yürütülemedi!"
+
+#: OPolyglot.cpp:1307
+msgid "error saving screenshot"
+msgstr "ekran görüntüsü kaydedilirken hata"
+
+#: OPolyglot.cpp:1474
+msgid "Error root node (ScreenshotFile) != "
+msgstr "Kök düğüm hatası (ScreenshotFile) != "
+
+#: OPolyglot.cpp:1483
+msgid "Error opened file "
+msgstr "Dosya açılırken hata oluştu "
+
+#: OPolyglot.cpp:1492
+msgid "Failed to convert image to grayscale"
+msgstr "Görüntü gri tonlamaya dönüştürülemedi"
+
+#: OPolyglot.cpp:1521
+msgid "Failed pixClipRectangle"
+msgstr "pixClipRectangle başarısız oldu"
+
+#: OPolyglot.cpp:1548
+msgid "Failed ocr and translation"
+msgstr "OCR ve çeviri başarısız oldu"
+
+#: OPolyglot.cpp:1559 OPolyglot.cpp:1608
+msgid "Failed to save changed"
+msgstr "Değişiklikler kaydedilemedi"
+
+#: OPolyglot.cpp:1682 OPolyglot.cpp:2473
+msgid "Failed to load page"
+msgstr "Sayfa yüklenemedi"
+
+#: OPolyglot.cpp:1744
+msgid "Failed to save changes"
+msgstr "Değişiklikler kaydedilemedi"
+
+#: OPolyglot.cpp:2037
+msgid "translation process..."
+msgstr "çeviri süreci..."
+
+#: OPolyglot.cpp:2228
+msgid "Open pdf file"
+msgstr "PDF dosyasını aç"
+
+#: OPolyglot.cpp:2241
+msgid "Error loading PDF file"
+msgstr "PDF dosyası yüklenirken hata"
+
+#: OPolyglotDownload.cpp:41 OPolyglotDownload.cpp:44
+msgid "download new languages, files left "
+msgstr "Yeni dilleri indir, kalan dosya sayısı:"
+
+#: OPolyglotDownload.cpp:46
+msgid " speed "
+msgstr "Hız"
+
+#: OPolyglotDownload.cpp:71
+msgid "B    "
+msgstr ""
+
+#: OPolyglotDownload.cpp:75
+msgid "KB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:79
+msgid "MB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:83
+msgid "GB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:99
+msgid "install languages"
+msgstr "dilleri yükle"
+
+#: OPolyglotDownload.cpp:117 OPolyglotDownload.cpp:799
+#: OPolyglotDownload.cpp:1078 OPolyglotProcessingRules.cpp:229
+msgid "Error load file"
+msgstr "Dosya yükleme hatası"
+
+#: OPolyglotDownload.cpp:153 OPolyglotDownload.cpp:1105
+#: OPolyglotDownload.cpp:1108 OPolyglotDownload.cpp:1209
+#: OPolyglotDownload.cpp:1219 Utils.cpp:529
+msgid "English"
+msgstr "İngilizce"
+
+#: OPolyglotDownload.cpp:328
+msgid "not load file"
+msgstr "dosya yüklenmedi"
+
+#: OPolyglotDownload.cpp:345
+msgid "Unable to load"
+msgstr "Yüklenemiyor"
+
+#: OPolyglotDownload.cpp:396
+msgid "Curl not initialized."
+msgstr "Curl başlatılmadı."
+
+#: OPolyglotDownload.cpp:478
+msgid "extraction"
+msgstr "ayıklama"
+
+#: OPolyglotDownload.cpp:594
 msgid "cannot create dir"
 msgstr "dizin oluşturulamıyor"
 
-#: OPolyglotDownloadLanguage.cpp:625
+#: OPolyglotDownload.cpp:616
 msgid "cannot create"
 msgstr "oluşturulamıyor"
 
-#: OPolyglotDownloadLanguage.cpp:643
+#: OPolyglotDownload.cpp:633
 msgid "bad zip file"
 msgstr "bozuk zip dosyası"
 
-#: OPolyglotDownloadLanguage.cpp:663 OPolyglotProcessingRules.cpp:435
+#: OPolyglotDownload.cpp:653 OPolyglotProcessingRules.cpp:488
 msgid "Error save file"
 msgstr "Dosya kaydetme hatası"
 
-#: OPolyglotDownloadLanguage.cpp:706 OPolyglotDownloadLanguage.cpp:729
+#: OPolyglotDownload.cpp:697 OPolyglotDownload.cpp:717
 msgid "Error downloading the file"
 msgstr "Dosya indirilirken hata oluştu"
 
-#: OPolyglotDownloadLanguage.cpp:971 OPolyglotDownloadLanguage.cpp:985
+#: OPolyglotDownload.cpp:956 OPolyglotDownload.cpp:970
 msgid "Are you sure you want to cancel downloading languages?"
 msgstr "Dilleri indirmeyi iptal etmek istediğinizden emin misiniz?"
 
-#: OPolyglotDownloadLanguage.cpp:1000
+#: OPolyglotDownload.cpp:985
 msgid "B/s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1001 OPolyglotDownloadLanguage.cpp:1055
+#: OPolyglotDownload.cpp:986 OPolyglotDownload.cpp:1040
 msgid "s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1030
+#: OPolyglotDownload.cpp:1015
 msgid "KB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1034
+#: OPolyglotDownload.cpp:1019
 msgid "MB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1040 OPolyglotDownloadLanguage.cpp:1058
+#: OPolyglotDownload.cpp:1025 OPolyglotDownload.cpp:1043
 msgid "min  "
 msgstr "dk.  "
 
-#: OPolyglotDownloadLanguage.cpp:1044 OPolyglotDownloadLanguage.cpp:1062
+#: OPolyglotDownload.cpp:1029 OPolyglotDownload.cpp:1047
 msgid "h    "
 msgstr "sa.  "
 
-#: OPolyglotDownloadLanguage.cpp:1223 OPolyglotDownloadLanguage.cpp:1232
+#: OPolyglotDownload.cpp:1208 OPolyglotDownload.cpp:1217
 msgid "only"
 msgstr "yalnızca"
 
-#: OPolyglotDownloadLanguage.cpp:1255
+#: OPolyglotDownload.cpp:1240
 msgid "setup languages"
 msgstr "dil ayarları"
 
-#: OPolyglotDownloadLanguage.cpp:1305 OPolyglotSettings.cpp:489
+#: OPolyglotDownload.cpp:1290 OPolyglotSettings.cpp:484
 msgid "Download languages for offline translation"
 msgstr "Çevrimdışı çeviri için dilleri indirin"
 
-#: OPolyglotDownloadLanguage.cpp:1308 OPolyglotSettings.cpp:492
+#: OPolyglotDownload.cpp:1293 OPolyglotSettings.cpp:487
 msgid "Download All"
 msgstr "Tümünü İndir"
 
-#: OPolyglotDownloadLanguage.cpp:1311 OPolyglotSettings.cpp:495
+#: OPolyglotDownload.cpp:1296 OPolyglotSettings.cpp:490
 msgid "Remove All"
 msgstr "Tümünü Kaldır"
 
-#: OPolyglotDownloadLanguage.cpp:1331 OPolyglotSettings.cpp:515
+#: OPolyglotDownload.cpp:1316 OPolyglotSettings.cpp:510
 msgid "Remove"
 msgstr "Kaldır"
 
-#: OPolyglotDownloadLanguage.cpp:1341 OPolyglotSettings.cpp:525
+#: OPolyglotDownload.cpp:1326 OPolyglotSettings.cpp:520
 msgid "Download"
 msgstr "İndir"
 
@@ -573,7 +600,7 @@ msgstr ""
 "Seçenekler için seçilen bölgeye sağ tıklayın (Renkleri tersine çevir, Sadece "
 "OCR, Sil)."
 
-#: OPolyglotSettings.cpp:44
+#: OPolyglotSettings.cpp:45
 msgid "log view"
 msgstr "günlük görünümü"
 
@@ -585,21 +612,26 @@ msgstr "Uyarı"
 msgid "settings"
 msgstr "ayarlar"
 
-#: OPolyglotSettings.cpp:177
+#: OPolyglotSettings.cpp:171
 msgid "Locale catalog not found"
 msgstr "Dil kataloğu bulunamadı"
 
-#: OPolyglotSettings.cpp:463
+#: OPolyglotSettings.cpp:458
 msgid "To apply the interface language changes, you must restart OPolyglot."
 msgstr ""
 "Arayüz dili değişikliklerini uygulamak için OPolyglot'u yeniden "
 "başlatmalısınız."
 
-#: OPolyglotProcessingRules.cpp:96
+#: OPolyglotProcessingRules.cpp:97
 msgid "new regular expression rule for processing text"
 msgstr "Metin işleme için yeni düzenli ifade kuralı"
 
-#: OPolyglotProcessingRules.cpp:262
+#: OPolyglotProcessingRules.cpp:129 OPolyglotProcessingRules.cpp:185
+#: OPolyglotProcessingRules.cpp:378 OPolyglotProcessingRules.cpp:452
+msgid "Not a valid regular expression."
+msgstr "Geçerli bir düzenli ifade değil."
+
+#: OPolyglotProcessingRules.cpp:287
 msgid ""
 "Your rules have changed, they have not been saved.\n"
 "Do you want to exit without saving?"
@@ -607,266 +639,266 @@ msgstr ""
 "Kurallarınız değişti ama kaydedilmedi.\n"
 "Kaydetmeden çıkmak istiyor musunuz?"
 
-#: OPolyglotProcessingRules.cpp:368
+#: OPolyglotProcessingRules.cpp:405
 msgid "Edit rule"
 msgstr "Kuralı düzenle"
 
-#: OPolyglotProcessingRules.cpp:369
+#: OPolyglotProcessingRules.cpp:406
 msgid "Remove rule"
 msgstr "Kuralı kaldır"
 
-#: OPolyglotProcessingRules.cpp:392
+#: OPolyglotProcessingRules.cpp:429
 msgid "Are you sure you want to remove this rule?"
 msgstr "Bu kuralı kaldırmak istediğinizden emin misiniz?"
 
-#: OPolyglotProcessingRules.cpp:415
+#: OPolyglotProcessingRules.cpp:469
 msgid "Failed to remove rule"
 msgstr "Kural kaldırılamadı"
 
-#: OPolyglotTaskBar.cpp:38
+#: OPolyglotTaskBar.cpp:40
 msgid "offline translator OPolyglot"
 msgstr "Çevrimdışı çevirmen OPolyglot"
 
-#: OPolyglotTaskBar.cpp:96
-msgid "Settings OPolyglot"
-msgstr "Ayarlar OPolyglot"
-
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "E&xit"
 msgstr "Çıkış"
 
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "exit in application OPolyglot"
 msgstr "OPolyglot uygulamasından çık"
 
-#: OPolyglotDocument.cpp:55
-msgid "Failed LanguageFrom == 0"
-msgstr "Başarısız LanguageFrom == 0"
-
-#: OPolyglotDocument.cpp:62
-msgid "Failed LanguageFrom->SetStringSelection"
-msgstr "Başarısız LanguageFrom->SetStringSelection"
-
-#: OPolyglotDocument.cpp:70
-msgid "Failed LanguageTo == 0"
-msgstr "Başarısız LanguageTo == 0"
-
-#: OPolyglotDocument.cpp:77
-msgid "Failed LanguageTo->SetStringSelection"
-msgstr "Başarısız LanguageTo->SetStringSelection"
-
-#: OPolyglotDocument.cpp:86
-msgid "Error loading PDF file"
-msgstr "PDF dosyası yüklenirken hata"
-
-#: OPolyglotDocument.cpp:118 OPolyglotDocument.cpp:208
-msgid "Failed to load page"
-msgstr "Sayfa yüklenemedi"
-
-#: OPolyglotDocument.cpp:263 OPolyglotViewTextTranslate.cpp:162
-msgid "Failed to save changes"
-msgstr "Değişiklikler kaydedilemedi"
-
-#: OPolyglotViewTextTranslate.cpp:81
-msgid "translation text"
-msgstr "çeviri metni"
-
-#: OPolyglotViewTextTranslate.cpp:133
-msgid "Failed to open clipboard"
-msgstr "Pano açılamadı"
-
-#: OPolyglotViewTextTranslate.cpp:142
-msgid "Are you sure you want to clear the translation text?"
-msgstr "Çeviri metnini temizlemek istediğinizden emin misiniz?"
-
-#: OPolyglotViewTextTranslate.cpp:149
-msgid "Error loading"
-msgstr "Yükleme hatası"
-
-#: OPolyglotViewTextTranslate.cpp:170
-msgid "Cannot be removed"
-msgstr "Kaldırılamaz"
-
-#: OPolyglotEditTranslating.cpp:42
+#: OPolyglotEditTranslating.cpp:43
 msgid "edit"
 msgstr "düzenle"
 
-#: OPolyglotEditTranslating.cpp:233
+#: OPolyglotEditTranslating.cpp:242
 msgid "You have unsaved changes. Are you sure you want to exit?"
 msgstr ""
 "Kaydedilmemiş değişiklikleriniz var. Çıkmak istediğinizden emin misiniz?"
 
-#: OPolyglotEditTranslating.cpp:276 OPolyglotEditTranslating.cpp:322
+#: OPolyglotEditTranslating.cpp:285 OPolyglotEditTranslating.cpp:330
 msgid "Error saving file"
 msgstr "Dosya kaydedilirken hata oluştu"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Albanian"
 msgstr "Arnavutça"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Arabic"
 msgstr "Arapça"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Azerbaijani"
 msgstr "Azerbaycan Türkçesi"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Belarusian"
 msgstr "Belarusça"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Bulgarian"
 msgstr "Bulgarca"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Chinese"
 msgstr "Çince"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Croatian"
 msgstr "Hırvatça"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Czech"
 msgstr "Çekçe"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Danish"
 msgstr "Danca"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Dutch"
 msgstr "Flemenkçe"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Estonian"
 msgstr "Estonca"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Finnish"
 msgstr "Fince"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "French"
 msgstr "Fransızca"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Georgian"
 msgstr "Gürcüce"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "German"
 msgstr "Almanca"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Greek"
 msgstr "Yunanca"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hebrew"
 msgstr "İbranice"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hungarian"
 msgstr "Macarca"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Icelandic"
 msgstr "İzlandaca"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Indonesian"
 msgstr "Endonezce"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Italian"
 msgstr "İtalyanca"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Japanese"
 msgstr "Japonca"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Korean"
 msgstr "Korece"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Latvian"
 msgstr "Letonca"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Lithuanian"
 msgstr "Litvanyaca"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Bokmål"
 msgstr "Norveççe Bokmål"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Nynorsk"
 msgstr "Norveççe Nynorsk"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian"
 msgstr "Norveççe"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Persian"
 msgstr "Farsça"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Polish"
 msgstr "Polonca"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Portuguese"
 msgstr "Portekizce"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Romanian"
 msgstr "Rumence"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Russian"
 msgstr "Rusça"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Serbian"
 msgstr "Sırpça"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovak"
 msgstr "Slovakça"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovenian"
 msgstr "Slovence"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Spanish"
 msgstr "İspanyolca"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Swedish"
 msgstr "İsveççe"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Turkish"
 msgstr "Türkçe"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Ukrainian"
 msgstr "Ukraynaca"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Vietnamese"
 msgstr "Vietnamca"
 
-#: OPolyglot.cpp:409
-msgid "Error root node (ScreenshotFile) != "
-msgstr "Kök düğüm hatası (ScreenshotFile) != "
+#, fuzzy
+#~ msgid "Clipboard Translate"
+#~ msgstr "Kaydet ve Çevir"
+
+#, fuzzy
+#~ msgid "clear translation result"
+#~ msgstr "Ekran çeviri sonuçlarını görüntüle"
+
+#~ msgid "Open text translator"
+#~ msgstr "Metin çevirmenini aç"
+
+#~ msgid "Document Translator"
+#~ msgstr "Belge Çevirmeni"
+
+#~ msgid "Error creating screenshot"
+#~ msgstr "Ekran görüntüsü oluşturulurken hata"
+
+#~ msgid "translator"
+#~ msgstr "çevirmen"
+
+#~ msgid "Not found in installed languages"
+#~ msgstr "Yüklü diller arasında bulunamadı"
+
+#~ msgid "File"
+#~ msgstr "Dosya"
+
+#~ msgid "sizes do not match"
+#~ msgstr "boyutlar eşleşmiyor"
+
+#~ msgid "Settings OPolyglot"
+#~ msgstr "Ayarlar OPolyglot"
+
+#~ msgid "Failed LanguageFrom == 0"
+#~ msgstr "Başarısız LanguageFrom == 0"
+
+#~ msgid "Failed LanguageFrom->SetStringSelection"
+#~ msgstr "Başarısız LanguageFrom->SetStringSelection"
+
+#~ msgid "Failed LanguageTo == 0"
+#~ msgstr "Başarısız LanguageTo == 0"
+
+#~ msgid "Failed LanguageTo->SetStringSelection"
+#~ msgstr "Başarısız LanguageTo->SetStringSelection"
+
+#~ msgid "translation text"
+#~ msgstr "çeviri metni"
+
+#~ msgid "Are you sure you want to clear the translation text?"
+#~ msgstr "Çeviri metnini temizlemek istediğinizden emin misiniz?"
+
+#~ msgid "Error loading"
+#~ msgstr "Yükleme hatası"
+
+#~ msgid "Cannot be removed"
+#~ msgstr "Kaldırılamaz"
 
 #~ msgid "Text OCR    read only"
 #~ msgstr "Metin OCR    salt okunur"
@@ -883,9 +915,6 @@ msgstr "Kök düğüm hatası (ScreenshotFile) != "
 
 #~ msgid "Enable pre-prossing image"
 #~ msgstr "Görüntü ön işlemeyi etkinleştir"
-
-#~ msgid "Text translate"
-#~ msgstr "Metin çevirisi"
 
 #~ msgid "file size request"
 #~ msgstr "dosya boyutu isteği"
@@ -959,9 +988,6 @@ msgstr "Kök düğüm hatası (ScreenshotFile) != "
 #~ msgid "Ok"
 #~ msgstr "Tamam"
 
-#~ msgid "Copies the translation text to the clipboard."
-#~ msgstr "Çeviri metnini panoya kopyalar."
-
 #~ msgid "Bytes/S"
 #~ msgstr "Bayt/s "
 
@@ -973,9 +999,6 @@ msgstr "Kök düğüm hatası (ScreenshotFile) != "
 
 #~ msgid "user cancel"
 #~ msgstr "Kullanıcı iptal etti"
-
-#~ msgid "Automatic clipboard translation"
-#~ msgstr "Panoyu otomatik çevir"
 
 #~ msgid "Select text, and copy to clipboard."
 #~ msgstr "Metni seçin ve panoya kopyalayın"

@@ -7,538 +7,565 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OPolyglot Proxima Centauri 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-08 18:28+0300\n"
-"PO-Revision-Date: 2026-08-08 19:16+0300\n"
+"POT-Creation-Date: 2026-12-11 20:18+0200\n"
+"PO-Revision-Date: 2026-12-11 23:03+0200\n"
 "Last-Translator: Oleksandr Fenenko <fenenko@gmail.com>\n"
 "Language-Team: Indonesian <translation-team-id@lists.sourceforge.net>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Gtranslator 46.0\n"
+"X-Generator: Poedit 3.6\n"
 
-#: GuiOPolyglot.cpp:25 GuiOPolyglot.cpp:37 GuiOPolyglot.cpp:1095
-#: GuiOPolyglot.cpp:1103
+#: GuiOPolyglot.cpp:27 GuiOPolyglot.cpp:39
 msgid "ADD LANGUAGE"
 msgstr "TAMBAH BAHASA"
 
-#: GuiOPolyglot.cpp:29
+#: GuiOPolyglot.cpp:31
 msgid "Source language"
 msgstr "Bahasa sumber"
 
-#: GuiOPolyglot.cpp:33 GuiOPolyglot.cpp:1100
+#: GuiOPolyglot.cpp:35
 msgid "->"
 msgstr ""
 
-#: GuiOPolyglot.cpp:41
+#: GuiOPolyglot.cpp:43
 msgid "Target language"
 msgstr "Bahasa tujuan"
 
-#: GuiOPolyglot.cpp:48
-msgid "Open Translator"
-msgstr "Buka Penerjemah"
+#: GuiOPolyglot.cpp:50
+msgid "Automatic clipboard translation"
+msgstr "Terjemahan clipboard otomatis"
 
-#: GuiOPolyglot.cpp:49
-msgid "Open text translator"
-msgstr "Buka penerjemah teks"
-
-#: GuiOPolyglot.cpp:56 GuiOPolyglot.cpp:1133
-msgid "Show Translation"
-msgstr "Tampilkan Terjemahan"
-
-#: GuiOPolyglot.cpp:57
-msgid "View screen translation results"
-msgstr "Lihat hasil terjemahan layar"
-
-#: GuiOPolyglot.cpp:61 OPolyglotFullscreenFrame.cpp:58
+#: GuiOPolyglot.cpp:53 OPolyglotFullscreenFrame.cpp:58
 #: OPolyglotFullscreenFrame.cpp:67
 msgid "Screen Translator"
 msgstr "Penerjemah Layar"
 
-#: GuiOPolyglot.cpp:62
+#: GuiOPolyglot.cpp:54
 msgid "Translate selected screen areas"
 msgstr "Terjemahkan area layar yang dipilih"
 
-#: GuiOPolyglot.cpp:66
-msgid "Document Translator"
-msgstr "Penerjemah Dokumen"
+#: GuiOPolyglot.cpp:61 OPolyglot.cpp:1999
+msgid "Show Translator"
+msgstr "Tampilkan Penerjemah"
 
-#: GuiOPolyglot.cpp:84 GuiOPolyglot.cpp:87 OPolyglotTaskBar.cpp:96
-msgid "Settings"
-msgstr "Pengaturan"
+#: GuiOPolyglot.cpp:88
+msgid "Text for translation"
+msgstr "Teks untuk diterjemahkan"
 
-#: GuiOPolyglot.cpp:91 OPolyglotAbout.cpp:28
-msgid "About"
-msgstr "Tentang"
+#: GuiOPolyglot.cpp:98 GuiOPolyglot.cpp:205
+msgid "Translation"
+msgstr "Terjemahan"
 
-#: GuiOPolyglot.cpp:94
-msgid "Help"
-msgstr "Bantuan"
+#: GuiOPolyglot.cpp:107
+msgid "copy the translated result"
+msgstr "salin hasil terjemahan"
 
-#: GuiOPolyglot.cpp:168
-msgid "progress"
-msgstr "kemajuan"
+#: GuiOPolyglot.cpp:145
+msgid "Simple Translator"
+msgstr "Penerjemah Sederhana"
 
-#: GuiOPolyglot.cpp:182 GuiOPolyglot.cpp:598 GuiOPolyglot.cpp:643
-msgid "Cancel"
-msgstr "Batal"
+#: GuiOPolyglot.cpp:156
+msgid "clear the result of the translation"
+msgstr "memperjelas hasil terjemahan"
 
-#: GuiOPolyglot.cpp:212
-msgid "Select the interface language."
-msgstr "Pilih bahasa antarmuka."
-
-#: GuiOPolyglot.cpp:242
-msgid "Additional OCR languages"
-msgstr "Bahasa OCR tambahan"
-
-#: GuiOPolyglot.cpp:249 OPolyglotSettings.cpp:225 OPolyglotSettings.cpp:298
-msgid "NONE"
-msgstr "TIDAK ADA"
-
-#: GuiOPolyglot.cpp:260
-msgid "Preferred OCR method"
-msgstr "Metode OCR pilihan"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:145
-#: OPolyglotSettings.cpp:153 OPolyglotSettings.cpp:351
-#: OPolyglotSettings.cpp:369
-msgid "BEST"
-msgstr "TERBAIK"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:148
-#: OPolyglotSettings.cpp:156
-msgid "FAST"
-msgstr "CEPAT"
-
-#: GuiOPolyglot.cpp:278
-msgid "Preferred translation method"
-msgstr "Metode terjemahan pilihan"
-
-#: GuiOPolyglot.cpp:299
-msgid "Minimum threshold for image binarization (1 - 255)"
-msgstr "Ambang batas minimum untuk binerisasi gambar (1 - 255)"
-
-#: GuiOPolyglot.cpp:307
-msgid "(mindiff) from pixSauvolaOnContrastNorm"
-msgstr "(mindiff) dari pixSauvolaOnContrastNorm"
-
-#: GuiOPolyglot.cpp:311
-msgid "Sauvola"
-msgstr "Sauvola"
-
-#: GuiOPolyglot.cpp:322
-msgid "Enable text pre-processing before translation"
-msgstr "Aktifkan pra-pemrosesan teks sebelum terjemahan"
-
-#: GuiOPolyglot.cpp:329 GuiOPolyglot.cpp:348
-msgid "Rules"
-msgstr "Aturan"
-
-#: GuiOPolyglot.cpp:341
-msgid "Enable post-processing of text after translation"
-msgstr "Aktifkan pasca-pemrosesan teks setelah terjemahan"
-
-#: GuiOPolyglot.cpp:360
-msgid "Always on top"
-msgstr "Selalu di atas"
-
-#: GuiOPolyglot.cpp:377
-msgid "Log level"
-msgstr "Tingkat log"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:139
-msgid "MESSAGE"
-msgstr "PESAN"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:136 OPolyglotSettings.cpp:318
-msgid "WARNING"
-msgstr "PERINGATAN"
-
-#: GuiOPolyglot.cpp:384 OPolyglotDownloadLanguage.cpp:1239
-#: OPolyglotSettings.cpp:131 OPolyglotSettings.cpp:312
-msgid "ERROR"
-msgstr "KESALAHAN"
-
-#: GuiOPolyglot.cpp:390
-msgid "View log"
-msgstr "Lihat log"
-
-#: GuiOPolyglot.cpp:391
-msgid "Open log file"
-msgstr "Buka berkas log"
-
-#: GuiOPolyglot.cpp:433
-msgid "Time elapsed"
-msgstr "Waktu berlalu"
-
-#: GuiOPolyglot.cpp:440 GuiOPolyglot.cpp:476 GuiOPolyglot.cpp:494
-#: GuiOPolyglot.cpp:518
-msgid "0"
-msgstr ""
-
-#: GuiOPolyglot.cpp:451
-msgid "Time remaining"
-msgstr "Sisa waktu"
-
-#: GuiOPolyglot.cpp:458
-msgid "∞"
-msgstr ""
-
-#: GuiOPolyglot.cpp:469
-msgid "Speed"
-msgstr "Kecepatan"
-
-#: GuiOPolyglot.cpp:487
-msgid "File progress"
-msgstr "Progres berkas"
-
-#: GuiOPolyglot.cpp:505
-msgid "file progress"
-msgstr "kemajuan berkas"
-
-#: GuiOPolyglot.cpp:511
-msgid "Remaining to download."
-msgstr "Sisa unduhan"
-
-#: GuiOPolyglot.cpp:529 OPolyglotDownloadLanguage.cpp:191
-#: OPolyglotDownloadLanguage.cpp:252
-msgid "Total progress"
-msgstr "Progres total"
-
-#: GuiOPolyglot.cpp:538
-msgid "Cancel install"
-msgstr "Batalkan instalasi"
-
-#: GuiOPolyglot.cpp:565
-msgid "Comment"
-msgstr "Komentar"
-
-#: GuiOPolyglot.cpp:572
-msgid "Regular expression:"
-msgstr "Ekspresi reguler:"
-
-#: GuiOPolyglot.cpp:579
-msgid "Replacement rule:"
-msgstr "Aturan penggantian:"
-
-#: GuiOPolyglot.cpp:589
-msgid "Test"
-msgstr "Uji"
-
-#: GuiOPolyglot.cpp:595 GuiOPolyglot.cpp:1042
-msgid "Save"
-msgstr "Simpan"
-
-#: GuiOPolyglot.cpp:640
-msgid "OK"
-msgstr "OK"
-
-#: GuiOPolyglot.cpp:677
-msgid "Add rule"
-msgstr "Tambah aturan"
-
-#: GuiOPolyglot.cpp:680
-msgid "Test all rules"
-msgstr "Uji semua aturan"
-
-#: GuiOPolyglot.cpp:686
-msgid "Save changes"
-msgstr "Simpan perubahan"
-
-#: GuiOPolyglot.cpp:720
-msgid "Opolyglot version dev"
-msgstr "Opolyglot versi dev"
-
-#: GuiOPolyglot.cpp:738
-msgid "Readme"
-msgstr "Readme"
-
-#: GuiOPolyglot.cpp:752
-msgid "Licenses"
-msgstr "Lisensi"
-
-#: GuiOPolyglot.cpp:838
+#: GuiOPolyglot.cpp:162
 msgid "copy the entire document to the clipboard"
 msgstr "salin seluruh dokumen ke papan klip"
 
-#: GuiOPolyglot.cpp:1011
-msgid "OCR text"
-msgstr "Teks OCR"
+#: GuiOPolyglot.cpp:214
+msgid "Open"
+msgstr "Membuka"
 
-#: GuiOPolyglot.cpp:1018
-msgid "Save and Translate"
-msgstr "Simpan dan Terjemahkan"
-
-#: GuiOPolyglot.cpp:1035
-msgid "Translation text"
-msgstr "Teks terjemahan"
-
-#: GuiOPolyglot.cpp:1112
+#: GuiOPolyglot.cpp:220
 msgid "of "
 msgstr "dari "
 
-#: GuiOPolyglot.cpp:1115
+#: GuiOPolyglot.cpp:223
 msgid "88888888"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "50%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "75%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "100%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "150%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "200%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1125 OPolyglotFullscreenFrame.cpp:196
+#: GuiOPolyglot.cpp:233 OPolyglotFullscreenFrame.cpp:196
 #: OPolyglotFullscreenFrame.cpp:437
 msgid "Invert colors"
 msgstr "Balikkan warna"
 
-#: GuiOPolyglot.cpp:1126
+#: GuiOPolyglot.cpp:234
 msgid "Invert background and text colors (swaps black and white mutually)"
 msgstr "Balikkan warna latar belakang dan teks (menukar warna hitam dan putih)"
 
-#: GuiOPolyglot.cpp:1129 OPolyglotFullscreenFrame.cpp:197
-#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:76
+#: GuiOPolyglot.cpp:237 OPolyglotFullscreenFrame.cpp:197
+#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:77
 msgid "Only OCR"
 msgstr "Hanya OCR"
 
-#: GuiOPolyglot.cpp:1130
+#: GuiOPolyglot.cpp:238
 msgid "Recognition only, without translation"
 msgstr "Hanya pengenalan, tanpa terjemahan"
 
-#: GuiOPolyglot.cpp:1134 GuiOPolyglot.cpp:1146
+#: GuiOPolyglot.cpp:251
 msgid "Using the mouse to select an area for translation"
 msgstr "Menggunakan mouse untuk memilih area terjemahan"
 
-#: GuiOPolyglot.cpp:1227
+#: GuiOPolyglot.cpp:271
+msgid "PDF Translator"
+msgstr "Penerjemah PDF"
+
+#: GuiOPolyglot.cpp:282 GuiOPolyglot.cpp:285
+msgid "Settings"
+msgstr "Pengaturan"
+
+#: GuiOPolyglot.cpp:289 OPolyglotAbout.cpp:29
+msgid "About"
+msgstr "Tentang"
+
+#: GuiOPolyglot.cpp:292
+msgid "Help"
+msgstr "Bantuan"
+
+#: GuiOPolyglot.cpp:390
+msgid "progress"
+msgstr "kemajuan"
+
+#: GuiOPolyglot.cpp:404 GuiOPolyglot.cpp:837 GuiOPolyglot.cpp:882
+msgid "Cancel"
+msgstr "Batal"
+
+#: GuiOPolyglot.cpp:434
+msgid "Select the interface language."
+msgstr "Pilih bahasa antarmuka."
+
+#: GuiOPolyglot.cpp:464
+msgid "Additional OCR languages"
+msgstr "Bahasa OCR tambahan"
+
+#: GuiOPolyglot.cpp:471 OPolyglotSettings.cpp:218 OPolyglotSettings.cpp:293
+msgid "NONE"
+msgstr "TIDAK ADA"
+
+#: GuiOPolyglot.cpp:482
+msgid "Preferred OCR method"
+msgstr "Metode OCR pilihan"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:144
+#: OPolyglotSettings.cpp:152 OPolyglotSettings.cpp:346
+#: OPolyglotSettings.cpp:364
+msgid "BEST"
+msgstr "TERBAIK"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:147
+#: OPolyglotSettings.cpp:155
+msgid "FAST"
+msgstr "CEPAT"
+
+#: GuiOPolyglot.cpp:500
+msgid "Preferred translation method"
+msgstr "Metode terjemahan pilihan"
+
+#: GuiOPolyglot.cpp:521
+msgid "Minimum threshold for image binarization (1 - 255)"
+msgstr "Ambang batas minimum untuk binerisasi gambar (1 - 255)"
+
+#: GuiOPolyglot.cpp:529
+#, fuzzy
+msgid "\"mindiff\" from pixSauvolaOnContrastNorm"
+msgstr "(mindiff) dari pixSauvolaOnContrastNorm"
+
+#: GuiOPolyglot.cpp:533
+msgid "Sauvola"
+msgstr "Sauvola"
+
+#: GuiOPolyglot.cpp:544
+msgid "Enable text pre-processing before translation"
+msgstr "Aktifkan pra-pemrosesan teks sebelum terjemahan"
+
+#: GuiOPolyglot.cpp:551 GuiOPolyglot.cpp:570
+msgid "Rules"
+msgstr "Aturan"
+
+#: GuiOPolyglot.cpp:563
+msgid "Enable post-processing of text after translation"
+msgstr "Aktifkan pasca-pemrosesan teks setelah terjemahan"
+
+#: GuiOPolyglot.cpp:582
+msgid "Do not show translation when translating the clipboard"
+msgstr "Jangan tampilkan terjemahan saat menerjemahkan clipboard"
+
+#: GuiOPolyglot.cpp:598
+msgid "Always on top"
+msgstr "Selalu di atas"
+
+#: GuiOPolyglot.cpp:615
+msgid "Log level"
+msgstr "Tingkat log"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:138
+msgid "MESSAGE"
+msgstr "PESAN"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:135 OPolyglotSettings.cpp:313
+msgid "WARNING"
+msgstr "PERINGATAN"
+
+#: GuiOPolyglot.cpp:622 OPolyglotDownload.cpp:1224 OPolyglotSettings.cpp:130
+#: OPolyglotSettings.cpp:307
+msgid "ERROR"
+msgstr "KESALAHAN"
+
+#: GuiOPolyglot.cpp:628
+msgid "View log"
+msgstr "Lihat log"
+
+#: GuiOPolyglot.cpp:629
+msgid "Open log file"
+msgstr "Buka berkas log"
+
+#: GuiOPolyglot.cpp:672
+msgid "Time elapsed"
+msgstr "Waktu berlalu"
+
+#: GuiOPolyglot.cpp:679 GuiOPolyglot.cpp:715 GuiOPolyglot.cpp:733
+#: GuiOPolyglot.cpp:757
+msgid "0"
+msgstr ""
+
+#: GuiOPolyglot.cpp:690
+msgid "Time remaining"
+msgstr "Sisa waktu"
+
+#: GuiOPolyglot.cpp:697
+msgid "∞"
+msgstr ""
+
+#: GuiOPolyglot.cpp:708
+msgid "Speed"
+msgstr "Kecepatan"
+
+#: GuiOPolyglot.cpp:726
+msgid "File progress"
+msgstr "Progres berkas"
+
+#: GuiOPolyglot.cpp:744
+msgid "file progress"
+msgstr "kemajuan berkas"
+
+#: GuiOPolyglot.cpp:750
+msgid "Remaining to download."
+msgstr "Sisa unduhan"
+
+#: GuiOPolyglot.cpp:768 OPolyglotDownload.cpp:189 OPolyglotDownload.cpp:248
+msgid "Total progress"
+msgstr "Progres total"
+
+#: GuiOPolyglot.cpp:777
+msgid "Cancel install"
+msgstr "Batalkan instalasi"
+
+#: GuiOPolyglot.cpp:804
+msgid "Comment"
+msgstr "Komentar"
+
+#: GuiOPolyglot.cpp:811
+msgid "Regular expression:"
+msgstr "Ekspresi reguler:"
+
+#: GuiOPolyglot.cpp:818
+msgid "Replacement rule:"
+msgstr "Aturan penggantian:"
+
+#: GuiOPolyglot.cpp:828
+msgid "Test"
+msgstr "Uji"
+
+#: GuiOPolyglot.cpp:834 GuiOPolyglot.cpp:1133
+msgid "Save"
+msgstr "Simpan"
+
+#: GuiOPolyglot.cpp:879
+msgid "OK"
+msgstr "OK"
+
+#: GuiOPolyglot.cpp:916
+msgid "Add rule"
+msgstr "Tambah aturan"
+
+#: GuiOPolyglot.cpp:919
+msgid "Test all rules"
+msgstr "Uji semua aturan"
+
+#: GuiOPolyglot.cpp:925
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+#: GuiOPolyglot.cpp:959
+msgid "Opolyglot version dev"
+msgstr "Opolyglot versi dev"
+
+#: GuiOPolyglot.cpp:977
+msgid "Readme"
+msgstr "Readme"
+
+#: GuiOPolyglot.cpp:991
+msgid "Licenses"
+msgstr "Lisensi"
+
+#: GuiOPolyglot.cpp:1102
+msgid "OCR text"
+msgstr "Teks OCR"
+
+#: GuiOPolyglot.cpp:1109
+msgid "Save and Translate"
+msgstr "Simpan dan Terjemahkan"
+
+#: GuiOPolyglot.cpp:1126
+msgid "Translation text"
+msgstr "Teks terjemahan"
+
+#: GuiOPolyglot.cpp:1207
 msgid "Next"
 msgstr "Selanjutnya"
 
-#: MainOPolyglot.cpp:268 MainOPolyglot.cpp:313 MainOPolyglot.cpp:337
+#: GuiOPolyglot.cpp:1277
+msgid "Submit a bug report"
+msgstr "Kirim laporan bug"
+
+#: GuiOPolyglot.cpp:1280
+msgid "Close"
+msgstr "Menutup"
+
+#: MainOPolyglot.cpp:331 MainOPolyglot.cpp:355 OPolyglot.cpp:1995
 msgid "Hide"
 msgstr "Sembunyikan"
 
-#: MainOPolyglot.cpp:333
+#: MainOPolyglot.cpp:351
 msgid "Show"
 msgstr "Tampilkan"
 
-#: OPolyglotAbout.cpp:38
-msgid "version"
-msgstr "Versi"
-
-#: OPolyglot.cpp:220
-msgid "Open pdf file"
-msgstr "Buka file PDF"
-
-#: OPolyglot.cpp:273
-msgid "error saving screenshot"
-msgstr "galat saat menyimpan tangkapan layar"
-
-#: OPolyglot.cpp:288
-msgid "Error creating screenshot"
-msgstr "Galat saat membuat tangkapan layar"
-
-#: OPolyglot.cpp:419
-msgid "Error opened file "
-msgstr "Kesalahan membuka file "
-
-#: OPolyglot.cpp:429
-msgid "Failed to convert image to grayscale"
-msgstr "Gagal mengonversi gambar ke skala abu-abu"
-
-#: OPolyglot.cpp:459
-msgid "Failed pixClipRectangle"
-msgstr "Gagal pixClipRectangle"
-
-#: OPolyglot.cpp:484
-msgid "Failed ocr and translation"
-msgstr "Gagal OCR dan terjemahan"
-
-#: OPolyglot.cpp:497
-msgid "Failed to save changed"
-msgstr "Gagal menyimpan perubahan"
-
-#: OPolyglot.cpp:534 OPolyglotDocument.cpp:386 OPolyglotEditTranslating.cpp:297
-msgid "Translating..."
-msgstr "Menerjemahkan..."
-
-#: OPolyglot.cpp:542 OPolyglot.cpp:836 OPolyglotDownloadLanguage.cpp:202
-#: OPolyglotDocument.cpp:391
-msgid "Could not create the worker thread!"
-msgstr "Tidak dapat membuat thread pekerja!"
-
-#: OPolyglot.cpp:550 OPolyglot.cpp:844 OPolyglotDownloadLanguage.cpp:210
-#: OPolyglotDocument.cpp:399
-msgid "Could not run the worker thread!"
-msgstr "Tidak dapat menjalankan thread pekerja!"
-
-#: OPolyglot.cpp:652
-msgid "translator"
-msgstr "penerjemah"
-
-#: OPolyglot.cpp:725
-msgid "Not found in installed languages"
-msgstr "Tidak ditemukan dalam bahasa yang terinstal"
-
-#: OPolyglot.cpp:832
-msgid "translation process..."
-msgstr "proses terjemahan..."
-
-#: OPolyglotDownloadLanguage.cpp:40 OPolyglotDownloadLanguage.cpp:43
-msgid "download new languages, files left "
-msgstr "unduh bahasa baru, sisa berkas"
-
-#: OPolyglotDownloadLanguage.cpp:45
-msgid " speed "
-msgstr "Kecepatan"
-
-#: OPolyglotDownloadLanguage.cpp:70
-msgid "B    "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:74
-msgid "KB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:78
-msgid "MB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:82
-msgid "GB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:98
-msgid "install languages"
-msgstr "instal bahasa"
-
-#: OPolyglotDownloadLanguage.cpp:117 OPolyglotDownloadLanguage.cpp:814
-#: OPolyglotDownloadLanguage.cpp:1093 OPolyglotProcessingRules.cpp:203
-msgid "Error load file"
-msgstr "Galat saat memuat berkas"
-
-#: OPolyglotDownloadLanguage.cpp:155 OPolyglotDownloadLanguage.cpp:1120
-#: OPolyglotDownloadLanguage.cpp:1123 OPolyglotDownloadLanguage.cpp:1224
-#: OPolyglotDownloadLanguage.cpp:1234 Utils.cpp:526
-msgid "English"
-msgstr "Bahasa Inggris"
-
-#: OPolyglotDownloadLanguage.cpp:331
-msgid "not load file"
-msgstr "tidak memuat berkas"
-
-#: OPolyglotDownloadLanguage.cpp:350
-msgid "Unable to load"
-msgstr "Gagal memuat"
-
-#: OPolyglotDownloadLanguage.cpp:402
-msgid "Curl not initialized."
-msgstr "Curl tidak diinisialisasi."
-
-#: OPolyglotDownloadLanguage.cpp:468
-msgid "File"
-msgstr "Berkas"
-
-#: OPolyglotDownloadLanguage.cpp:470
-msgid "sizes do not match"
-msgstr "ukuran tidak cocok"
-
-#: OPolyglotDownloadLanguage.cpp:481
-msgid "extraction"
-msgstr "ekstraksi"
-
-#: OPolyglotDownloadLanguage.cpp:496 OPolyglotDownloadLanguage.cpp:507
-#: OPolyglotDownloadLanguage.cpp:531 OPolyglotDownloadLanguage.cpp:554
-#: OPolyglotSettings.cpp:76
+#: MainOPolyglot.cpp:413 OPolyglotDownload.cpp:492 OPolyglotDownload.cpp:502
+#: OPolyglotDownload.cpp:525 OPolyglotDownload.cpp:547 OPolyglotSettings.cpp:76
 msgid "Error"
 msgstr "Galat"
 
-#: OPolyglotDownloadLanguage.cpp:602
+#: OPolyglotAbout.cpp:39
+msgid "version"
+msgstr "Versi"
+
+#: OPolyglot.cpp:904
+msgid "error opening the clipboard"
+msgstr "kesalahan saat membuka clipboard"
+
+#: OPolyglot.cpp:915 OPolyglot.cpp:1913 OPolyglot.cpp:2428
+#: OPolyglotEditTranslating.cpp:305
+msgid "Translating..."
+msgstr "Menerjemahkan..."
+
+#: OPolyglot.cpp:924 OPolyglot.cpp:1922 OPolyglot.cpp:2048 OPolyglot.cpp:2434
+#: OPolyglotDownload.cpp:200
+msgid "Could not create the worker thread!"
+msgstr "Tidak dapat membuat thread pekerja!"
+
+#: OPolyglot.cpp:931 OPolyglot.cpp:1929 OPolyglot.cpp:2054 OPolyglot.cpp:2441
+#: OPolyglotDownload.cpp:207
+msgid "Could not run the worker thread!"
+msgstr "Tidak dapat menjalankan thread pekerja!"
+
+#: OPolyglot.cpp:1307
+msgid "error saving screenshot"
+msgstr "galat saat menyimpan tangkapan layar"
+
+#: OPolyglot.cpp:1474
+msgid "Error root node (ScreenshotFile) != "
+msgstr "Kesalahan simpul akar (ScreenshotFile) != "
+
+#: OPolyglot.cpp:1483
+msgid "Error opened file "
+msgstr "Kesalahan membuka file "
+
+#: OPolyglot.cpp:1492
+msgid "Failed to convert image to grayscale"
+msgstr "Gagal mengonversi gambar ke skala abu-abu"
+
+#: OPolyglot.cpp:1521
+msgid "Failed pixClipRectangle"
+msgstr "Gagal pixClipRectangle"
+
+#: OPolyglot.cpp:1548
+msgid "Failed ocr and translation"
+msgstr "Gagal OCR dan terjemahan"
+
+#: OPolyglot.cpp:1559 OPolyglot.cpp:1608
+msgid "Failed to save changed"
+msgstr "Gagal menyimpan perubahan"
+
+#: OPolyglot.cpp:1682 OPolyglot.cpp:2473
+msgid "Failed to load page"
+msgstr "Gagal memuat halaman"
+
+#: OPolyglot.cpp:1744
+msgid "Failed to save changes"
+msgstr "Gagal menyimpan perubahan"
+
+#: OPolyglot.cpp:2037
+msgid "translation process..."
+msgstr "proses terjemahan..."
+
+#: OPolyglot.cpp:2228
+msgid "Open pdf file"
+msgstr "Buka file PDF"
+
+#: OPolyglot.cpp:2241
+msgid "Error loading PDF file"
+msgstr "Kesalahan memuat file PDF"
+
+#: OPolyglotDownload.cpp:41 OPolyglotDownload.cpp:44
+msgid "download new languages, files left "
+msgstr "unduh bahasa baru, sisa berkas"
+
+#: OPolyglotDownload.cpp:46
+msgid " speed "
+msgstr "Kecepatan"
+
+#: OPolyglotDownload.cpp:71
+msgid "B    "
+msgstr ""
+
+#: OPolyglotDownload.cpp:75
+msgid "KB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:79
+msgid "MB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:83
+msgid "GB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:99
+msgid "install languages"
+msgstr "instal bahasa"
+
+#: OPolyglotDownload.cpp:117 OPolyglotDownload.cpp:799
+#: OPolyglotDownload.cpp:1078 OPolyglotProcessingRules.cpp:229
+msgid "Error load file"
+msgstr "Galat saat memuat berkas"
+
+#: OPolyglotDownload.cpp:153 OPolyglotDownload.cpp:1105
+#: OPolyglotDownload.cpp:1108 OPolyglotDownload.cpp:1209
+#: OPolyglotDownload.cpp:1219 Utils.cpp:529
+msgid "English"
+msgstr "Bahasa Inggris"
+
+#: OPolyglotDownload.cpp:328
+msgid "not load file"
+msgstr "tidak memuat berkas"
+
+#: OPolyglotDownload.cpp:345
+msgid "Unable to load"
+msgstr "Gagal memuat"
+
+#: OPolyglotDownload.cpp:396
+msgid "Curl not initialized."
+msgstr "Curl tidak diinisialisasi."
+
+#: OPolyglotDownload.cpp:478
+msgid "extraction"
+msgstr "ekstraksi"
+
+#: OPolyglotDownload.cpp:594
 msgid "cannot create dir"
 msgstr "tidak dapat membuat direktori"
 
-#: OPolyglotDownloadLanguage.cpp:625
+#: OPolyglotDownload.cpp:616
 msgid "cannot create"
 msgstr "tidak dapat membuat"
 
-#: OPolyglotDownloadLanguage.cpp:643
+#: OPolyglotDownload.cpp:633
 msgid "bad zip file"
 msgstr "berkas zip rusak"
 
-#: OPolyglotDownloadLanguage.cpp:663 OPolyglotProcessingRules.cpp:435
+#: OPolyglotDownload.cpp:653 OPolyglotProcessingRules.cpp:488
 msgid "Error save file"
 msgstr "Gagal menyimpan berkas"
 
-#: OPolyglotDownloadLanguage.cpp:706 OPolyglotDownloadLanguage.cpp:729
+#: OPolyglotDownload.cpp:697 OPolyglotDownload.cpp:717
 msgid "Error downloading the file"
 msgstr "Kesalahan saat mengunduh berkas"
 
-#: OPolyglotDownloadLanguage.cpp:971 OPolyglotDownloadLanguage.cpp:985
+#: OPolyglotDownload.cpp:956 OPolyglotDownload.cpp:970
 msgid "Are you sure you want to cancel downloading languages?"
 msgstr "Apakah Anda yakin ingin membatalkan pengunduhan bahasa?"
 
-#: OPolyglotDownloadLanguage.cpp:1000
+#: OPolyglotDownload.cpp:985
 msgid "B/s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1001 OPolyglotDownloadLanguage.cpp:1055
+#: OPolyglotDownload.cpp:986 OPolyglotDownload.cpp:1040
 msgid "s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1030
+#: OPolyglotDownload.cpp:1015
 msgid "KB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1034
+#: OPolyglotDownload.cpp:1019
 msgid "MB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1040 OPolyglotDownloadLanguage.cpp:1058
+#: OPolyglotDownload.cpp:1025 OPolyglotDownload.cpp:1043
 msgid "min  "
 msgstr "mnt  "
 
-#: OPolyglotDownloadLanguage.cpp:1044 OPolyglotDownloadLanguage.cpp:1062
+#: OPolyglotDownload.cpp:1029 OPolyglotDownload.cpp:1047
 msgid "h    "
 msgstr "jam  "
 
-#: OPolyglotDownloadLanguage.cpp:1223 OPolyglotDownloadLanguage.cpp:1232
+#: OPolyglotDownload.cpp:1208 OPolyglotDownload.cpp:1217
 msgid "only"
 msgstr "hanya"
 
-#: OPolyglotDownloadLanguage.cpp:1255
+#: OPolyglotDownload.cpp:1240
 msgid "setup languages"
 msgstr "pengaturan bahasa"
 
-#: OPolyglotDownloadLanguage.cpp:1305 OPolyglotSettings.cpp:489
+#: OPolyglotDownload.cpp:1290 OPolyglotSettings.cpp:484
 msgid "Download languages for offline translation"
 msgstr "Unduh bahasa untuk terjemahan luring"
 
-#: OPolyglotDownloadLanguage.cpp:1308 OPolyglotSettings.cpp:492
+#: OPolyglotDownload.cpp:1293 OPolyglotSettings.cpp:487
 msgid "Download All"
 msgstr "Unduh Semua"
 
-#: OPolyglotDownloadLanguage.cpp:1311 OPolyglotSettings.cpp:495
+#: OPolyglotDownload.cpp:1296 OPolyglotSettings.cpp:490
 msgid "Remove All"
 msgstr "Hapus Semua"
 
-#: OPolyglotDownloadLanguage.cpp:1331 OPolyglotSettings.cpp:515
+#: OPolyglotDownload.cpp:1316 OPolyglotSettings.cpp:510
 msgid "Remove"
 msgstr "Hapus"
 
-#: OPolyglotDownloadLanguage.cpp:1341 OPolyglotSettings.cpp:525
+#: OPolyglotDownload.cpp:1326 OPolyglotSettings.cpp:520
 msgid "Download"
 msgstr "Unduh"
 
@@ -569,7 +596,7 @@ msgid ""
 msgstr ""
 "Klik kanan area yang dipilih untuk opsi (Balikkan warna, Hanya OCR, Hapus)."
 
-#: OPolyglotSettings.cpp:44
+#: OPolyglotSettings.cpp:45
 msgid "log view"
 msgstr "Tampilan log"
 
@@ -581,21 +608,26 @@ msgstr "Peringatan"
 msgid "settings"
 msgstr "pengaturan"
 
-#: OPolyglotSettings.cpp:177
+#: OPolyglotSettings.cpp:171
 msgid "Locale catalog not found"
 msgstr "Katalog lokal tidak ditemukan"
 
-#: OPolyglotSettings.cpp:463
+#: OPolyglotSettings.cpp:458
 msgid "To apply the interface language changes, you must restart OPolyglot."
 msgstr ""
 "Untuk menerapkan perubahan bahasa antarmuka, Anda harus memulai ulang "
 "OPolyglot."
 
-#: OPolyglotProcessingRules.cpp:96
+#: OPolyglotProcessingRules.cpp:97
 msgid "new regular expression rule for processing text"
 msgstr "Aturan ekspresi reguler baru untuk memproses teks"
 
-#: OPolyglotProcessingRules.cpp:262
+#: OPolyglotProcessingRules.cpp:129 OPolyglotProcessingRules.cpp:185
+#: OPolyglotProcessingRules.cpp:378 OPolyglotProcessingRules.cpp:452
+msgid "Not a valid regular expression."
+msgstr "Bukan ekspresi reguler yang valid."
+
+#: OPolyglotProcessingRules.cpp:287
 msgid ""
 "Your rules have changed, they have not been saved.\n"
 "Do you want to exit without saving?"
@@ -603,266 +635,266 @@ msgstr ""
 "Aturan Anda telah berubah, tetapi belum disimpan.\n"
 "Apakah Anda ingin keluar tanpa menyimpan?"
 
-#: OPolyglotProcessingRules.cpp:368
+#: OPolyglotProcessingRules.cpp:405
 msgid "Edit rule"
 msgstr "Ubah aturan"
 
-#: OPolyglotProcessingRules.cpp:369
+#: OPolyglotProcessingRules.cpp:406
 msgid "Remove rule"
 msgstr "Hapus aturan"
 
-#: OPolyglotProcessingRules.cpp:392
+#: OPolyglotProcessingRules.cpp:429
 msgid "Are you sure you want to remove this rule?"
 msgstr "Apakah Anda yakin ingin menghapus aturan ini?"
 
-#: OPolyglotProcessingRules.cpp:415
+#: OPolyglotProcessingRules.cpp:469
 msgid "Failed to remove rule"
 msgstr "Gagal menghapus aturan"
 
-#: OPolyglotTaskBar.cpp:38
+#: OPolyglotTaskBar.cpp:40
 msgid "offline translator OPolyglot"
 msgstr "Penerjemah luring OPolyglot"
 
-#: OPolyglotTaskBar.cpp:96
-msgid "Settings OPolyglot"
-msgstr "Pengaturan OPolyglot"
-
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "E&xit"
 msgstr "Keluar"
 
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "exit in application OPolyglot"
 msgstr "Keluar dari OPolyglot"
 
-#: OPolyglotDocument.cpp:55
-msgid "Failed LanguageFrom == 0"
-msgstr "Gagal LanguageFrom == 0"
-
-#: OPolyglotDocument.cpp:62
-msgid "Failed LanguageFrom->SetStringSelection"
-msgstr "Gagal LanguageFrom->SetStringSelection"
-
-#: OPolyglotDocument.cpp:70
-msgid "Failed LanguageTo == 0"
-msgstr "Gagal LanguageTo == 0"
-
-#: OPolyglotDocument.cpp:77
-msgid "Failed LanguageTo->SetStringSelection"
-msgstr "Gagal LanguageTo->SetStringSelection"
-
-#: OPolyglotDocument.cpp:86
-msgid "Error loading PDF file"
-msgstr "Kesalahan memuat file PDF"
-
-#: OPolyglotDocument.cpp:118 OPolyglotDocument.cpp:208
-msgid "Failed to load page"
-msgstr "Gagal memuat halaman"
-
-#: OPolyglotDocument.cpp:263 OPolyglotViewTextTranslate.cpp:162
-msgid "Failed to save changes"
-msgstr "Gagal menyimpan perubahan"
-
-#: OPolyglotViewTextTranslate.cpp:81
-msgid "translation text"
-msgstr "teks terjemahan"
-
-#: OPolyglotViewTextTranslate.cpp:133
-msgid "Failed to open clipboard"
-msgstr "Gagal membuka papan klip"
-
-#: OPolyglotViewTextTranslate.cpp:142
-msgid "Are you sure you want to clear the translation text?"
-msgstr "Apakah Anda yakin ingin menghapus teks terjemahan?"
-
-#: OPolyglotViewTextTranslate.cpp:149
-msgid "Error loading"
-msgstr "Kesalahan memuat"
-
-#: OPolyglotViewTextTranslate.cpp:170
-msgid "Cannot be removed"
-msgstr "Tidak dapat dihapus"
-
-#: OPolyglotEditTranslating.cpp:42
+#: OPolyglotEditTranslating.cpp:43
 msgid "edit"
 msgstr "edit"
 
-#: OPolyglotEditTranslating.cpp:233
+#: OPolyglotEditTranslating.cpp:242
 msgid "You have unsaved changes. Are you sure you want to exit?"
 msgstr ""
 "Anda memiliki perubahan yang belum disimpan. Apakah Anda yakin ingin keluar?"
 
-#: OPolyglotEditTranslating.cpp:276 OPolyglotEditTranslating.cpp:322
+#: OPolyglotEditTranslating.cpp:285 OPolyglotEditTranslating.cpp:330
 msgid "Error saving file"
 msgstr "Gagal menyimpan file"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Albanian"
 msgstr "Bahasa Albania"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Arabic"
 msgstr "Bahasa Arab"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Azerbaijani"
 msgstr "Bahasa Azerbaijan"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Belarusian"
 msgstr "Bahasa Belarusia"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Bulgarian"
 msgstr "Bahasa Bulgaria"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Chinese"
 msgstr "Bahasa Mandarin"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Croatian"
 msgstr "Bahasa Kroasia"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Czech"
 msgstr "Bahasa Ceko"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Danish"
 msgstr "Bahasa Denmark"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Dutch"
 msgstr "Bahasa Belanda"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Estonian"
 msgstr "Bahasa Estonia"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Finnish"
 msgstr "Bahasa Finlandia"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "French"
 msgstr "Bahasa Prancis"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Georgian"
 msgstr "Bahasa Georgia"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "German"
 msgstr "Bahasa Jerman"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Greek"
 msgstr "Bahasa Yunani"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hebrew"
 msgstr "Bahasa Ibrani"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hungarian"
 msgstr "Bahasa Hungaria"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Icelandic"
 msgstr "Bahasa Islandia"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Indonesian"
 msgstr "Bahasa Indonesia"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Italian"
 msgstr "Bahasa Italia"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Japanese"
 msgstr "Bahasa Jepang"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Korean"
 msgstr "Bahasa Korea"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Latvian"
 msgstr "Bahasa Latvia"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Lithuanian"
 msgstr "Bahasa Lithuania"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Bokmål"
 msgstr "Bahasa Norwegia Bokmål"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Nynorsk"
 msgstr "Bahasa Norwegia Nynorsk"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian"
 msgstr "Bahasa Norwegia"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Persian"
 msgstr "Bahasa Persia"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Polish"
 msgstr "Bahasa Polandia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Portuguese"
 msgstr "Bahasa Portugis"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Romanian"
 msgstr "Bahasa Rumania"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Russian"
 msgstr "Bahasa Rusia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Serbian"
 msgstr "Bahasa Serbia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovak"
 msgstr "Bahasa Slowakia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovenian"
 msgstr "Bahasa Slovenia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Spanish"
 msgstr "Bahasa Spanyol"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Swedish"
 msgstr "Bahasa Swedia"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Turkish"
 msgstr "Bahasa Turki"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Ukrainian"
 msgstr "Bahasa Ukraina"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Vietnamese"
 msgstr "Bahasa Vietnam"
 
-#: OPolyglot.cpp:409
-msgid "Error root node (ScreenshotFile) != "
-msgstr "Kesalahan simpul akar (ScreenshotFile) != "
+#, fuzzy
+#~ msgid "Clipboard Translate"
+#~ msgstr "Simpan dan Terjemahkan"
+
+#, fuzzy
+#~ msgid "clear translation result"
+#~ msgstr "Lihat hasil terjemahan layar"
+
+#~ msgid "Open text translator"
+#~ msgstr "Buka penerjemah teks"
+
+#~ msgid "Document Translator"
+#~ msgstr "Penerjemah Dokumen"
+
+#~ msgid "Error creating screenshot"
+#~ msgstr "Galat saat membuat tangkapan layar"
+
+#~ msgid "translator"
+#~ msgstr "penerjemah"
+
+#~ msgid "Not found in installed languages"
+#~ msgstr "Tidak ditemukan dalam bahasa yang terinstal"
+
+#~ msgid "File"
+#~ msgstr "Berkas"
+
+#~ msgid "sizes do not match"
+#~ msgstr "ukuran tidak cocok"
+
+#~ msgid "Settings OPolyglot"
+#~ msgstr "Pengaturan OPolyglot"
+
+#~ msgid "Failed LanguageFrom == 0"
+#~ msgstr "Gagal LanguageFrom == 0"
+
+#~ msgid "Failed LanguageFrom->SetStringSelection"
+#~ msgstr "Gagal LanguageFrom->SetStringSelection"
+
+#~ msgid "Failed LanguageTo == 0"
+#~ msgstr "Gagal LanguageTo == 0"
+
+#~ msgid "Failed LanguageTo->SetStringSelection"
+#~ msgstr "Gagal LanguageTo->SetStringSelection"
+
+#~ msgid "translation text"
+#~ msgstr "teks terjemahan"
+
+#~ msgid "Are you sure you want to clear the translation text?"
+#~ msgstr "Apakah Anda yakin ingin menghapus teks terjemahan?"
+
+#~ msgid "Error loading"
+#~ msgstr "Kesalahan memuat"
+
+#~ msgid "Cannot be removed"
+#~ msgstr "Tidak dapat dihapus"
 
 #~ msgid "Text OCR    read only"
 #~ msgstr "Teks OCR    hanya baca"
@@ -880,9 +912,6 @@ msgstr "Kesalahan simpul akar (ScreenshotFile) != "
 
 #~ msgid "Enable pre-prossing image"
 #~ msgstr "Aktifkan pra-pemrosesan gambar"
-
-#~ msgid "Text translate"
-#~ msgstr "Terjemahan teks"
 
 #~ msgid "file size request"
 #~ msgstr "permintaan ukuran berkas"
@@ -953,9 +982,6 @@ msgstr "Kesalahan simpul akar (ScreenshotFile) != "
 #~ msgid "Ok"
 #~ msgstr "Oke"
 
-#~ msgid "Copies the translation text to the clipboard."
-#~ msgstr "Menyalin teks terjemahan ke papan klip."
-
 #~ msgid "Bytes/S"
 #~ msgstr "Bita/dt"
 
@@ -967,9 +993,6 @@ msgstr "Kesalahan simpul akar (ScreenshotFile) != "
 
 #~ msgid "user cancel"
 #~ msgstr "Dibatalkan oleh pengguna"
-
-#~ msgid "Automatic clipboard translation"
-#~ msgstr "Terjemahan papan klip otomatis"
 
 #~ msgid "Select text, and copy to clipboard."
 #~ msgstr "Pilih teks, dan salin ke papan klip."

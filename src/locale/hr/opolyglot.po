@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OPolyglot Proxima Centauri 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-08 18:28+0300\n"
-"PO-Revision-Date: 2026-08-08 19:18+0300\n"
+"POT-Creation-Date: 2026-12-11 20:18+0200\n"
+"PO-Revision-Date: 2026-12-11 23:13+0200\n"
 "Last-Translator: Oleksandr Fenenko <fenenko@gmail.com>\n"
 "Language-Team: Croatian <lokalizacija@linux.hr>\n"
 "Language: hr\n"
@@ -17,530 +17,557 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Gtranslator 46.0\n"
+"X-Generator: Poedit 3.6\n"
 
-#: GuiOPolyglot.cpp:25 GuiOPolyglot.cpp:37 GuiOPolyglot.cpp:1095
-#: GuiOPolyglot.cpp:1103
+#: GuiOPolyglot.cpp:27 GuiOPolyglot.cpp:39
 msgid "ADD LANGUAGE"
 msgstr "DODAJ JEZIK"
 
-#: GuiOPolyglot.cpp:29
+#: GuiOPolyglot.cpp:31
 msgid "Source language"
 msgstr "Izvorni jezik"
 
-#: GuiOPolyglot.cpp:33 GuiOPolyglot.cpp:1100
+#: GuiOPolyglot.cpp:35
 msgid "->"
 msgstr ""
 
-#: GuiOPolyglot.cpp:41
+#: GuiOPolyglot.cpp:43
 msgid "Target language"
 msgstr "Ciljni jezik"
 
-#: GuiOPolyglot.cpp:48
-msgid "Open Translator"
-msgstr "Otvori prevoditelj"
+#: GuiOPolyglot.cpp:50
+msgid "Automatic clipboard translation"
+msgstr "Automatski prijevod međuspremnika"
 
-#: GuiOPolyglot.cpp:49
-msgid "Open text translator"
-msgstr "Otvori prevoditelj teksta"
-
-#: GuiOPolyglot.cpp:56 GuiOPolyglot.cpp:1133
-msgid "Show Translation"
-msgstr "Prikaži prijevod."
-
-#: GuiOPolyglot.cpp:57
-msgid "View screen translation results"
-msgstr "Prikaži rezultate prijevoda zaslona"
-
-#: GuiOPolyglot.cpp:61 OPolyglotFullscreenFrame.cpp:58
+#: GuiOPolyglot.cpp:53 OPolyglotFullscreenFrame.cpp:58
 #: OPolyglotFullscreenFrame.cpp:67
 msgid "Screen Translator"
 msgstr "Prevoditelj zaslona"
 
-#: GuiOPolyglot.cpp:62
+#: GuiOPolyglot.cpp:54
 msgid "Translate selected screen areas"
 msgstr "Prevedi odabrana područja zaslona"
 
-#: GuiOPolyglot.cpp:66
-msgid "Document Translator"
-msgstr "Prevoditelj dokumenata"
+#: GuiOPolyglot.cpp:61 OPolyglot.cpp:1999
+msgid "Show Translator"
+msgstr "Prikaži prevoditelja"
 
-#: GuiOPolyglot.cpp:84 GuiOPolyglot.cpp:87 OPolyglotTaskBar.cpp:96
-msgid "Settings"
-msgstr "Postavke"
+#: GuiOPolyglot.cpp:88
+msgid "Text for translation"
+msgstr "Tekst za prijevod"
 
-#: GuiOPolyglot.cpp:91 OPolyglotAbout.cpp:28
-msgid "About"
-msgstr "O programu"
+#: GuiOPolyglot.cpp:98 GuiOPolyglot.cpp:205
+msgid "Translation"
+msgstr "Prijevod"
 
-#: GuiOPolyglot.cpp:94
-msgid "Help"
-msgstr "Pomoć"
+#: GuiOPolyglot.cpp:107
+msgid "copy the translated result"
+msgstr "kopiraj prevedeni rezultat"
 
-#: GuiOPolyglot.cpp:168
-msgid "progress"
-msgstr "napredak"
+#: GuiOPolyglot.cpp:145
+msgid "Simple Translator"
+msgstr "Jednostavni prevoditelj"
 
-#: GuiOPolyglot.cpp:182 GuiOPolyglot.cpp:598 GuiOPolyglot.cpp:643
-msgid "Cancel"
-msgstr "Odustani"
+#: GuiOPolyglot.cpp:156
+msgid "clear the result of the translation"
+msgstr "obriši rezultat prijevoda"
 
-#: GuiOPolyglot.cpp:212
-msgid "Select the interface language."
-msgstr "Odaberite jezik sučelja."
-
-#: GuiOPolyglot.cpp:242
-msgid "Additional OCR languages"
-msgstr "Dodatni OCR jezici"
-
-#: GuiOPolyglot.cpp:249 OPolyglotSettings.cpp:225 OPolyglotSettings.cpp:298
-msgid "NONE"
-msgstr "NIJEDNO"
-
-#: GuiOPolyglot.cpp:260
-msgid "Preferred OCR method"
-msgstr "Preferirana metoda OCR"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:145
-#: OPolyglotSettings.cpp:153 OPolyglotSettings.cpp:351
-#: OPolyglotSettings.cpp:369
-msgid "BEST"
-msgstr "NAJBOLJI"
-
-#: GuiOPolyglot.cpp:267 GuiOPolyglot.cpp:285 OPolyglotSettings.cpp:148
-#: OPolyglotSettings.cpp:156
-msgid "FAST"
-msgstr "BRZ"
-
-#: GuiOPolyglot.cpp:278
-msgid "Preferred translation method"
-msgstr "Preferirana metoda prijevoda."
-
-#: GuiOPolyglot.cpp:299
-msgid "Minimum threshold for image binarization (1 - 255)"
-msgstr "Minimalni prag za binarizaciju slike (1 - 255)"
-
-#: GuiOPolyglot.cpp:307
-msgid "(mindiff) from pixSauvolaOnContrastNorm"
-msgstr "(mindiff) od pixSauvolaOnContrastNorm"
-
-#: GuiOPolyglot.cpp:311
-msgid "Sauvola"
-msgstr "Sauvola"
-
-#: GuiOPolyglot.cpp:322
-msgid "Enable text pre-processing before translation"
-msgstr "Omogućite prethodno procesiranje teksta prije prijevoda"
-
-#: GuiOPolyglot.cpp:329 GuiOPolyglot.cpp:348
-msgid "Rules"
-msgstr "Pravila"
-
-#: GuiOPolyglot.cpp:341
-msgid "Enable post-processing of text after translation"
-msgstr "Omogućite post-procesiranje teksta nakon prijevoda"
-
-#: GuiOPolyglot.cpp:360
-msgid "Always on top"
-msgstr "Uvijek na vrhu"
-
-#: GuiOPolyglot.cpp:377
-msgid "Log level"
-msgstr "Razina zapisivanja"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:139
-msgid "MESSAGE"
-msgstr "PORUKA"
-
-#: GuiOPolyglot.cpp:384 OPolyglotSettings.cpp:136 OPolyglotSettings.cpp:318
-msgid "WARNING"
-msgstr "UPOZORENJE"
-
-#: GuiOPolyglot.cpp:384 OPolyglotDownloadLanguage.cpp:1239
-#: OPolyglotSettings.cpp:131 OPolyglotSettings.cpp:312
-msgid "ERROR"
-msgstr "POGREŠKA"
-
-#: GuiOPolyglot.cpp:390
-msgid "View log"
-msgstr "Prikaži zapisnik"
-
-#: GuiOPolyglot.cpp:391
-msgid "Open log file"
-msgstr "Otvori datoteku zapisa"
-
-#: GuiOPolyglot.cpp:433
-msgid "Time elapsed"
-msgstr "Proteklo vrijeme"
-
-#: GuiOPolyglot.cpp:440 GuiOPolyglot.cpp:476 GuiOPolyglot.cpp:494
-#: GuiOPolyglot.cpp:518
-msgid "0"
-msgstr ""
-
-#: GuiOPolyglot.cpp:451
-msgid "Time remaining"
-msgstr "Preostalo vrijeme"
-
-#: GuiOPolyglot.cpp:458
-msgid "∞"
-msgstr ""
-
-#: GuiOPolyglot.cpp:469
-msgid "Speed"
-msgstr "Brzina"
-
-#: GuiOPolyglot.cpp:487
-msgid "File progress"
-msgstr "Napredak datoteke"
-
-#: GuiOPolyglot.cpp:505
-msgid "file progress"
-msgstr "napredak datoteke"
-
-#: GuiOPolyglot.cpp:511
-msgid "Remaining to download."
-msgstr "Preostaje za preuzimanje"
-
-#: GuiOPolyglot.cpp:529 OPolyglotDownloadLanguage.cpp:191
-#: OPolyglotDownloadLanguage.cpp:252
-msgid "Total progress"
-msgstr "Ukupni napredak"
-
-#: GuiOPolyglot.cpp:538
-msgid "Cancel install"
-msgstr "Otkaži instalaciju"
-
-#: GuiOPolyglot.cpp:565
-msgid "Comment"
-msgstr "Komentar"
-
-#: GuiOPolyglot.cpp:572
-msgid "Regular expression:"
-msgstr "Regularni izraz:"
-
-#: GuiOPolyglot.cpp:579
-msgid "Replacement rule:"
-msgstr "Pravila zamjene:"
-
-#: GuiOPolyglot.cpp:589
-msgid "Test"
-msgstr "Testiraj"
-
-#: GuiOPolyglot.cpp:595 GuiOPolyglot.cpp:1042
-msgid "Save"
-msgstr "Spremi"
-
-#: GuiOPolyglot.cpp:640
-msgid "OK"
-msgstr "U REDU"
-
-#: GuiOPolyglot.cpp:677
-msgid "Add rule"
-msgstr "Dodaj pravilo"
-
-#: GuiOPolyglot.cpp:680
-msgid "Test all rules"
-msgstr "Testiraj sva pravila"
-
-#: GuiOPolyglot.cpp:686
-msgid "Save changes"
-msgstr "Spremi promjene"
-
-#: GuiOPolyglot.cpp:720
-msgid "Opolyglot version dev"
-msgstr "Opolyglot verzija dev"
-
-#: GuiOPolyglot.cpp:738
-msgid "Readme"
-msgstr "Pročitajme"
-
-#: GuiOPolyglot.cpp:752
-msgid "Licenses"
-msgstr "Licence"
-
-#: GuiOPolyglot.cpp:838
+#: GuiOPolyglot.cpp:162
 msgid "copy the entire document to the clipboard"
 msgstr "kopiraj cijeli dokument u međuspremnik"
 
-#: GuiOPolyglot.cpp:1011
-msgid "OCR text"
-msgstr "OCR tekst"
+#: GuiOPolyglot.cpp:214
+msgid "Open"
+msgstr "Otvoriti"
 
-#: GuiOPolyglot.cpp:1018
-msgid "Save and Translate"
-msgstr "Spremi i prevedi"
-
-#: GuiOPolyglot.cpp:1035
-msgid "Translation text"
-msgstr "Tekst prijevoda"
-
-#: GuiOPolyglot.cpp:1112
+#: GuiOPolyglot.cpp:220
 msgid "of "
 msgstr "od "
 
-#: GuiOPolyglot.cpp:1115
+#: GuiOPolyglot.cpp:223
 msgid "88888888"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "50%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "75%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "100%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "150%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1120
+#: GuiOPolyglot.cpp:228
 msgid "200%"
 msgstr ""
 
-#: GuiOPolyglot.cpp:1125 OPolyglotFullscreenFrame.cpp:196
+#: GuiOPolyglot.cpp:233 OPolyglotFullscreenFrame.cpp:196
 #: OPolyglotFullscreenFrame.cpp:437
 msgid "Invert colors"
 msgstr "Invertiraj boje"
 
-#: GuiOPolyglot.cpp:1126
+#: GuiOPolyglot.cpp:234
 msgid "Invert background and text colors (swaps black and white mutually)"
 msgstr "Invertiraj boje pozadine i teksta (međusobno zamjenjuje crnu i bijelu)"
 
-#: GuiOPolyglot.cpp:1129 OPolyglotFullscreenFrame.cpp:197
-#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:76
+#: GuiOPolyglot.cpp:237 OPolyglotFullscreenFrame.cpp:197
+#: OPolyglotFullscreenFrame.cpp:433 OPolyglotEditTranslating.cpp:77
 msgid "Only OCR"
 msgstr "Samo OCR"
 
-#: GuiOPolyglot.cpp:1130
+#: GuiOPolyglot.cpp:238
 msgid "Recognition only, without translation"
 msgstr "Samo prepoznavanje, bez prijevoda"
 
-#: GuiOPolyglot.cpp:1134 GuiOPolyglot.cpp:1146
+#: GuiOPolyglot.cpp:251
 msgid "Using the mouse to select an area for translation"
 msgstr "Korištenje miša za odabir područja za prijevod"
 
-#: GuiOPolyglot.cpp:1227
+#: GuiOPolyglot.cpp:271
+msgid "PDF Translator"
+msgstr "PDF prevoditelj"
+
+#: GuiOPolyglot.cpp:282 GuiOPolyglot.cpp:285
+msgid "Settings"
+msgstr "Postavke"
+
+#: GuiOPolyglot.cpp:289 OPolyglotAbout.cpp:29
+msgid "About"
+msgstr "O programu"
+
+#: GuiOPolyglot.cpp:292
+msgid "Help"
+msgstr "Pomoć"
+
+#: GuiOPolyglot.cpp:390
+msgid "progress"
+msgstr "napredak"
+
+#: GuiOPolyglot.cpp:404 GuiOPolyglot.cpp:837 GuiOPolyglot.cpp:882
+msgid "Cancel"
+msgstr "Odustani"
+
+#: GuiOPolyglot.cpp:434
+msgid "Select the interface language."
+msgstr "Odaberite jezik sučelja."
+
+#: GuiOPolyglot.cpp:464
+msgid "Additional OCR languages"
+msgstr "Dodatni OCR jezici"
+
+#: GuiOPolyglot.cpp:471 OPolyglotSettings.cpp:218 OPolyglotSettings.cpp:293
+msgid "NONE"
+msgstr "NIJEDNO"
+
+#: GuiOPolyglot.cpp:482
+msgid "Preferred OCR method"
+msgstr "Preferirana metoda OCR"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:144
+#: OPolyglotSettings.cpp:152 OPolyglotSettings.cpp:346
+#: OPolyglotSettings.cpp:364
+msgid "BEST"
+msgstr "NAJBOLJI"
+
+#: GuiOPolyglot.cpp:489 GuiOPolyglot.cpp:507 OPolyglotSettings.cpp:147
+#: OPolyglotSettings.cpp:155
+msgid "FAST"
+msgstr "BRZ"
+
+#: GuiOPolyglot.cpp:500
+msgid "Preferred translation method"
+msgstr "Preferirana metoda prijevoda."
+
+#: GuiOPolyglot.cpp:521
+msgid "Minimum threshold for image binarization (1 - 255)"
+msgstr "Minimalni prag za binarizaciju slike (1 - 255)"
+
+#: GuiOPolyglot.cpp:529
+#, fuzzy
+msgid "\"mindiff\" from pixSauvolaOnContrastNorm"
+msgstr "(mindiff) od pixSauvolaOnContrastNorm"
+
+#: GuiOPolyglot.cpp:533
+msgid "Sauvola"
+msgstr "Sauvola"
+
+#: GuiOPolyglot.cpp:544
+msgid "Enable text pre-processing before translation"
+msgstr "Omogućite prethodno procesiranje teksta prije prijevoda"
+
+#: GuiOPolyglot.cpp:551 GuiOPolyglot.cpp:570
+msgid "Rules"
+msgstr "Pravila"
+
+#: GuiOPolyglot.cpp:563
+msgid "Enable post-processing of text after translation"
+msgstr "Omogućite post-procesiranje teksta nakon prijevoda"
+
+#: GuiOPolyglot.cpp:582
+msgid "Do not show translation when translating the clipboard"
+msgstr "Ne prikazuj prijevod prilikom prevođenja međuspremnika"
+
+#: GuiOPolyglot.cpp:598
+msgid "Always on top"
+msgstr "Uvijek na vrhu"
+
+#: GuiOPolyglot.cpp:615
+msgid "Log level"
+msgstr "Razina zapisivanja"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:138
+msgid "MESSAGE"
+msgstr "PORUKA"
+
+#: GuiOPolyglot.cpp:622 OPolyglotSettings.cpp:135 OPolyglotSettings.cpp:313
+msgid "WARNING"
+msgstr "UPOZORENJE"
+
+#: GuiOPolyglot.cpp:622 OPolyglotDownload.cpp:1224 OPolyglotSettings.cpp:130
+#: OPolyglotSettings.cpp:307
+msgid "ERROR"
+msgstr "POGREŠKA"
+
+#: GuiOPolyglot.cpp:628
+msgid "View log"
+msgstr "Prikaži zapisnik"
+
+#: GuiOPolyglot.cpp:629
+msgid "Open log file"
+msgstr "Otvori datoteku zapisa"
+
+#: GuiOPolyglot.cpp:672
+msgid "Time elapsed"
+msgstr "Proteklo vrijeme"
+
+#: GuiOPolyglot.cpp:679 GuiOPolyglot.cpp:715 GuiOPolyglot.cpp:733
+#: GuiOPolyglot.cpp:757
+msgid "0"
+msgstr ""
+
+#: GuiOPolyglot.cpp:690
+msgid "Time remaining"
+msgstr "Preostalo vrijeme"
+
+#: GuiOPolyglot.cpp:697
+msgid "∞"
+msgstr ""
+
+#: GuiOPolyglot.cpp:708
+msgid "Speed"
+msgstr "Brzina"
+
+#: GuiOPolyglot.cpp:726
+msgid "File progress"
+msgstr "Napredak datoteke"
+
+#: GuiOPolyglot.cpp:744
+msgid "file progress"
+msgstr "napredak datoteke"
+
+#: GuiOPolyglot.cpp:750
+msgid "Remaining to download."
+msgstr "Preostaje za preuzimanje"
+
+#: GuiOPolyglot.cpp:768 OPolyglotDownload.cpp:189 OPolyglotDownload.cpp:248
+msgid "Total progress"
+msgstr "Ukupni napredak"
+
+#: GuiOPolyglot.cpp:777
+msgid "Cancel install"
+msgstr "Otkaži instalaciju"
+
+#: GuiOPolyglot.cpp:804
+msgid "Comment"
+msgstr "Komentar"
+
+#: GuiOPolyglot.cpp:811
+msgid "Regular expression:"
+msgstr "Regularni izraz:"
+
+#: GuiOPolyglot.cpp:818
+msgid "Replacement rule:"
+msgstr "Pravila zamjene:"
+
+#: GuiOPolyglot.cpp:828
+msgid "Test"
+msgstr "Testiraj"
+
+#: GuiOPolyglot.cpp:834 GuiOPolyglot.cpp:1133
+msgid "Save"
+msgstr "Spremi"
+
+#: GuiOPolyglot.cpp:879
+msgid "OK"
+msgstr "U REDU"
+
+#: GuiOPolyglot.cpp:916
+msgid "Add rule"
+msgstr "Dodaj pravilo"
+
+#: GuiOPolyglot.cpp:919
+msgid "Test all rules"
+msgstr "Testiraj sva pravila"
+
+#: GuiOPolyglot.cpp:925
+msgid "Save changes"
+msgstr "Spremi promjene"
+
+#: GuiOPolyglot.cpp:959
+msgid "Opolyglot version dev"
+msgstr "Opolyglot verzija dev"
+
+#: GuiOPolyglot.cpp:977
+msgid "Readme"
+msgstr "Pročitajme"
+
+#: GuiOPolyglot.cpp:991
+msgid "Licenses"
+msgstr "Licence"
+
+#: GuiOPolyglot.cpp:1102
+msgid "OCR text"
+msgstr "OCR tekst"
+
+#: GuiOPolyglot.cpp:1109
+msgid "Save and Translate"
+msgstr "Spremi i prevedi"
+
+#: GuiOPolyglot.cpp:1126
+msgid "Translation text"
+msgstr "Tekst prijevoda"
+
+#: GuiOPolyglot.cpp:1207
 msgid "Next"
 msgstr "Dalje"
 
-#: MainOPolyglot.cpp:268 MainOPolyglot.cpp:313 MainOPolyglot.cpp:337
+#: GuiOPolyglot.cpp:1277
+msgid "Submit a bug report"
+msgstr "Pošalji izvješće o grešci"
+
+#: GuiOPolyglot.cpp:1280
+msgid "Close"
+msgstr "Zatvoriti"
+
+#: MainOPolyglot.cpp:331 MainOPolyglot.cpp:355 OPolyglot.cpp:1995
 msgid "Hide"
 msgstr "Sakrij"
 
-#: MainOPolyglot.cpp:333
+#: MainOPolyglot.cpp:351
 msgid "Show"
 msgstr "Prikaži"
 
-#: OPolyglotAbout.cpp:38
-msgid "version"
-msgstr "verzija"
-
-#: OPolyglot.cpp:220
-msgid "Open pdf file"
-msgstr "Otvori PDF datoteku"
-
-#: OPolyglot.cpp:273
-msgid "error saving screenshot"
-msgstr "pogreška pri spremanju snimke zaslona"
-
-#: OPolyglot.cpp:288
-msgid "Error creating screenshot"
-msgstr "Pogreška pri stvaranju snimke zaslona"
-
-#: OPolyglot.cpp:419
-msgid "Error opened file "
-msgstr "Greška pri otvaranju datoteke "
-
-#: OPolyglot.cpp:429
-msgid "Failed to convert image to grayscale"
-msgstr "Pretvorba slike u sive tonove nije uspjela"
-
-#: OPolyglot.cpp:459
-msgid "Failed pixClipRectangle"
-msgstr "Greška u pixClipRectangle"
-
-#: OPolyglot.cpp:484
-msgid "Failed ocr and translation"
-msgstr "OCR i prevođenje nisu uspjeli"
-
-#: OPolyglot.cpp:497
-msgid "Failed to save changed"
-msgstr "Spremanje promjena nije uspjelo"
-
-#: OPolyglot.cpp:534 OPolyglotDocument.cpp:386 OPolyglotEditTranslating.cpp:297
-msgid "Translating..."
-msgstr "Prevođenje..."
-
-#: OPolyglot.cpp:542 OPolyglot.cpp:836 OPolyglotDownloadLanguage.cpp:202
-#: OPolyglotDocument.cpp:391
-msgid "Could not create the worker thread!"
-msgstr "Nije moguće stvoriti radnu nit!"
-
-#: OPolyglot.cpp:550 OPolyglot.cpp:844 OPolyglotDownloadLanguage.cpp:210
-#: OPolyglotDocument.cpp:399
-msgid "Could not run the worker thread!"
-msgstr "Nije moguće pokrenuti radnu nit!"
-
-#: OPolyglot.cpp:652
-msgid "translator"
-msgstr "prevoditelj"
-
-#: OPolyglot.cpp:725
-msgid "Not found in installed languages"
-msgstr "Nije pronađeno u instaliranim jezicima"
-
-#: OPolyglot.cpp:832
-msgid "translation process..."
-msgstr "proces prevođenja..."
-
-#: OPolyglotDownloadLanguage.cpp:40 OPolyglotDownloadLanguage.cpp:43
-msgid "download new languages, files left "
-msgstr "preuzmi nove jezike, preostale datoteke"
-
-#: OPolyglotDownloadLanguage.cpp:45
-msgid " speed "
-msgstr "brzina"
-
-#: OPolyglotDownloadLanguage.cpp:70
-msgid "B    "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:74
-msgid "KB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:78
-msgid "MB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:82
-msgid "GB   "
-msgstr ""
-
-#: OPolyglotDownloadLanguage.cpp:98
-msgid "install languages"
-msgstr "instaliraj jezike"
-
-#: OPolyglotDownloadLanguage.cpp:117 OPolyglotDownloadLanguage.cpp:814
-#: OPolyglotDownloadLanguage.cpp:1093 OPolyglotProcessingRules.cpp:203
-msgid "Error load file"
-msgstr "Pogreška pri učitavanju datoteke"
-
-#: OPolyglotDownloadLanguage.cpp:155 OPolyglotDownloadLanguage.cpp:1120
-#: OPolyglotDownloadLanguage.cpp:1123 OPolyglotDownloadLanguage.cpp:1224
-#: OPolyglotDownloadLanguage.cpp:1234 Utils.cpp:526
-msgid "English"
-msgstr "Engleski"
-
-#: OPolyglotDownloadLanguage.cpp:331
-msgid "not load file"
-msgstr "datoteka nije učitana"
-
-#: OPolyglotDownloadLanguage.cpp:350
-msgid "Unable to load"
-msgstr "Nije moguće učitati"
-
-#: OPolyglotDownloadLanguage.cpp:402
-msgid "Curl not initialized."
-msgstr "Curl nije inicijaliziran."
-
-#: OPolyglotDownloadLanguage.cpp:468
-msgid "File"
-msgstr "Datoteka"
-
-#: OPolyglotDownloadLanguage.cpp:470
-msgid "sizes do not match"
-msgstr "veličine se ne podudaraju"
-
-#: OPolyglotDownloadLanguage.cpp:481
-msgid "extraction"
-msgstr "izdvajanje"
-
-#: OPolyglotDownloadLanguage.cpp:496 OPolyglotDownloadLanguage.cpp:507
-#: OPolyglotDownloadLanguage.cpp:531 OPolyglotDownloadLanguage.cpp:554
-#: OPolyglotSettings.cpp:76
+#: MainOPolyglot.cpp:413 OPolyglotDownload.cpp:492 OPolyglotDownload.cpp:502
+#: OPolyglotDownload.cpp:525 OPolyglotDownload.cpp:547 OPolyglotSettings.cpp:76
 msgid "Error"
 msgstr "Pogreška"
 
-#: OPolyglotDownloadLanguage.cpp:602
+#: OPolyglotAbout.cpp:39
+msgid "version"
+msgstr "verzija"
+
+#: OPolyglot.cpp:904
+msgid "error opening the clipboard"
+msgstr "greška pri otvaranju međuspremnika"
+
+#: OPolyglot.cpp:915 OPolyglot.cpp:1913 OPolyglot.cpp:2428
+#: OPolyglotEditTranslating.cpp:305
+msgid "Translating..."
+msgstr "Prevođenje..."
+
+#: OPolyglot.cpp:924 OPolyglot.cpp:1922 OPolyglot.cpp:2048 OPolyglot.cpp:2434
+#: OPolyglotDownload.cpp:200
+msgid "Could not create the worker thread!"
+msgstr "Nije moguće stvoriti radnu nit!"
+
+#: OPolyglot.cpp:931 OPolyglot.cpp:1929 OPolyglot.cpp:2054 OPolyglot.cpp:2441
+#: OPolyglotDownload.cpp:207
+msgid "Could not run the worker thread!"
+msgstr "Nije moguće pokrenuti radnu nit!"
+
+#: OPolyglot.cpp:1307
+msgid "error saving screenshot"
+msgstr "pogreška pri spremanju snimke zaslona"
+
+#: OPolyglot.cpp:1474
+msgid "Error root node (ScreenshotFile) != "
+msgstr "Greška korijenskog čvora (ScreenshotFile) != "
+
+#: OPolyglot.cpp:1483
+msgid "Error opened file "
+msgstr "Greška pri otvaranju datoteke "
+
+#: OPolyglot.cpp:1492
+msgid "Failed to convert image to grayscale"
+msgstr "Pretvorba slike u sive tonove nije uspjela"
+
+#: OPolyglot.cpp:1521
+msgid "Failed pixClipRectangle"
+msgstr "Greška u pixClipRectangle"
+
+#: OPolyglot.cpp:1548
+msgid "Failed ocr and translation"
+msgstr "OCR i prevođenje nisu uspjeli"
+
+#: OPolyglot.cpp:1559 OPolyglot.cpp:1608
+msgid "Failed to save changed"
+msgstr "Spremanje promjena nije uspjelo"
+
+#: OPolyglot.cpp:1682 OPolyglot.cpp:2473
+msgid "Failed to load page"
+msgstr "Učitavanje stranice nije uspjelo"
+
+#: OPolyglot.cpp:1744
+msgid "Failed to save changes"
+msgstr "Spremanje promjena nije uspjelo"
+
+#: OPolyglot.cpp:2037
+msgid "translation process..."
+msgstr "proces prevođenja..."
+
+#: OPolyglot.cpp:2228
+msgid "Open pdf file"
+msgstr "Otvori PDF datoteku"
+
+#: OPolyglot.cpp:2241
+msgid "Error loading PDF file"
+msgstr "Greška pri učitavanju PDF datoteke"
+
+#: OPolyglotDownload.cpp:41 OPolyglotDownload.cpp:44
+msgid "download new languages, files left "
+msgstr "preuzmi nove jezike, preostale datoteke"
+
+#: OPolyglotDownload.cpp:46
+msgid " speed "
+msgstr "brzina"
+
+#: OPolyglotDownload.cpp:71
+msgid "B    "
+msgstr ""
+
+#: OPolyglotDownload.cpp:75
+msgid "KB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:79
+msgid "MB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:83
+msgid "GB   "
+msgstr ""
+
+#: OPolyglotDownload.cpp:99
+msgid "install languages"
+msgstr "instaliraj jezike"
+
+#: OPolyglotDownload.cpp:117 OPolyglotDownload.cpp:799
+#: OPolyglotDownload.cpp:1078 OPolyglotProcessingRules.cpp:229
+msgid "Error load file"
+msgstr "Pogreška pri učitavanju datoteke"
+
+#: OPolyglotDownload.cpp:153 OPolyglotDownload.cpp:1105
+#: OPolyglotDownload.cpp:1108 OPolyglotDownload.cpp:1209
+#: OPolyglotDownload.cpp:1219 Utils.cpp:529
+msgid "English"
+msgstr "Engleski"
+
+#: OPolyglotDownload.cpp:328
+msgid "not load file"
+msgstr "datoteka nije učitana"
+
+#: OPolyglotDownload.cpp:345
+msgid "Unable to load"
+msgstr "Nije moguće učitati"
+
+#: OPolyglotDownload.cpp:396
+msgid "Curl not initialized."
+msgstr "Curl nije inicijaliziran."
+
+#: OPolyglotDownload.cpp:478
+msgid "extraction"
+msgstr "izdvajanje"
+
+#: OPolyglotDownload.cpp:594
 msgid "cannot create dir"
 msgstr "nije moguće stvoriti direktorij"
 
-#: OPolyglotDownloadLanguage.cpp:625
+#: OPolyglotDownload.cpp:616
 msgid "cannot create"
 msgstr "nije moguće stvoriti"
 
-#: OPolyglotDownloadLanguage.cpp:643
+#: OPolyglotDownload.cpp:633
 msgid "bad zip file"
 msgstr "neispravna zip datoteka"
 
-#: OPolyglotDownloadLanguage.cpp:663 OPolyglotProcessingRules.cpp:435
+#: OPolyglotDownload.cpp:653 OPolyglotProcessingRules.cpp:488
 msgid "Error save file"
 msgstr "Pogreška pri spremanju datoteke"
 
-#: OPolyglotDownloadLanguage.cpp:706 OPolyglotDownloadLanguage.cpp:729
+#: OPolyglotDownload.cpp:697 OPolyglotDownload.cpp:717
 msgid "Error downloading the file"
 msgstr "Pogreška pri preuzimanju datoteke"
 
-#: OPolyglotDownloadLanguage.cpp:971 OPolyglotDownloadLanguage.cpp:985
+#: OPolyglotDownload.cpp:956 OPolyglotDownload.cpp:970
 msgid "Are you sure you want to cancel downloading languages?"
 msgstr "Jeste li sigurni da želite prekinuti preuzimanje jezika?"
 
-#: OPolyglotDownloadLanguage.cpp:1000
+#: OPolyglotDownload.cpp:985
 msgid "B/s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1001 OPolyglotDownloadLanguage.cpp:1055
+#: OPolyglotDownload.cpp:986 OPolyglotDownload.cpp:1040
 msgid "s    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1030
+#: OPolyglotDownload.cpp:1015
 msgid "KB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1034
+#: OPolyglotDownload.cpp:1019
 msgid "MB/s "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1040 OPolyglotDownloadLanguage.cpp:1058
+#: OPolyglotDownload.cpp:1025 OPolyglotDownload.cpp:1043
 msgid "min  "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1044 OPolyglotDownloadLanguage.cpp:1062
+#: OPolyglotDownload.cpp:1029 OPolyglotDownload.cpp:1047
 msgid "h    "
 msgstr ""
 
-#: OPolyglotDownloadLanguage.cpp:1223 OPolyglotDownloadLanguage.cpp:1232
+#: OPolyglotDownload.cpp:1208 OPolyglotDownload.cpp:1217
 msgid "only"
 msgstr "samo"
 
-#: OPolyglotDownloadLanguage.cpp:1255
+#: OPolyglotDownload.cpp:1240
 msgid "setup languages"
 msgstr "postavljanje jezika"
 
-#: OPolyglotDownloadLanguage.cpp:1305 OPolyglotSettings.cpp:489
+#: OPolyglotDownload.cpp:1290 OPolyglotSettings.cpp:484
 msgid "Download languages for offline translation"
 msgstr "Preuzmi jezike za izvanmrežno prevođenje"
 
-#: OPolyglotDownloadLanguage.cpp:1308 OPolyglotSettings.cpp:492
+#: OPolyglotDownload.cpp:1293 OPolyglotSettings.cpp:487
 msgid "Download All"
 msgstr "Preuzmi sve"
 
-#: OPolyglotDownloadLanguage.cpp:1311 OPolyglotSettings.cpp:495
+#: OPolyglotDownload.cpp:1296 OPolyglotSettings.cpp:490
 msgid "Remove All"
 msgstr "Ukloni sve"
 
-#: OPolyglotDownloadLanguage.cpp:1331 OPolyglotSettings.cpp:515
+#: OPolyglotDownload.cpp:1316 OPolyglotSettings.cpp:510
 msgid "Remove"
 msgstr "Ukloni"
 
-#: OPolyglotDownloadLanguage.cpp:1341 OPolyglotSettings.cpp:525
+#: OPolyglotDownload.cpp:1326 OPolyglotSettings.cpp:520
 msgid "Download"
 msgstr "Preuzmi"
 
@@ -572,7 +599,7 @@ msgstr ""
 "Desni klik na odabrano područje za opcije (Invertiraj boje, Samo OCR, "
 "Izbriši)."
 
-#: OPolyglotSettings.cpp:44
+#: OPolyglotSettings.cpp:45
 msgid "log view"
 msgstr "prikaz dnevnika"
 
@@ -584,21 +611,26 @@ msgstr "Upozorenje"
 msgid "settings"
 msgstr "postavke"
 
-#: OPolyglotSettings.cpp:177
+#: OPolyglotSettings.cpp:171
 msgid "Locale catalog not found"
 msgstr "Katalog jezika nije pronađen"
 
-#: OPolyglotSettings.cpp:463
+#: OPolyglotSettings.cpp:458
 msgid "To apply the interface language changes, you must restart OPolyglot."
 msgstr ""
 "Kako biste primijenili promjene jezika sučelja, morate ponovno pokrenuti "
 "OPolyglot."
 
-#: OPolyglotProcessingRules.cpp:96
+#: OPolyglotProcessingRules.cpp:97
 msgid "new regular expression rule for processing text"
 msgstr "novo pravilo regularnog izraza za obradu teksta"
 
-#: OPolyglotProcessingRules.cpp:262
+#: OPolyglotProcessingRules.cpp:129 OPolyglotProcessingRules.cpp:185
+#: OPolyglotProcessingRules.cpp:378 OPolyglotProcessingRules.cpp:452
+msgid "Not a valid regular expression."
+msgstr "Nije valjan regularni izraz."
+
+#: OPolyglotProcessingRules.cpp:287
 msgid ""
 "Your rules have changed, they have not been saved.\n"
 "Do you want to exit without saving?"
@@ -606,265 +638,265 @@ msgstr ""
 "Vaša pravila su se promijenila, nisu spremljena. \n"
 "Želite li izaći bez spremanja?"
 
-#: OPolyglotProcessingRules.cpp:368
+#: OPolyglotProcessingRules.cpp:405
 msgid "Edit rule"
 msgstr "Uredi pravilo"
 
-#: OPolyglotProcessingRules.cpp:369
+#: OPolyglotProcessingRules.cpp:406
 msgid "Remove rule"
 msgstr "Ukloni pravilo"
 
-#: OPolyglotProcessingRules.cpp:392
+#: OPolyglotProcessingRules.cpp:429
 msgid "Are you sure you want to remove this rule?"
 msgstr "Jeste li sigurni da želite ukloniti ovo pravilo?"
 
-#: OPolyglotProcessingRules.cpp:415
+#: OPolyglotProcessingRules.cpp:469
 msgid "Failed to remove rule"
 msgstr "Neuspjelo uklanjanje pravila"
 
-#: OPolyglotTaskBar.cpp:38
+#: OPolyglotTaskBar.cpp:40
 msgid "offline translator OPolyglot"
 msgstr "offline prevoditelj OPolyglot"
 
-#: OPolyglotTaskBar.cpp:96
-msgid "Settings OPolyglot"
-msgstr "Postavke OPolyglot"
-
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "E&xit"
 msgstr "Izlaz"
 
-#: OPolyglotTaskBar.cpp:98
+#: OPolyglotTaskBar.cpp:84
 msgid "exit in application OPolyglot"
 msgstr "izlaz iz aplikacije OPolyglot"
 
-#: OPolyglotDocument.cpp:55
-msgid "Failed LanguageFrom == 0"
-msgstr "Greška LanguageFrom == 0"
-
-#: OPolyglotDocument.cpp:62
-msgid "Failed LanguageFrom->SetStringSelection"
-msgstr "Greška u LanguageFrom->SetStringSelection"
-
-#: OPolyglotDocument.cpp:70
-msgid "Failed LanguageTo == 0"
-msgstr "Greška LanguageTo == 0"
-
-#: OPolyglotDocument.cpp:77
-msgid "Failed LanguageTo->SetStringSelection"
-msgstr "Greška u LanguageTo->SetStringSelection"
-
-#: OPolyglotDocument.cpp:86
-msgid "Error loading PDF file"
-msgstr "Greška pri učitavanju PDF datoteke"
-
-#: OPolyglotDocument.cpp:118 OPolyglotDocument.cpp:208
-msgid "Failed to load page"
-msgstr "Učitavanje stranice nije uspjelo"
-
-#: OPolyglotDocument.cpp:263 OPolyglotViewTextTranslate.cpp:162
-msgid "Failed to save changes"
-msgstr "Spremanje promjena nije uspjelo"
-
-#: OPolyglotViewTextTranslate.cpp:81
-msgid "translation text"
-msgstr "tekst prijevoda"
-
-#: OPolyglotViewTextTranslate.cpp:133
-msgid "Failed to open clipboard"
-msgstr "Otvaranje međuspremnika nije uspjelo"
-
-#: OPolyglotViewTextTranslate.cpp:142
-msgid "Are you sure you want to clear the translation text?"
-msgstr "Jeste li sigurni da želite očistiti tekst prijevoda?"
-
-#: OPolyglotViewTextTranslate.cpp:149
-msgid "Error loading"
-msgstr "Greška pri učitavanju"
-
-#: OPolyglotViewTextTranslate.cpp:170
-msgid "Cannot be removed"
-msgstr "Ne može se ukloniti"
-
-#: OPolyglotEditTranslating.cpp:42
+#: OPolyglotEditTranslating.cpp:43
 msgid "edit"
 msgstr "uredi"
 
-#: OPolyglotEditTranslating.cpp:233
+#: OPolyglotEditTranslating.cpp:242
 msgid "You have unsaved changes. Are you sure you want to exit?"
 msgstr "Imate nespremljene promjene. Jeste li sigurni da želite izaći?"
 
-#: OPolyglotEditTranslating.cpp:276 OPolyglotEditTranslating.cpp:322
+#: OPolyglotEditTranslating.cpp:285 OPolyglotEditTranslating.cpp:330
 msgid "Error saving file"
 msgstr "Pogreška pri spremanju datoteke"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Albanian"
 msgstr "Albanski"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Arabic"
 msgstr "Arapski"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Azerbaijani"
 msgstr "Azerbajdžanski"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Belarusian"
 msgstr "Bjeloruski"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Bulgarian"
 msgstr "Bugarski"
 
-#: Utils.cpp:525
+#: Utils.cpp:528
 msgid "Chinese"
 msgstr "Kineski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Croatian"
 msgstr "Hrvatski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Czech"
 msgstr "Češki"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Danish"
 msgstr "Danski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Dutch"
 msgstr "Nizozemski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Estonian"
 msgstr "Estonski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Finnish"
 msgstr "Finski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "French"
 msgstr "Francuski"
 
-#: Utils.cpp:526
+#: Utils.cpp:529
 msgid "Georgian"
 msgstr "Gruzijski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "German"
 msgstr "Njemački"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Greek"
 msgstr "Grčki"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hebrew"
 msgstr "Hebrejski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Hungarian"
 msgstr "Mađarski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Icelandic"
 msgstr "Islandski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Indonesian"
 msgstr "Indonezijski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Italian"
 msgstr "Talijanski"
 
-#: Utils.cpp:527
+#: Utils.cpp:530
 msgid "Japanese"
 msgstr "Japanski"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Korean"
 msgstr "Korejski"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Latvian"
 msgstr "Latvijski"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Lithuanian"
 msgstr "Litavski"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Bokmål"
 msgstr "Norveški Bokmål"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian Nynorsk"
 msgstr "Norveški Nynorsk"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Norwegian"
 msgstr "Norveški"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Persian"
 msgstr "Perzijski"
 
-#: Utils.cpp:528
+#: Utils.cpp:531
 msgid "Polish"
 msgstr "Poljski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Portuguese"
 msgstr "Portugalski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Romanian"
 msgstr "Rumunjski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Russian"
 msgstr "Ruski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Serbian"
 msgstr "Srpski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovak"
 msgstr "Slovački"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Slovenian"
 msgstr "Slovenski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Spanish"
 msgstr "Španjolski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Swedish"
 msgstr "Švedski"
 
-#: Utils.cpp:529
+#: Utils.cpp:532
 msgid "Turkish"
 msgstr "Turski"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Ukrainian"
 msgstr "Ukrajinski"
 
-#: Utils.cpp:530
+#: Utils.cpp:533
 msgid "Vietnamese"
 msgstr "Vijetnamski"
 
-#: OPolyglot.cpp:409
-msgid "Error root node (ScreenshotFile) != "
-msgstr "Greška korijenskog čvora (ScreenshotFile) != "
+#, fuzzy
+#~ msgid "Clipboard Translate"
+#~ msgstr "Spremi i prevedi"
+
+#, fuzzy
+#~ msgid "clear translation result"
+#~ msgstr "Prikaži rezultate prijevoda zaslona"
+
+#~ msgid "Open text translator"
+#~ msgstr "Otvori prevoditelj teksta"
+
+#~ msgid "Document Translator"
+#~ msgstr "Prevoditelj dokumenata"
+
+#~ msgid "Error creating screenshot"
+#~ msgstr "Pogreška pri stvaranju snimke zaslona"
+
+#~ msgid "translator"
+#~ msgstr "prevoditelj"
+
+#~ msgid "Not found in installed languages"
+#~ msgstr "Nije pronađeno u instaliranim jezicima"
+
+#~ msgid "File"
+#~ msgstr "Datoteka"
+
+#~ msgid "sizes do not match"
+#~ msgstr "veličine se ne podudaraju"
+
+#~ msgid "Settings OPolyglot"
+#~ msgstr "Postavke OPolyglot"
+
+#~ msgid "Failed LanguageFrom == 0"
+#~ msgstr "Greška LanguageFrom == 0"
+
+#~ msgid "Failed LanguageFrom->SetStringSelection"
+#~ msgstr "Greška u LanguageFrom->SetStringSelection"
+
+#~ msgid "Failed LanguageTo == 0"
+#~ msgstr "Greška LanguageTo == 0"
+
+#~ msgid "Failed LanguageTo->SetStringSelection"
+#~ msgstr "Greška u LanguageTo->SetStringSelection"
+
+#~ msgid "translation text"
+#~ msgstr "tekst prijevoda"
+
+#~ msgid "Are you sure you want to clear the translation text?"
+#~ msgstr "Jeste li sigurni da želite očistiti tekst prijevoda?"
+
+#~ msgid "Error loading"
+#~ msgstr "Greška pri učitavanju"
+
+#~ msgid "Cannot be removed"
+#~ msgstr "Ne može se ukloniti"
 
 #~ msgid "Text OCR    read only"
 #~ msgstr "Tekst OCR    samo za čitanje"
@@ -880,9 +912,6 @@ msgstr "Greška korijenskog čvora (ScreenshotFile) != "
 
 #~ msgid "Enable pre-prossing image"
 #~ msgstr "Omogući pretprocessing slike"
-
-#~ msgid "Text translate"
-#~ msgstr "Prijevod teksta"
 
 #~ msgid "file size request"
 #~ msgstr "zahtjev za veličinu datoteke"
@@ -953,17 +982,11 @@ msgstr "Greška korijenskog čvora (ScreenshotFile) != "
 #~ msgid "Ok"
 #~ msgstr "U redu"
 
-#~ msgid "Copies the translation text to the clipboard."
-#~ msgstr "Kopira tekst prijevoda u međuspremnik"
-
 #~ msgid "Bytes/S"
 #~ msgstr "Bajt/s "
 
 #~ msgid "user cancel"
 #~ msgstr "korisnik otkazao"
-
-#~ msgid "Automatic clipboard translation"
-#~ msgstr "Automatski prijevod među clipboardom"
 
 #~ msgid "Select text, and copy to clipboard."
 #~ msgstr "Odaberite tekst i kopirajte u međuspremnik."
