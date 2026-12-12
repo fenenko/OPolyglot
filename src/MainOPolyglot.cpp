@@ -36,62 +36,11 @@
 #include <wx/imagpng.h>
 #include "LibOPolyglot.h"
 #include <wx/textfile.h>
-#ifdef __WXGTK__
-#include "../res/icons_clear.xpm"
-#include "../res/icon_rechange.xpm"
-#endif
 
 
 static wxFFile *MainOPolyglotLogFile;
 static wxLog *MainOPolyglotFileLogger;
 
-
-class OPolyglotArtProvider : public wxArtProvider
-{
-	protected:
-		virtual wxBitmap CreateBitmap(const wxArtID& id,const wxArtClient& client,const wxSize& size) wxOVERRIDE;
-};
-
-wxBitmap OPolyglotArtProvider::CreateBitmap(const wxArtID& id,const wxArtClient& client,const wxSize& size)
-{
-	OPOLYGLOT_DEBUG(wxT("OPolyglotArtProvide::CreateBitmap %dx%d"),size.GetWidth(),size.GetHeight());
-	if(client == wxART_BUTTON)
-	{
-		if(id == OPOLYGLOT_ART_CLEAR)
-		{
-			OPOLYGLOT_DEBUG(wxT("OPolyglotArtProvide::CreateBitmap icon_clear"));
-#ifdef __WXGTK__
-			if(size.GetWidth() == 16)
-			{
-				return wxBitmap(icon_clear_16_xpm);
-			}
-			wxBitmap bitmap(icon_clear_64_xpm);
-			wxImage img = bitmap.ConvertToImage();
-			img.Rescale(size.GetWidth(),size.GetHeight(),wxIMAGE_QUALITY_HIGH );
-			return wxBitmap(img);
-#endif
-#ifdef __WXMSW__
-			wxBitmap res = wxBITMAP_PNG(OPOLYGLOT_CLEAR);//, wxBITMAP_TYPE_BMP_RESOURCE);
-			return res;
-#endif
-		}
-		if(id == OPOLYGLOT_ART_RECHANGE)
-		{
-#ifdef __WXGTK__
-			if((size.GetWidth() != 16)||(size.GetHeight() !=16))
-			{
-				OPOLYGLOT_ERROR(wxT("OPolyglotArtProvide::CreateBitmap size %dx%d != 16x16"),size.GetWidth(),size.GetHeight());
-			}
-			return wxBitmap(icon_rechange_xpm);
-#endif
-#ifdef __WXMSW__
-			wxBitmap res = wxBITMAP_PNG(OPOLYGLOT_REFRESH);//,wxBITMAP_TYPE_BMP_RESOURCE);
-			return res;
-#endif
-		}
-	}
-	return wxNullBitmap;
-}
 
 OPolyglotStreamBufTOwxLog::OPolyglotStreamBufTOwxLog(LogType v) : std::streambuf()
 {
@@ -327,7 +276,6 @@ bool MainOPolyglot::OnInit()
 		}
 		
 	}
-	wxArtProvider::Push(new OPolyglotArtProvider());
 	taskBar= new OPolyglotTaskBar(this,_("Hide"));
 	frame = new OPolyglot(this);
 	SetTopWindow(frame);

@@ -682,7 +682,7 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 #endif
 
 	wxBitmap copyIcon = wxArtProvider::GetBitmap(wxART_COPY, wxART_BUTTON);
-	wxBitmap clearIcon = wxArtProvider::GetBitmap(OPOLYGLOT_ART_CLEAR,wxART_BUTTON,copyIcon.GetSize());
+	wxBitmap clearIcon = wxArtProvider::GetBitmap(wxART_DELETE,wxART_BUTTON,copyIcon.GetSize());
 	buttonCopySimple->SetBitmap(copyIcon);
 	buttonClearTranslation->SetBitmap(clearIcon);
 	buttonCopyTranslation->SetBitmap(copyIcon);

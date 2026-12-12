@@ -70,8 +70,8 @@ class GuiOPolyglot : public wxFrame
 		wxTextCtrl* textOriginal;
 		wxTextCtrl* textTranslate;
 		wxPanel* panelViewTranslator;
-		wxBitmapButton* buttonClearTranslation;
 		wxBitmapButton* buttonCopyTranslation;
+		wxBitmapButton* buttonClearTranslation;
 		wxStyledTextCtrl* textViewTranslate;
 		wxPanel* panelPDF;
 		wxBoxSizer* vBoxPDF;
@@ -102,8 +102,8 @@ class GuiOPolyglot : public wxFrame
 		virtual void OnShowTranslator( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnCopySimple( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnTextSource( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnClearTranslation( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnCopyTranslation( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnClearTranslation( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnOpenPDF( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnSetCurrentPagePDF( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnDocumentZoomPDF( wxCommandEvent& event ) { event.Skip(); }

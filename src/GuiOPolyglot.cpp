@@ -152,16 +152,16 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	wxBoxSizer* bSizer34;
 	bSizer34 = new wxBoxSizer( wxHORIZONTAL );
 
-	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
-	buttonClearTranslation->SetToolTip( _("clear the result of the translation") );
-
-	bSizer34->Add( buttonClearTranslation, 0, wxALL, 5 );
-
 	buttonCopyTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
 	buttonCopyTranslation->Enable( false );
 	buttonCopyTranslation->SetToolTip( _("copy the entire document to the clipboard") );
 
 	bSizer34->Add( buttonCopyTranslation, 0, wxALL, 5 );
+
+	buttonClearTranslation = new wxBitmapButton( panelViewTranslator, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxSize( 34,34 ), wxBU_AUTODRAW|0 );
+	buttonClearTranslation->SetToolTip( _("clear the result of the translation") );
+
+	bSizer34->Add( buttonClearTranslation, 0, wxALL, 5 );
 
 
 	bSizer33->Add( bSizer34, 0, wxEXPAND, 5 );
@@ -305,8 +305,8 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	buttonShowTranslator->Connect( wxEVT_COMMAND_TOGGLEBUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnShowTranslator ), NULL, this );
 	buttonCopySimple->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCopySimple ), NULL, this );
 	textOriginal->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GuiOPolyglot::OnTextSource ), NULL, this );
-	buttonClearTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClearTranslation ), NULL, this );
 	buttonCopyTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCopyTranslation ), NULL, this );
+	buttonClearTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClearTranslation ), NULL, this );
 	buttonOpen->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnOpenPDF ), NULL, this );
 	currentPagePDF->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GuiOPolyglot::OnSetCurrentPagePDF ), NULL, this );
 	DocumentZoomPDF->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnDocumentZoomPDF ), NULL, this );
