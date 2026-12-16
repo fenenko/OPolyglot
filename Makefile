@@ -475,7 +475,7 @@ dll-copy: bin/libbergamot-translator-source.dll bin/libmarian.dll  bin/libcrypto
 endif
 
 RUNTIME = org.freedesktop.Platform
-VERSION = 25.08
+VERSION = 26.08
 RUNTIME_FULL_ID = $(RUNTIME)//$(VERSION)
 SDK = org.freedesktop.Sdk
 SDK_FULL_ID = $(SDK)//$(VERSION)

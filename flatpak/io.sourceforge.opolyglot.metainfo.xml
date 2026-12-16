@@ -9,12 +9,16 @@
 
   <screenshots>
     <screenshot type="default">
-      <caption>Main window of OPolyglot translator</caption>
-      <image>https://raw.githubusercontent.com/fenenko/OPolyglot/proxima_centauri/flatpak/screen3.png</image>
+      <caption>Simple translator</caption>
+      <image>https://raw.githubusercontent.com/fenenko/OPolyglot/proxima_centauri/flatpak/Screen0.png</image>
     </screenshot>
     <screenshot>
-      <caption>Language model management</caption>
-      <image>https://raw.githubusercontent.com/fenenko/OPolyglot/proxima_centauri/flatpak/screen1.png</image>
+      <caption>Translated result</caption>
+      <image>https://raw.githubusercontent.com/fenenko/OPolyglot/proxima_centauri/flatpak/Screen1.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>PDF file translator</caption>
+      <image>https://raw.githubusercontent.com/fenenko/OPolyglot/proxima_centauri/flatpak/Screen2.png</image>
     </screenshot>
   </screenshots>
 
@@ -24,12 +28,13 @@
 
   <description>
     <p>"OPolyglot" is a fast and fully offline translator that respects your privacy. The application is powered by the robust "Bergamot" engine, allowing you to perform all translations locally on your device without the need for an internet connection.</p>
-	<p>At the current stage of development, OPolyglot offers three key features:</p>
+	<p>At the current stage of development, OPolyglot offers the following key features:</p>
 	<ul>
 	<li>Implemented language downloading via libcurl.</li>	
 	<li>Simple Translator: A convenient tool for classic translation of typed or copied text.</li>
      <li>Document Translator: The app helps translate PDF documents.</li>
 	<li>Screen Translator: A smart feature that allows you to take a screenshot of any screen area, automatically recognize the text (OCR), and instantly translate it.</li>
+	<li>Clipboard Translator: Automatically translate data in the clipboard.</li>
 </ul>
 <p>OPolyglot is an excellent assistant for reading foreign documents, playing games, or working with unlocalized applications, all while keeping your data completely secure.</p>
   </description>
@@ -37,6 +42,11 @@
   <launchable type="desktop-id">io.sourceforge.opolyglot.desktop</launchable>
   <url type="homepage">https://opolyglot.sourceforge.io</url>
 <releases>
+	<release version="v0.4.0" date="xxxx-xx-xx">
+	<description>
+		<p>Release v0.4.0 (Wolf 359)</p>
+	</description>
+	</release>
     <release version="v0.3.1" date="2026-08-14">
       <description>
         <p>Release v0.3.1 (BarnardsStar)</p>

@@ -22,7 +22,7 @@ permissions:
 jobs:
   build-flatpak:
     name: Build and Export Flatpak
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     
     steps:
       - name: Checkout repository
@@ -30,13 +30,28 @@ jobs:
         with:
           fetch-depth: 0
 
+
+      - name: View systeminfo
+        run: |
+          lsb_release -a
+          echo "------------------------------------"
+          uname -r
+          echo "------------------------------------"
+          free -h
+          echo "------------------------------------"
+          df -h
+          echo "------------------------------------"
+          cat /proc/cpuinfo
+
       - name: Install Flatpak dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder elfutils
+          sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100 
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo flatpak install -y flathub org.freedesktop.Platform//25.08 
-          sudo flatpak install -y flathub org.freedesktop.Sdk//25.08 
+          sudo flatpak install -y flathub org.freedesktop.Platform//26.08 
+          sudo flatpak install -y flathub org.freedesktop.Sdk//26.08 
           sudo flatpak install -y flathub org.flatpak.Builder
           git config --global protocol.file.allow always
 
@@ -50,7 +65,7 @@ jobs:
             sed -i 's/#define OPOLYGLOT_DEBUG_ENABLED 1/#define OPOLYGLOT_DEBUG_ENABLED 0/' src/Config.h
           fi
           ls ./
-          flatpak info org.freedesktop.Sdk//25.08
+          flatpak info org.freedesktop.Sdk//26.08
           make flatpak
           echo "---------------------"
           echo "---------------------"

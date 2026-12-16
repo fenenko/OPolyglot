@@ -1,6 +1,6 @@
 app-id: io.sourceforge.opolyglot
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 appstream-compose: true 
 command: opolyglot
@@ -97,19 +97,29 @@ modules:
   - name: bergamot
     buildsystem: simple
     only-arches: [x86_64]
+    build-options:
+      env:
+        CXXFLAGS: "-Wno-array-bounds -Wno-error -Wno-error=array-bounds"
     build-args:
       - --share=network
     build-commands:
+      - gcc --version
       - ls /app/lib
       - cp -r ./inference/ /app/include/
-      - cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREADS=ON -DLAPACK_LIBRARIES=/app/lib/libopenblas.so -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_BUILD_TYPE=Release ./
+      - grep -rn "Werror" inference/ --include=CMakeLists.txt --include=*.cmake
+      - sed -n '325p' inference/marian-fork/CMakeLists.txt
+      - sed -i '325s/-Werror;/-Wno-array-bounds;/' inference/marian-fork/CMakeLists.txt
+      - sed -n '325p' inference/marian-fork/CMakeLists.txt
+      - sed -i 's/ -Werror / /' inference/marian-fork/src/3rd_party/intgemm/CMakeLists.txt
+      - cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREADS=ON -DLAPACK_LIBRARIES=/app/lib/libopenblas.so -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_CXX_FLAGS="-Wno-error -Wno-error=array-bounds -Wno-array-bounds" -DCMAKE_BUILD_TYPE=Release ./
       - make 
       - cp libmarian.so /app/lib
       - cp ./inference/src/translator/libbergamot-translator-source.so /app/lib
     sources:
       - type: git
         url: https://github.com/mozilla/translations/
-        commit: c458f2fcb6dd6f890d92ff8272b548a35d1e5c64
+#commit: c458f2fcb6dd6f890d92ff8272b548a35d1e5c64
+        commit: 69c16b73f5e907466799d79e14b8df2241479c41
       - type: patch
         path: opolyglot-fix.patch
   - name: wxWidgets
