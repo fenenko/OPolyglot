@@ -26,6 +26,38 @@
 #include <wx/dynlib.h>
 #include <wx/thread.h>
 
+class OPolyglotPdfPage{
+	private:
+		wxSize size = wxDefaultSize;
+		wxBitmap bitmap;
+		wxMemoryDC *memDC = nullptr;
+	public:
+		OPolyglotPdfPage(int width,int height);
+		~OPolyglotPdfPage();
+		bool IsCached();
+		bool SetCached(void *fpdfBitmap);
+		void ClearCached();
+		wxSize GetSize();
+		wxMemoryDC* GetMemoryDC();
+};
+
+WX_DECLARE_OBJARRAY(OPolyglotPdfPage,OPolyglotPdf);
+
+class OPolyglotPdfPageDraw
+{
+	private:
+		wxPoint position = wxDefaultPosition;
+		wxPoint source =wxDefaultPosition;
+		wxSize	size = wxDefaultSize;
+	public:
+		OPolyglotPdfPageDraw(int x,int y,int width,int height,int xSrc,int ySrc);
+		wxPoint GetPosition();
+		wxSize GetSize();
+		wxPoint GetSourcePosition();
+
+};
+
+WX_DECLARE_OBJARRAY(OPolyglotPdfPageDraw,OPolyglotPdfDraw);
 
 class OPolyglotIdLine{
 	private:
@@ -78,8 +110,7 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		void OnStartTranslatePDF(wxMouseEvent& event);
 		void OnMotionPDF(wxMouseEvent& event);
 		void OnMouseWheelPDF(wxMouseEvent& event);
-		void OnRenderPagePDF(wxSizeEvent& event);
-		void OnSetCurrentPagePDF(wxCommandEvent& event) wxOVERRIDE;
+		void OnSetCurrentPagePDF(wxSpinEvent& event) ;
 		void OnDocumentZoomPDF(wxCommandEvent& event) wxOVERRIDE;
 		void OnFinishThreadPDFTRanslator(wxThreadEvent& event);
 		void OnCloseDownloadLanguage(wxThreadEvent& event);
@@ -89,6 +120,9 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		void OnClearTranslation(wxCommandEvent& event) wxOVERRIDE;
 		void OnCopySimple(wxCommandEvent& event) wxOVERRIDE;
 		void OnCopyTranslation(wxCommandEvent& event) wxOVERRIDE;
+		int PdfLoadPages();
+		void CachedPdf(int startNumberPage);
+		void OnKeyPDF(wxKeyEvent& event);
 
 	protected:
 		virtual wxThread::ExitCode Entry();
@@ -111,10 +145,12 @@ class OPolyglot : public GuiOPolyglot , public wxThreadHelper
 		bool flagCopyClipboardOnlyPortal = true;
 		int 	typeThreadOPolyglot = 0;
 		void	*pdfDoc=NULL;
-		wxBitmap pageDocumentPDF;
 		wxPoint pdfStartBox;
 		wxPoint pdfEndBox;
 		wxPoint pdfStartPage;
 		wxPoint pdfEndPage;
+		OPolyglotPdf pdf;
+		bool flagCalculateCurrentPage = false;
+		OPolyglotPdfDraw pdfDraw;
 };
 

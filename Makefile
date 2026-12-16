@@ -149,6 +149,7 @@ help:
 	@echo "make clean"
 	@echo "make SAsan=1 build"
 	@echo "cd bin"
+	@echo 'ASAN_OPTIONS="detect_leaks=1:check_initialization_order=1:detect_stack_use_after_return=1:fast_unwind_on_malloc=0:malloc_context_size=30" LSAN_OPTIONS="suppressions=../res/lsan_suppr.txt" ./opolyglot'
 	@echo 'ASAN_OPTIONS="detect_leaks=1:check_initialization_order=1:detect_stack_use_after_return=1" LSAN_OPTIONS="suppressions=../res/lsan_suppr.txt" ./opolyglot'
 	@echo "make archive"
 

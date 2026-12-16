@@ -39,16 +39,22 @@
 #include <wx/dcmemory.h>
 #include <wx/uri.h>
 #include <wx/sstream.h>
-#include <wx/arrimpl.cpp>
 #include <wx/dcbuffer.h>
 #include <wx/filedlg.h>
 #include <wx/dir.h>
+#include <wx/textdlg.h>
 #include "LibOPolyglot.h"
 #include <leptonica/allheaders.h>
 #ifdef __WXMSW__
 #include <windows.h>
 #endif
 #include <fpdfview.h>
+#include <wx/arrimpl.cpp>
+WX_DEFINE_OBJARRAY(OPolyglotArrayIdLine);
+#include <wx/arrimpl.cpp>
+WX_DEFINE_OBJARRAY(OPolyglotPdf);
+#include <wx/arrimpl.cpp>
+WX_DEFINE_OBJARRAY(OPolyglotPdfDraw);
 
 #if __WXGTK__
 	#include "../res/icon.xpm"
@@ -70,6 +76,8 @@
 #define OPOLYGLOT_THREAD_TYPE_CLIPBOARD		2
 #define OPOLYGLOT_THREAD_TYPE_SIMPLE		3
 #define OPOLYGLOT_THREAD_TYPE_PDF			4
+
+#define OPOLYGLOT_FPDF_ONE_POIINT			72
 
 enum{
 	TIMER_ID,
@@ -573,7 +581,6 @@ static bool portalHasScreenshotInterface(GError** error)
 #endif
 
 
-WX_DEFINE_OBJARRAY(OPolyglotArrayIdLine);
 
 
 OPolyglotIdLine::OPolyglotIdLine(wxString &id,int start,int end)
@@ -671,6 +678,102 @@ int OPolyglotGetZoomDivFactor(wxString value)
 	return 0;
 }
 
+OPolyglotPdfPage::OPolyglotPdfPage(int width,int height)
+{
+	size = wxSize(width,height);
+	memDC = nullptr;
+}
+
+bool OPolyglotPdfPage::IsCached()
+{
+	return !IS_NULLPTR(memDC);
+}
+
+bool OPolyglotPdfPage::SetCached(void *fpdfBitmap)
+{
+	OPOLYGLOT_DEBUG(wxT("OPolyglotPdfPage::SetCached %p"),fpdfBitmap);
+	if(!IS_NULLPTR(memDC))
+	{
+		return true;
+	}
+	bitmap =wxBitmap(size.GetWidth(),size.GetHeight());
+	wxNativePixelData data(bitmap);
+	wxNativePixelData::Iterator p(data);
+	uint8_t *buffer = static_cast<uint8_t *>(FPDFBitmap_GetBuffer(static_cast<FPDF_BITMAP>(fpdfBitmap)));
+	p.MoveTo(data,0,0);
+	for(int iy = 0;iy < size.GetHeight();iy++)
+	{
+		wxNativePixelData::Iterator rowStart = p;
+		for(int ix =0; ix < size.GetWidth();++ix,++p)
+		{
+			int src = iy*FPDFBitmap_GetStride(static_cast<FPDF_BITMAP>(fpdfBitmap))+ix*3;
+			p.Red() = buffer[src+2];
+			p.Green() = buffer[src+1];
+			p.Blue() = buffer[src];
+		}
+		p = rowStart;
+		p.OffsetY(data,1);
+	}
+	memDC = new wxMemoryDC();
+	memDC->SelectObject(bitmap);
+	if(!memDC->IsOk())
+	{
+		OPOLYGLOT_ERROR(wxT("OPolyglotPdfPage::SetCached failed create memDC"));
+		return false;
+	}
+	return true;
+}
+
+void OPolyglotPdfPage::ClearCached()
+{
+	memDC->SelectObject(wxNullBitmap);
+	delete memDC;
+	memDC = nullptr;
+	bitmap = wxBitmap();
+}
+
+wxSize OPolyglotPdfPage::GetSize()
+{
+	return size;
+}
+
+wxMemoryDC* OPolyglotPdfPage::GetMemoryDC()
+{
+	return memDC;
+}
+
+
+OPolyglotPdfPage::~OPolyglotPdfPage()
+{
+	if(!IS_NULLPTR(memDC))
+	{
+		delete memDC;
+		memDC = nullptr;
+	}
+}
+
+OPolyglotPdfPageDraw::OPolyglotPdfPageDraw(int x,int y,int width,int height,int xSrc,int ySrc)
+{
+	position = wxPoint(x,y);
+	source = wxPoint(xSrc,ySrc);
+	size = wxSize(width,height);
+}
+
+wxPoint OPolyglotPdfPageDraw::GetPosition()
+{
+	return position;
+}
+
+wxSize OPolyglotPdfPageDraw::GetSize()
+{
+	return size;
+}
+
+wxPoint OPolyglotPdfPageDraw::GetSourcePosition()
+{
+	return source;
+}
+
 OPolyglot::OPolyglot(wxEvtHandler *handler) 
 	: GuiOPolyglot(NULL) , wxThreadHelper() 
 {
@@ -707,6 +810,7 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	this->Bind(wxEVT_TIMER,wxTimerEventHandler(OPolyglot::OnTimeCheckClipboard),this,TIMER_CLIPBOARD_TRANSLATION_ID);
 	this->Bind(wxEVT_TIMER,wxTimerEventHandler(OPolyglot::OnTimeStartSimpleTranslation),this,TIMER_START_SIMPLE_TRANSLATION_ID);
 	this->Bind(wxEVT_COMMAND_OPOLYGLOT_EXIT,&OPolyglot::OnFinishEditingTranslate,this);
+
 	this->ScanLanguageFrom();
 	this->ScanLanguageTo();
 	if( (0 == this->LanguageFrom->GetCount())||(0 == this->LanguageTo->GetCount()))
@@ -730,14 +834,22 @@ OPolyglot::OPolyglot(wxEvtHandler *handler)
 	FPDF_InitLibrary();
 	documentViewPDF->SetBackgroundStyle(wxBG_STYLE_PAINT);
 	documentViewPDF->Bind(wxEVT_PAINT,&OPolyglot::OnPaintPDF,this);
+	currentPagePDF->Bind(wxEVT_SPINCTRL,&OPolyglot::OnSetCurrentPagePDF,this);
+	this->Bind(wxEVT_CHAR_HOOK,&OPolyglot::OnKeyPDF,this);
 	currentPagePDF->Show(false);
 	staticTextOf->Show(false);
 	allCountPagePDF->Show(false);
 	DocumentZoomPDF->Show(false);
 	InvertColorOCRPDF->Show(false);
 	OnlyOCRPDF->Show(false);
+	vScrollPDF->Show(false);
+	hScrollPDF->Show(false);
 	MainVBox->Fit(this);
 	MainVBox->Layout();
+	vBoxPDF2->Layout();
+	hBoxPDF->Layout();
+	this->SetWindowStyle(this->GetWindowStyle()&(~wxRESIZE_BORDER));
+
 	this->Layout();
 	this->Show();
 #if __WXGTK__
@@ -1531,8 +1643,14 @@ wxThread::ExitCode OPolyglot::Entry()
 							{
 								pixInvert(pixd,pixd);
 							}
-							PIX *pixBin =  pixSauvolaOnContrastNorm(pixd,
-									static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
+							int whsize = static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT));
+							if(pixGetHeight(pixd) < (2*whsize+3))
+							{
+								OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry calculate new whsize"));
+								whsize = (pixGetHeight(pixd)+3)/2;
+							}
+
+							PIX *pixBin =  pixSauvolaOnContrastNorm(pixd,whsize,NULL,NULL);
 							if(!pixBin)
 							{
 								OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error binarization image %dx%d start pixThresholdToBinary"),w,h);
@@ -1650,23 +1768,34 @@ wxThread::ExitCode OPolyglot::Entry()
 					y1 = pdfEndBox.y;
 					y2 = pdfStartBox.y;
 				}
-				x1 += hScrollPDF->GetThumbPosition();
-				x2 += hScrollPDF->GetThumbPosition();
-				y1 += vScrollPDF->GetThumbPosition();
-				y2 += vScrollPDF->GetThumbPosition();
-				x1 -= pdfStartPage.x;
-				x2 -= pdfStartPage.x;
-				if(pageDocumentPDF.GetWidth() < x2)
+				size_t numberPage = 0;
+				while(numberPage < pdfDraw.GetCount())
 				{
-					x2 = pageDocumentPDF.GetWidth();
+					if((pdfDraw.Item(numberPage).GetPosition().x < x1)&&
+							(x1 < (pdfDraw.Item(numberPage).GetPosition().x+pdfDraw.Item(numberPage).GetSize().GetWidth()))&&
+							(pdfDraw.Item(numberPage).GetPosition().y<y1)&&
+							(y1 < (pdfDraw.Item(numberPage).GetPosition().y+pdfDraw.Item(numberPage).GetSize().GetHeight())))
+					{
+						break;
+					}
+					numberPage++;
 				}
-				y1 -= pdfStartPage.y;
-				y2 -= pdfStartPage.y;
-				if(pageDocumentPDF.GetHeight() < y2)
+				if(numberPage == pdfDraw.GetCount())
 				{
-					y2 = pageDocumentPDF.GetHeight();
+
+					wxQueueEvent(this,new wxThreadEvent(wxEVT_COMMAND_OPOLYGLOT_THREAD_FINISH));
+					return (wxThread::ExitCode)0;
 				}
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry pdf find draw page %zu %d %d,%d %d,%d %d"),
+						numberPage,x1,y1,pdfDraw.Item(numberPage).GetPosition().x,pdfDraw.Item(numberPage).GetPosition().y,
+						pdfDraw.Item(numberPage).GetSourcePosition().x,pdfDraw.Item(numberPage).GetSourcePosition().y);
+				x1 = x1 - pdfDraw.Item(numberPage).GetPosition().x + pdfDraw.Item(numberPage).GetSourcePosition().x;
+				x2 = x2 - pdfDraw.Item(numberPage).GetPosition().x + pdfDraw.Item(numberPage).GetSourcePosition().x;
+				y1 = y1 - pdfDraw.Item(numberPage).GetPosition().y + pdfDraw.Item(numberPage).GetSourcePosition().y;
+				y2 = y2 - pdfDraw.Item(numberPage).GetPosition().y + pdfDraw.Item(numberPage).GetSourcePosition().y;
+
 				pdfStartBox = wxDefaultPosition;
+				pdfEndBox = wxDefaultPosition;
 				wxConfig config(OPOLYGLOT_CONFIG_ARGUMENT);
 				wxXmlDocument *xmlTranslate = new wxXmlDocument();
 				if(!xmlTranslate->Load(OPOLYGLOT_GET_XML_FILE_TRANSLATE))
@@ -1676,11 +1805,11 @@ wxThread::ExitCode OPolyglot::Entry()
 					xmlTranslate->SetRoot(root);
 				}
 
-				FPDF_PAGE page = FPDF_LoadPage(static_cast<FPDF_DOCUMENT>(pdfDoc),currentPagePDF->GetValue()-1);
+				FPDF_PAGE page = FPDF_LoadPage(static_cast<FPDF_DOCUMENT>(pdfDoc),currentPagePDF->GetValue()-1+static_cast<int>(numberPage));
 				if(!page)
 				{
-					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed to load page %d"),currentPagePDF->GetValue()-1);
-					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to load page"),currentPagePDF->GetValue()-1));
+					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry Failed to load page %d"),currentPagePDF->GetValue()-1+static_cast<int>(numberPage));
+					OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to load page"),currentPagePDF->GetValue()-1+static_cast<int>(numberPage)));
 					this->Destroy();
 					return (wxThread::ExitCode)0;
 				}
@@ -1725,8 +1854,13 @@ wxThread::ExitCode OPolyglot::Entry()
 				{
 				}
 				OPOLYGLOT_DEBUG(wxT("pixSplitDistributionFgBg tresh %d,fg_val %d,bg_val %d"),tresh,fg_val,bg_val);
-				pixFinish = pixSauvolaOnContrastNorm(pix,
-						static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT)),NULL,NULL);
+				int whsize = static_cast<int>(config.ReadLong(OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF,OPOLYGLOT_CONFIG_INT_SAUVOLA_MINDIFF_DEFAULT));
+				if(pixGetHeight(pix) < (2*whsize+3))
+				{
+					OPOLYGLOT_DEBUG(wxT("OPolyglot::Entry calculate new whsize pdf"));
+					whsize = (pixGetHeight(pix)+2)/2;
+				}
+				pixFinish = pixSauvolaOnContrastNorm(pix,whsize,NULL,NULL);
 				if(!pixFinish)
 				{
 					OPOLYGLOT_ERROR(wxT("OPolyglot::Entry error binarization image start pixThresholdToBinary"));
@@ -2237,11 +2371,32 @@ void OPolyglot::OnOpenPDF(wxCommandEvent& event)
 		return;     
 	}
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnOpenPDF(%s)"),openFileDialog.GetPath());
-	FPDF_DOCUMENT doc = FPDF_LoadDocument(openFileDialog.GetPath(),nullptr);
+	wxString passwd =wxEmptyString;
+_open_pdf:
+	FPDF_DOCUMENT doc = FPDF_LoadDocument(openFileDialog.GetPath(),passwd.utf8_str().data());
 	if(!doc)
 	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::OnOpenPDF error load %s"),openFileDialog.GetPath());
-		OPolyglotDialogError ode(this,wxString::Format(wxT("%s %s"),_("Error loading PDF file"),openFileDialog.GetPath()));
+		if(4 == FPDF_GetLastError())
+		{
+			wxString msg = wxString::Format(wxT("%s%s"),
+					_("enter password for..."),
+					openFileDialog.GetPath());
+			if(!passwd.IsEmpty())
+			{
+				wxMessageDialog md(this,_("wrong password"),wxT("OPolyglot"),wxOK|wxICON_ERROR);
+				md.ShowModal();
+			}
+			wxPasswordEntryDialog ped(this,
+					msg,
+					wxT("OPolyglot"));
+			if(ped.ShowModal() == wxID_OK)
+			{
+				passwd = ped.GetValue();//.utf8_str().data();
+				goto _open_pdf;
+			}
+
+		}
+		OPOLYGLOT_ERROR(wxT("OPolyglot::OnOpenPDF error load %s:%ld"),openFileDialog.GetPath(),FPDF_GetLastError());
 		pdfDoc = nullptr;
 		return;
 	}
@@ -2249,11 +2404,19 @@ void OPolyglot::OnOpenPDF(wxCommandEvent& event)
 	allCountPagePDF->SetLabel(wxString::Format(wxT("%d"),FPDF_GetPageCount(static_cast<FPDF_DOCUMENT>(pdfDoc))));
 	currentPagePDF->SetRange(1,FPDF_GetPageCount(static_cast<FPDF_DOCUMENT>(pdfDoc)));
 	currentPagePDF->SetValue(1);
+	pdfStartBox = wxDefaultPosition;
 	documentViewPDF->Bind( wxEVT_LEFT_DOWN,  &OPolyglot::OnLeftDownPDF , this );
 	documentViewPDF->Bind( wxEVT_LEFT_UP,  &OPolyglot::OnStartTranslatePDF, this );
 	documentViewPDF->Bind( wxEVT_MOTION, &OPolyglot::OnMotionPDF , this );
 	documentViewPDF->Bind( wxEVT_MOUSEWHEEL,  &OPolyglot::OnMouseWheelPDF , this );
-	documentViewPDF->SendSizeEvent();
+	int size = PdfLoadPages();
+	//CachedPdf(0);
+
+	vScrollPDF->SetScrollbar(0,documentViewPDF->GetSize().GetHeight(),size,documentViewPDF->GetSize().GetHeight());
+	vBoxPDF2->Layout();
+	hBoxPDF->Layout();
+	this->Layout();
+	//documentViewPDF->SendSizeEvent();
 	currentPagePDF->Show(true);
 	staticTextOf->Show(true);
 	allCountPagePDF->Show(true);
@@ -2261,12 +2424,12 @@ void OPolyglot::OnOpenPDF(wxCommandEvent& event)
 	InvertColorOCRPDF->Show(true);
 	OnlyOCRPDF->Show(true);
 	PdfToolBar->Layout();
+	documentViewPDF->Refresh();
 }
 
 
 void OPolyglot::OnPaintPDF(wxPaintEvent& event)
 {
-	//OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnPaintPDF"));
 	wxMutexLocker lock(mutexPaintPDF);
 	wxAutoBufferedPaintDC dc(documentViewPDF);
 	dc.SetBackground(wxColour(128,128,128));
@@ -2275,6 +2438,139 @@ void OPolyglot::OnPaintPDF(wxPaintEvent& event)
 	{
 		return;
 	}
+	pdfDraw.Clear();
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnPaintPDF"));
+#if 1
+	int startPosition = vScrollPDF->GetThumbPosition();
+	int startYDraw = 0;
+	size_t i =0;
+	while((i < pdf.GetCount()))
+	{
+		if((startPosition < pdf.Item(i).GetSize().GetHeight())&&(startYDraw < documentViewPDF->GetSize().GetHeight()))
+		{
+			if(flagCalculateCurrentPage)
+			{
+				if(currentPagePDF->GetValue() != static_cast<int>((i+1)))
+				{
+					CachedPdf(i);
+				}
+				currentPagePDF->SetValue(i+1);
+				flagCalculateCurrentPage= false;
+			}
+			if(!pdf.Item(i).IsCached())
+			{
+				CachedPdf(i);
+			}
+			int height = pdf.Item(i).GetSize().GetHeight()-startPosition;
+			if((documentViewPDF->GetSize().GetHeight()-startYDraw) < height)
+			{
+				height = documentViewPDF->GetSize().GetHeight()-startYDraw;
+			}
+			int x = 0;
+			if(pdf.Item(i).GetSize().GetWidth() <= documentViewPDF->GetSize().GetWidth())
+			{
+				x = (documentViewPDF->GetSize().GetWidth() - pdf.Item(i).GetSize().GetWidth())/2;
+			} else
+			{
+				x = hScrollPDF->GetThumbPosition();
+			}
+			int width = documentViewPDF->GetSize().GetWidth();
+			int startX = 0;
+			if(pdf.Item(i).GetSize().GetWidth() < width)
+			{
+				width = pdf.Item(i).GetSize().GetWidth();
+			} else
+			{
+				startX = hScrollPDF->GetThumbPosition();
+			}
+			if(pdf.Item(i).GetMemoryDC()->IsOk())
+			{
+				dc.Blit(x,startYDraw,width,height,pdf.Item(i).GetMemoryDC(),startX,startPosition,wxCOPY,false,-1,-1);
+				pdfDraw.Add(OPolyglotPdfPageDraw(x,startYDraw,width,height,startX,startPosition));
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::OnPaintPDF %zu %d %d"),i,startX,startPosition);
+			} else
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::OnPaintPDF failed memDC %zu"),i);
+			}
+			startPosition = 0;
+			startYDraw += height;
+			startYDraw += 5;
+
+
+		} else
+		{
+			if(0 <= startPosition)
+			{
+				startPosition -= pdf.Item(i).GetSize().GetHeight();
+				startPosition -= 5;
+			}
+
+		}
+		i++;
+	}
+	i = 0;
+	wxPoint screenPos = documentViewPDF->ScreenToClient(wxGetMousePosition());
+	if(pdfStartBox.x != -1)
+	{
+		OPOLYGLOT_DEBUG(wxT("OPolyglot::OnPaintPDF start find"));
+		while(i < pdfDraw.GetCount())
+		{
+			if((pdfDraw.Item(i).GetPosition().x < pdfStartBox.x)&&
+					(pdfStartBox.x < (pdfDraw.Item(i).GetPosition().x+pdfDraw.Item(i).GetSize().GetWidth()))&&
+					(pdfDraw.Item(i).GetPosition().y < pdfStartBox.y)&&
+					(pdfStartBox.y < (pdfDraw.Item(i).GetPosition().y+pdfDraw.Item(i).GetSize().GetHeight())))
+			{
+				wxColour col;
+				//dc.GetPixel(startBoxX,startBoxY,&col);
+				//col.Set(~col.GetRed(),~col.GetGreen(),~col.GetBlue());
+				col.Set(118,184,42);
+				wxPen pen(col,2,wxPENSTYLE_SHORT_DASH);
+				dc.SetPen(pen);
+				int x1,x2,y1,y2;
+				if(screenPos.x < pdfStartBox.x)
+				{
+					x1 = screenPos.x;
+					x2 = pdfStartBox.x;
+				} else
+				{
+					x1 = pdfStartBox.x;
+					x2 = screenPos.x;
+				}
+				if(screenPos.y < pdfStartBox.y)
+				{
+					y1 = screenPos.y;
+					y2 = pdfStartBox.y;
+				} else
+				{
+					y1 = pdfStartBox.y;
+					y2 = screenPos.y;
+				}
+				if(x1 < pdfDraw.Item(i).GetPosition().x)
+				{
+					x1 = pdfDraw.Item(i).GetPosition().x;
+				}
+				if(y1 < pdfDraw.Item(i).GetPosition().y)
+				{
+					y1 = pdfDraw.Item(i).GetPosition().y;
+				}
+				if((pdfDraw.Item(i).GetPosition().x +pdfDraw.Item(i).GetSize().GetWidth())< x2)
+				{
+					x2 = pdfDraw.Item(i).GetPosition().x+pdfDraw.Item(i).GetSize().GetWidth();
+				}
+				if((pdfDraw.Item(i).GetPosition().y + pdfDraw.Item(i).GetSize().GetHeight()) < y2)
+				{
+					y2 = pdfDraw.Item(i).GetPosition().y+pdfDraw.Item(i).GetSize().GetHeight();
+				}
+				dc.DrawLine(x1,y1,x2,y1);
+				dc.DrawLine(x2,y1,x2,y2);
+				dc.DrawLine(x2,y2,x1,y2);
+				dc.DrawLine(x1,y2,x1,y1);
+			}
+			i++;
+		}
+	}
+#endif
+#if 0
 	int w,h;
 	w = pageDocumentPDF.GetWidth();
 	h = pageDocumentPDF.GetHeight();
@@ -2326,11 +2622,11 @@ void OPolyglot::OnPaintPDF(wxPaintEvent& event)
 		} else
 		{
 			y1 = pdfStartBox.y;
-			y2 = screenPos.y;
-		}
-		if(pdfEndPage.x < x2)
-		{
-			x2 = pdfEndPage.x;
+				y2 = screenPos.y;
+			}
+			if(pdfEndPage.x < x2)
+			{
+				x2 = pdfEndPage.x;
 		}
 		if(pdfEndPage.y < y2)
 		{
@@ -2341,6 +2637,7 @@ void OPolyglot::OnPaintPDF(wxPaintEvent& event)
 		dc.DrawLine(x2,y2,x1,y2);
 		dc.DrawLine(x1,y2,x1,y1);
 	}
+#endif
 }
 
 void OPolyglot::OnVScrollPDF(wxScrollEvent& event)
@@ -2356,13 +2653,16 @@ void OPolyglot::OnHScrollPDF(wxScrollEvent& event)
 void OPolyglot::OnLeftDownPDF(wxMouseEvent& event)
 {
 	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnLeftDownPDF %d %d"),event.GetX(),event.GetY());
-	if((pdfStartPage.x<= event.GetX())&&
-			(event.GetX() <= pdfEndPage.x)&&
-			(pdfStartPage.y <= event.GetY())&&
-			(event.GetY() <= pdfEndPage.y))
+	for(size_t i =0;i < pdfDraw.GetCount();i++)
 	{
-		this->SetCursor(wxCURSOR_SIZING );
-		pdfStartBox = wxPoint(event.GetX(),event.GetY());
+		if((pdfDraw.Item(i).GetPosition().x<= event.GetX())&&
+				(event.GetX() <= (pdfDraw.Item(i).GetPosition().x+pdfDraw.Item(i).GetSize().GetWidth()))&&
+				(pdfDraw.Item(i).GetPosition().y <= event.GetY())&&
+				(event.GetY() <= (pdfDraw.Item(i).GetPosition().y+pdfDraw.Item(i).GetSize().GetHeight())))
+		{
+			this->SetCursor(wxCURSOR_SIZING );
+			pdfStartBox = wxPoint(event.GetX(),event.GetY());
+		}
 	}
 }
 
@@ -2423,7 +2723,6 @@ void OPolyglot::OnStartTranslatePDF(wxMouseEvent& event)
 	LanguageTo->Enable(false);
 	buttonCaptureScreen->Enable(false);
 
-	this->SetWindowStyle(this->GetWindowStyle() & (~((long)wxSTAY_ON_TOP)));
 	OPOLYGLOT_DEBUG(wxT("OPolyglotDocument::OnStartTranslate %d %d %d"),currentPagePDF->GetValue()-1,event.GetX(),event.GetY());
 	this->SetCursor(wxCURSOR_ARROW);
 	documentViewPDF->Refresh();
@@ -2457,83 +2756,57 @@ void OPolyglot::OnMotionPDF(wxMouseEvent& event)
 void OPolyglot::OnMouseWheelPDF(wxMouseEvent& event)
 {
 	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnMouseWheelPDF event %d GetThumbPosition %d GetThumbSize %d"),event.GetWheelRotation(),vScrollPDF->GetThumbPosition(),vScrollPDF->GetRange());
+	flagCalculateCurrentPage = true;
 	vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()+-1*event.GetWheelRotation()/10);
 	documentViewPDF->Refresh();
 }
 
-void OPolyglot::OnRenderPagePDF(wxSizeEvent& event)
-{
-	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnRenderPagePDF"));
-	if(IS_NULLPTR(pdfDoc))
-	{
-		return;
-	}
-	int pageNumber = currentPagePDF->GetValue()-1;
-	FPDF_DOCUMENT doc = static_cast<FPDF_DOCUMENT>(pdfDoc);
-	FPDF_PAGE page = FPDF_LoadPage(doc,pageNumber);
-	if(!page)
-	{
-		OPOLYGLOT_ERROR(wxT("OPolyglot::OnRenderPagePDF failed to load page %d"),pageNumber);
-		OPolyglotDialogError msg(this,wxString::Format(wxT("%s %d"),_("Failed to load page"),pageNumber));
-		this->Destroy();
-		return;
-	}
-	int width = FPDF_GetPageWidth(page)*documentViewPDF->GetDPI().GetWidth()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())/
-		(72*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection()));
-	int height = FPDF_GetPageHeight(page)*documentViewPDF->GetDPI().GetHeight()*OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection())/
-		(72*OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection()));
-	bool flagLayout = hScrollPDF->IsShown() != (documentViewPDF->GetSize().GetWidth() < width);
-	hScrollPDF->Show(documentViewPDF->GetSize().GetWidth() < width);
-	hScrollPDF->SetScrollbar(0,documentViewPDF->GetSize().GetWidth(),width,documentViewPDF->GetSize().GetWidth(),true);
-	if(flagLayout)
-	{
-		vBoxPDF2->Layout();
-		this->Layout();
-	}
-	flagLayout = vScrollPDF->IsShown() != (documentViewPDF->GetSize().GetHeight() < height);
-	vScrollPDF->Show(documentViewPDF->GetSize().GetHeight() < height);
-	vScrollPDF->SetScrollbar(0,documentViewPDF->GetSize().GetHeight(),height,documentViewPDF->GetSize().GetHeight(),true);
-	if(flagLayout)
-	{
-		hBoxPDF->Layout();
-		this->Layout();
-	}
-	pdfStartBox = wxDefaultPosition;
-	FPDF_BITMAP bitmap = FPDFBitmap_CreateEx(width,height,FPDFBitmap_BGR,NULL,0);
-	FPDFBitmap_FillRect(bitmap,0,0,width,height,0xffffffff);
-	FPDF_RenderPageBitmap(bitmap,page,0,0,width,height,0,FPDF_ANNOT | FPDF_LCD_TEXT);
-	uint8_t *buffer = static_cast<uint8_t *>(FPDFBitmap_GetBuffer(bitmap));
-	wxImage image(width,height,true);
-	uint8_t *dataImage = image.GetData();
-	for(int iy = 0; iy < height;iy++)
-	{
-		for(int ix = 0; ix < width;ix++)
-		{
 
-			int idSrc = iy*FPDFBitmap_GetStride(bitmap)+ix*3;
-			int idDst = (iy*width+ix)*3;
-			dataImage[idDst] = buffer[idSrc+2];		//R
-			dataImage[idDst+1] = buffer[idSrc+1];	//G
-			dataImage[idDst+2] = buffer[idSrc];		//B
-		}
-	}
-	pageDocumentPDF = wxBitmap(image);
-	FPDFBitmap_Destroy(bitmap);
-	FPDF_ClosePage(page);
-	documentViewPDF->Refresh();
-	event.Skip();
-}
-
-void OPolyglot::OnSetCurrentPagePDF(wxCommandEvent& event)
+void OPolyglot::OnSetCurrentPagePDF(wxSpinEvent& event)
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnSetCurrentPagePDF(%d)"),currentPagePDF->GetValue());
+	int startPosition = 0;
+	for(size_t i = 0; (i < pdf.GetCount())&&(i < static_cast<size_t>(currentPagePDF->GetValue()-1));i++)
+	{
+		startPosition += pdf.Item(i).GetSize().GetHeight();
+		startPosition += 5;
+	}
+	vScrollPDF->SetThumbPosition(startPosition);
 	documentViewPDF->SendSizeEvent();
 }
 
 void OPolyglot::OnDocumentZoomPDF(wxCommandEvent& event) 
 {
 	OPOLYGLOT_MESSAGE(wxT("OPolyglot::OnDocumentZoomPDF %s"),DocumentZoomPDF->GetStringSelection());
-	documentViewPDF->SendSizeEvent();
+	double position = 0;
+	size_t numberPage = 0;
+	int scrollPosition = vScrollPDF->GetThumbPosition();
+	while(numberPage < pdf.GetCount())
+	{
+		if(scrollPosition < pdf.Item(numberPage).GetSize().GetHeight())
+		{
+			break;
+		}
+		scrollPosition -= pdf.Item(numberPage).GetSize().GetHeight();
+		scrollPosition -= 5;
+		numberPage++;
+	}
+	position = static_cast<double>(scrollPosition)/pdf.Item(numberPage).GetSize().GetHeight();
+	PdfLoadPages();
+	scrollPosition = 0;
+	for(size_t i = 0; i < numberPage;i++)
+	{
+		if(0 < i)
+		{
+			scrollPosition += 5;
+		}
+		scrollPosition += pdf.Item(numberPage).GetSize().GetHeight();
+	}
+	scrollPosition += static_cast<int>(position*pdf.Item(numberPage).GetSize().GetHeight());
+	vScrollPDF->SetThumbPosition(scrollPosition);
+	flagCalculateCurrentPage = true;
+	documentViewPDF->Refresh();
+
 }
 
 void OPolyglot::OnFinishThreadPDFTRanslator(wxThreadEvent& event)
@@ -2678,5 +2951,185 @@ void OPolyglot::OnCopyTranslation(wxCommandEvent& event)
 			OPOLYGLOT_ERROR(wxT("OPolyglot::OnCopyTranslation Failed wxTheClipboard->Open"));
 			OPolyglotDialogError ode(this,wxS("Failed wxTheClipboard->Open"));
 		}
+	}
+}
+
+void OPolyglot::CachedPdf(int startNumberPage)
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::CachedPdf %d"),startNumberPage);
+	wxStopWatch sw;
+	int start = startNumberPage -5;
+	int stop = startNumberPage +5;
+	if(start < 0)
+	{
+		start = 0;
+	}
+	if(static_cast<int>(pdf.GetCount()) < stop )
+	{
+		stop = static_cast<int>(pdf.GetCount());
+	}
+		if(!pdf.Item(startNumberPage).IsCached())
+		{
+			FPDF_PAGE page = FPDF_LoadPage(static_cast<FPDF_DOCUMENT>(pdfDoc),startNumberPage);
+			if(!page)
+			{
+				OPOLYGLOT_ERROR(wxT("OPolyglot::CachedPdf failed cached %d"),startNumberPage);
+				return;
+			}
+			FPDF_BITMAP bitmap = FPDFBitmap_CreateEx(pdf.Item(startNumberPage).GetSize().GetWidth(),pdf.Item(startNumberPage).GetSize().GetHeight(),FPDFBitmap_BGR,NULL,0);
+			FPDFBitmap_FillRect(bitmap,0,0,pdf.Item(startNumberPage).GetSize().GetWidth(),pdf.Item(startNumberPage).GetSize().GetHeight(),0xffffffff);
+			FPDF_RenderPageBitmap(bitmap,page,0,0,pdf.Item(startNumberPage).GetSize().GetWidth(),pdf.Item(startNumberPage).GetSize().GetHeight(),0,FPDF_ANNOT | FPDF_LCD_TEXT);
+			pdf.Item(startNumberPage).SetCached(bitmap);
+			FPDFBitmap_Destroy(bitmap);
+			FPDF_ClosePage(page);
+
+			
+		} else
+		{
+			OPOLYGLOT_DEBUG(wxT("OPolyglot::CachedPdf %d is cached"),startNumberPage);
+		}
+	sw.Pause();
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::CachedPdf %ldms"),sw.Time());
+}
+
+int OPolyglot::PdfLoadPages()
+{
+	OPOLYGLOT_MESSAGE(wxT("OPolyglot::PdfLoadPages"));
+	for(size_t i = 0; i < pdf.GetCount();i++)
+	{
+		//pdf.Item(i).~OPolyglotPdfPage();
+	}
+	pdf.Clear();
+	int mulFactor = OPolyglotGetZoomMulFactor(DocumentZoomPDF->GetStringSelection());
+	int divFactor = OPolyglotGetZoomDivFactor(DocumentZoomPDF->GetStringSelection());
+	int size = 0;
+	int maxWidth =0;
+	FPDF_DOCUMENT doc = static_cast<FPDF_DOCUMENT>(pdfDoc);
+	for(int i = 0; i < FPDF_GetPageCount(doc);i++)
+	{
+		FPDF_PAGE page = FPDF_LoadPage(doc,i);
+		if(!page)
+		{
+			OPOLYGLOT_ERROR(wxT("OPolyglot::PdfLoadPages error load page %d"),i);
+			FPDF_ClosePage(page);
+			continue;
+		}
+		int width = FPDF_GetPageWidth(page)*documentViewPDF->GetDPI().GetWidth()*mulFactor/
+			(OPOLYGLOT_FPDF_ONE_POIINT*divFactor);
+		int height = FPDF_GetPageHeight(page)*documentViewPDF->GetDPI().GetHeight()*mulFactor/
+			(OPOLYGLOT_FPDF_ONE_POIINT*divFactor);
+		pdf.Add(OPolyglotPdfPage(width,height));
+		if(maxWidth < width)
+		{
+			maxWidth = width;
+		}
+		size += height;
+		if((i+1) < FPDF_GetPageCount(doc))
+		{
+			size += 5;
+		}
+		FPDF_ClosePage(page);
+	}
+	if(maxWidth < documentViewPDF->GetSize().GetWidth())
+	{
+		hScrollPDF->Show(false);
+	} else
+	{
+		hScrollPDF->Show(true);
+	}
+	if(size < documentViewPDF->GetSize().GetHeight())
+	{
+		vScrollPDF->Show(false);
+	} else
+	{
+		vScrollPDF->Show(true);
+	}
+	return size;
+}
+
+void OPolyglot::OnKeyPDF(wxKeyEvent& event)
+{
+	OPOLYGLOT_DEBUG(wxT("OPolyglot::OnKeyPDF"));
+	switch(event.GetKeyCode())
+	{
+		case WXK_PAGEUP:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::OnKeyPDF PAGEUP"));
+				flagCalculateCurrentPage = true;
+				vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()-vScrollPDF->GetThumbSize());
+				documentViewPDF->Refresh();
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		case WXK_PAGEDOWN:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::OnKeyPDF PAGEDOWN"));
+				flagCalculateCurrentPage = true;
+				vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()+vScrollPDF->GetThumbSize());
+				documentViewPDF->Refresh();
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		case WXK_UP:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::OnKeyPDF PAGEDOWN"));
+				flagCalculateCurrentPage = true;
+				vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()-10);
+				documentViewPDF->Refresh();
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		case WXK_DOWN:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				OPOLYGLOT_DEBUG(wxT("OPolyglot::OnKeyPDF PAGEDOWN"));
+				flagCalculateCurrentPage = true;
+				vScrollPDF->SetThumbPosition(vScrollPDF->GetThumbPosition()+10);
+				documentViewPDF->Refresh();
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		case WXK_LEFT:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				int value = currentPagePDF->GetValue()-1;
+				currentPagePDF->SetValue(value);
+				wxSpinEvent *event = new wxSpinEvent(wxEVT_SPINCTRL,currentPagePDF->GetId());
+				event->SetEventObject(currentPagePDF);
+				event->SetInt(value);
+				wxQueueEvent(currentPagePDF->GetEventHandler(),event);
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		case WXK_RIGHT:
+			if(notebookTranslator->IsShown()&&(notebookTranslator->GetSelection() == 2)&&(pdf.GetCount()!=0))
+			{
+				int value = currentPagePDF->GetValue()+1;
+				currentPagePDF->SetValue(value);
+				wxSpinEvent *event = new wxSpinEvent(wxEVT_SPINCTRL,currentPagePDF->GetId());
+				event->SetEventObject(currentPagePDF);
+				event->SetInt(value);
+				wxQueueEvent(currentPagePDF->GetEventHandler(),event);
+			} else
+			{
+				event.Skip();
+			}
+			break;
+		default:
+			event.Skip();
+			break;
 	}
 }

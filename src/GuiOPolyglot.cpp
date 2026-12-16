@@ -308,9 +308,7 @@ GuiOPolyglot::GuiOPolyglot( wxWindow* parent, wxWindowID id, const wxString& tit
 	buttonCopyTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnCopyTranslation ), NULL, this );
 	buttonClearTranslation->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnClearTranslation ), NULL, this );
 	buttonOpen->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( GuiOPolyglot::OnOpenPDF ), NULL, this );
-	currentPagePDF->Connect( wxEVT_COMMAND_TEXT_UPDATED, wxCommandEventHandler( GuiOPolyglot::OnSetCurrentPagePDF ), NULL, this );
 	DocumentZoomPDF->Connect( wxEVT_COMMAND_CHOICE_SELECTED, wxCommandEventHandler( GuiOPolyglot::OnDocumentZoomPDF ), NULL, this );
-	documentViewPDF->Connect( wxEVT_SIZE, wxSizeEventHandler( GuiOPolyglot::OnRenderPagePDF ), NULL, this );
 	hScrollPDF->Connect( wxEVT_SCROLL_TOP, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
 	hScrollPDF->Connect( wxEVT_SCROLL_BOTTOM, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );
 	hScrollPDF->Connect( wxEVT_SCROLL_LINEUP, wxScrollEventHandler( GuiOPolyglot::OnHScrollPDF ), NULL, this );

@@ -105,9 +105,7 @@ class GuiOPolyglot : public wxFrame
 		virtual void OnCopyTranslation( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnClearTranslation( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnOpenPDF( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnSetCurrentPagePDF( wxCommandEvent& event ) { event.Skip(); }
 		virtual void OnDocumentZoomPDF( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnRenderPagePDF( wxSizeEvent& event ) { event.Skip(); }
 		virtual void OnHScrollPDF( wxScrollEvent& event ) { event.Skip(); }
 		virtual void OnVScrollPDF( wxScrollEvent& event ) { event.Skip(); }
 		virtual void OnMenuSetup( wxCommandEvent& event ) { event.Skip(); }
