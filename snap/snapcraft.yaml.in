@@ -5,11 +5,12 @@ license: Apache-2.0
 summary: Your Private Offline Translator 
 description: |
   **OPolyglot** is a fast and fully offline translator that respects your privacy. The application is powered by the robust **Bergamot** engine, allowing you to perform all translations locally on your device without the need for an internet connection.
-  At the current stage of development, OPolyglot offers three key features:
+  At the current stage of development, OPolyglot offers the following key features:
   * Implemented language downloading via libcurl.
   * **Simple Translator:** A convenient tool for classic translation of typed or copied text.
   * **Document Translator**: The app helps translate PDF documents.
   * **Screen Translator:** A smart feature that allows you to take a screenshot of any screen area, automatically recognize the text (OCR), and instantly translate it.
+  * **Clipboard Translator**: Automatically translate data in the clipboard.
   OPolyglot is an excellent assistant for reading foreign documents, playing games, or working with unlocalized applications, all while keeping your data completely secure.
 grade: stable 
 confinement: strict
@@ -115,7 +116,7 @@ parts:
   bergamot-lib:
     plugin: nil
     source: https://github.com/mozilla/translations/
-    source-commit: c458f2fcb6dd6f890d92ff8272b548a35d1e5c64
+    source-commit: 69c16b73f5e907466799d79e14b8df2241479c41
     source-type: git
     build-packages:
       - git

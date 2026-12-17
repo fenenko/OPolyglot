@@ -349,7 +349,7 @@ fi
 
 git clone https://github.com/mozilla/translations/
 cd translations
-git checkout c458f2fcb6dd6f890d92ff8272b548a35d1e5c64
+git checkout 69c16b73f5e907466799d79e14b8df2241479c41
 git submodule update --init --recursive
 ls ../../../
 git apply ../../../patch/translations.patch
