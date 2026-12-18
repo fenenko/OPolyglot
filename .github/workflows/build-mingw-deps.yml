@@ -23,9 +23,21 @@ permissions:
 
 jobs:
   build-and-pack:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
+      - name: View systeminfo
+        run: |
+          lsb_release -a
+          echo "------------------------------------"
+          uname -r
+          echo "------------------------------------"
+          free -h
+          echo "------------------------------------"
+          df -h
+          echo "------------------------------------"
+          cat /proc/cpuinfo
+
       - uses: actions/checkout@v6
         with:
           submodules: recursive
@@ -40,7 +52,7 @@ jobs:
           sudo dpkg --add-architecture i386
           sudo apt-get -o Acquire::ForceIPv4=true update
           sudo apt-get -o Acquire::ForceIPv4=true install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
-                                    autoconf automake libtool pkg-config cmake make wine lzip
+                                    autoconf automake libtool pkg-config cmake make wine lzip gettext autopoint
 
       - name: Cache MinGW dependencies
         id: cache-mingw
@@ -51,12 +63,14 @@ jobs:
           # Ключ тепер точно збігається з ключем у build-mingw-opolyglot.yml
           key: ${{ runner.os }}-dependencies-mingw-${{ hashFiles('scripts/simple-build-library-win.sh', 'scripts/mingw-toolchain.cmake', 'patch/*') }}
 
-      - name: Run build script
+      - name: Run build cmake 
         if: steps.cache-mingw.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          chmod +x scripts/simple-build-library-win.sh
           cd scripts
-          ./simple-build-library-win.sh
+          mkdir build
+          cd build
+          cmake -DBUILD_FOR_WINDOWS=ON ..
+          make
 
       - name: Prepare artifact structure
         run: |

@@ -77,18 +77,29 @@ jobs:
           ninja-build libnotify-dev gettext libgtk-3-dev 
           
          
-          wget -nv https://github.com/Kitware/CMake/releases/download/v3.17.4/cmake-3.17.4-Linux-x86_64.tar.gz
-          tar -xf cmake-3.17.4-Linux-x86_64.tar.gz --strip-components=1 -C /usr/local
+          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.17.4/cmake-3.17.4-Linux-x86_64.tar.gz
+          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.18.5/cmake-3.18.5-Linux-x86_64.tar.gz
+          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.19.5/cmake-3.19.5-Linux-x86_64.tar.gz
+          wget -nv https://github.com/Kitware/CMake/releases/download/v3.22.6/cmake-3.22.6-linux-x86_64.tar.gz
+          tar -xf cmake-3.22.6-linux-x86_64.tar.gz --strip-components=1 -C /usr/local
           update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
           update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 100 
           
           echo "--- Збірка залежностей ---"
-          mkdir -p ${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig
+          #mkdir -p ${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig
+          #export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig:$PKG_CONFIG_PATH"
+          #export LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/build/linux/lib:$LD_LIBRARY_PATH"
+          cd scripts/
+          mkdir build
+          cd build
+          cmake ..
+          make 
+          #./simple-build-dependencies.sh 
+          cd ../..
+
+
           export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig:$PKG_CONFIG_PATH"
           export LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/build/linux/lib:$LD_LIBRARY_PATH"
-          cd scripts/
-          ./simple-build-dependencies.sh 
-          cd ..
           
           echo "--- Build AppImage ---"
           if [ "${{ inputs.debug_build }}" = "true" ]; then
