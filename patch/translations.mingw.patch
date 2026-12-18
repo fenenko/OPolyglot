@@ -1,75 +1,31 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 new file mode 100644
-index 00000000..dc0eb789
+index 00000000..8dc44119
 --- /dev/null
 +++ b/CMakeLists.txt
-@@ -0,0 +1,39 @@
-+set(CMAKE_C_COMPILER_WORKS TRUE)
-+set(CMAKE_CXX_COMPILER_WORKS TRUE)
+@@ -0,0 +1,7 @@
 +set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE INTERNAL "" FORCE)
-+#set(SSPLIT_USE_INTERNAL_PCRE2 on CACHE INTERNAL "" FORCE)
-+#set(PCRE2_FOUND ON CACHE INTERNAL "" FORCE)
-+#set(PCRE2_INCLUDE_DIRS "/app/include" CACHE INTERNAL "" FORCE)
-+#set(PCRE2_LIBRARIES "/app/lib/libpcre2-8.a" CACHE INTERNAL "" FORCE)
-+#set(BLAS_FOUND TRUE CACHE INTERNAL "" FORCE)
-+#set(CBLAS_INCLUDE_DIR "/app/include/openblas" CACHE INTERNAL "" FORCE)
-+#set(CBLAS_LIBRARIES "/app/lib/libopenblas.a" CACHE INTERNAL "" FORCE)
-+#set(CBLAS_FOUND TRUE CACHE INTERNAL "" FORCE)
-+get_filename_component(MINGW64_PATH "../../mingw64" REALPATH)
-+message(STATUS "mingw64 absolute ${MINGW64_PATH}")
-+#set(CMAKE_PREFIX_PATH " ~/Projects/OPolyglot/build/mingw64/" CACHE INTERNAL "" FORCE)
-+set(PCRE2_INCLUDE_DIRS "${MINGW64_PATH}/include")
-+set(PCRE2_LIBRARIES "${MINGW64_PATH}/lib/libpcre2-8.a")
-+set(PCRE2_FOUND TRUE CACHE INTERNAL "" FORCE)
-+set(CMAKE_CXX_COMPILER "/usr/bin/x86_64-w64-mingw32-g++")
-+set(CMAKE_C_COMPILER "/usr/bin/x86_64-w64-mingw32-gcc")
-+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 +set(USE_STATIC_LIBS OFF CACHE INTERNAL "" FORCE)
 +set(BUILD_SHARED_LIBS ON CACHE INTERNAL "" FORCE)
 +set(CMAKE_BUILD_TYPE Release CACHE INTERNAL "" FORCE)
 +set(COMPILE_CPU ON CACHE INTERNAL "" FORCE)
 +cmake_minimum_required(VERSION 3.5)
-+set(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "")
-+set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
-+set(CMAKE_SYSTEM_NAME Windows)
-+
-+# 2. Вимикаємо перевірку: кажемо, що компілятори вже протестовані і працюють
-+#set(CMAKE_C_COMPILER_WORKS 1)
-+#set(CMAKE_CXX_COMPILER_WORKS 1)
-+#set(CMAKE_C_COMPILER_WORKS TRUE)
-+#set(CMAKE_C_COMPILER_FORCED TRUE)
-+# 3. (Опціонально) Кажемо не намагатися збирати EXE для тестів, а лише статичні ліби
-+set(CMAKE_TRY_COMPILE_TARGET_TYPE "STATIC_LIBRARY")
 +add_subdirectory(inference)
-diff --git a/inference/marian-fork/CMakeLists.txt b/inference/marian-fork/CMakeLists.txt
-index e22af91e..bb25eadd 100644
---- a/inference/marian-fork/CMakeLists.txt
-+++ b/inference/marian-fork/CMakeLists.txt
-@@ -665,13 +665,20 @@ if(COMPILE_CPU)
-       add_definitions(-DBLAS_FOUND=1 -DMKL_FOUND=1)
-     else(MKL_FOUND)
-       set(BLAS_VENDOR "OpenBLAS")
--      find_package(BLAS)
-+#find_package(BLAS)
-+	  set(BLAS_FOUND TRUE)
-       if(BLAS_FOUND)
--        include(FindCBLAS)
-+#include(FindCBLAS)
-+		set(CBLAS_FOUND TRUE)
-+		set(BLAS_INCLUDE_DIR "${MINGW64_PATH}/include/openblas")
-+		set(CBLAS_INCLUDE_DIR "${MINGW64_PATH}/include/openblas")
-+		set(CBLAS_LIBRARIES "${MINGW64_PATH}/lib/libopenblas.dll.a")
-+		set(BLAS_LIBRARIES "${MINGW64_PATH}/lib/libopenblas.dll.a")
-         if(CBLAS_FOUND)
-           include_directories(${BLAS_INCLUDE_DIR} ${CBLAS_INCLUDE_DIR})
-           set(EXT_LIBS ${EXT_LIBS} ${BLAS_LIBRARIES} ${CBLAS_LIBRARIES})
-           add_definitions(-DBLAS_FOUND=1)
-+		  message(STATUS ${CBLAS_LIBRARIES})
-         endif(CBLAS_FOUND)
-       endif(BLAS_FOUND)
-     endif(MKL_FOUND)
+\ No newline at end of file
+diff --git a/inference/CMakeLists.txt b/inference/CMakeLists.txt
+index f4251adc..dc74b872 100644
+--- a/inference/CMakeLists.txt
++++ b/inference/CMakeLists.txt
+@@ -12,7 +12,8 @@ endif()
+ project(bergamot_translator CXX C)
+ 
+ # Retrieve the parent-directory path of PROJECT_SOURCE_DIR and assign that to REPOSITORY_ROOT_DIR.
+-cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH REPOSITORY_ROOT_DIR)
++#cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH REPOSITORY_ROOT_DIR)
++get_filename_component(REPOSITORY_ROOT_DIR "${PROJECT_SOURCE_DIR}" DIRECTORY)
+ 
+ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 diff --git a/inference/marian-fork/Doxyfile.in b/inference/marian-fork/Doxyfile.in
 new file mode 100644
 index 00000000..0206e99a
@@ -2462,7 +2418,7 @@ index ae51bf87..922a4ca2 100644
  #error Unsupported system
  #endif
 diff --git a/inference/marian-fork/src/CMakeLists.txt b/inference/marian-fork/src/CMakeLists.txt
-index b303d289..c218db69 100644
+index b303d289..645bcf31 100644
 --- a/inference/marian-fork/src/CMakeLists.txt
 +++ b/inference/marian-fork/src/CMakeLists.txt
 @@ -128,7 +128,9 @@ if (NOT USE_WASM_COMPATIBLE_SOURCE)
@@ -2476,16 +2432,13 @@ index b303d289..c218db69 100644
  
  target_compile_options(marian PRIVATE ${ALL_WARNINGS})
  
-@@ -167,9 +169,11 @@ add_dependencies(marian 3rd_party_installs)
+@@ -167,9 +169,8 @@ add_dependencies(marian 3rd_party_installs)
  if(APPLE) # This is a dependency of pathie but I can't seem to link it into that CMakeLists because we're not compiling it as a library.
     set(EXT_LIBS ${EXT_LIBS} iconv)
  endif()
 -
-+message(STATUS "--------------------- ${EXT_LIBS} ${CMAKE_THREAD_LIBS_INIT}")
  # Add external libs to the public interface of the library
 -target_link_libraries(marian ${EXT_LIBS} ${CMAKE_THREAD_LIBS_INIT})
-+message(STATUS "------------ ${MINGW64_PATH}/lib")
-+link_directories(${MINGW64_PATH}/lib)
 +target_link_libraries(marian ${EXT_LIBS} ${CMAKE_THREAD_LIBS_INIT} shlwapi dbghelp gomp)
  
  set_target_properties(marian PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
@@ -2517,46 +2470,43 @@ index d03c0cc7..df356eb4 100644
  }
  
 diff --git a/inference/src/app/CMakeLists.txt b/inference/src/app/CMakeLists.txt
-index 43e77c99..bdbec6b2 100644
+index 43e77c99..b531d289 100644
 --- a/inference/src/app/CMakeLists.txt
 +++ b/inference/src/app/CMakeLists.txt
 @@ -1,2 +1,3 @@
  add_executable(translator-cli translator_cli.cpp)
 -target_link_libraries(translator-cli PRIVATE bergamot-translator-source)
-+target_link_options(translator-cli PRIVATE "-L${MINGW64_PATH}/lib/")
++target_link_options(translator-cli PRIVATE "-L${CMAKE_PREFIX_PATH}/lib/")
 +target_link_libraries(translator-cli PRIVATE bergamot-translator-source pcre2-8)
 diff --git a/inference/src/translator/CMakeLists.txt b/inference/src/translator/CMakeLists.txt
-index df8d8145..62b9edde 100644
+index df8d8145..df5afe99 100644
 --- a/inference/src/translator/CMakeLists.txt
 +++ b/inference/src/translator/CMakeLists.txt
-@@ -2,7 +2,8 @@
+@@ -2,7 +2,7 @@
  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/project_version.h.in
                 ${CMAKE_CURRENT_BINARY_DIR}/project_version.h @ONLY)
  
 -add_library(bergamot-translator-source STATIC
-+#add_library(bergamot-translator-source STATIC
 +set(BERGAMOT_SOURCES
      byte_array_util.cpp
      text_processor.cpp
      translation_model.cpp 
-@@ -19,6 +20,9 @@ add_library(bergamot-translator-source STATIC
+@@ -19,6 +19,9 @@ add_library(bergamot-translator-source STATIC
      html.cpp
      xh_scanner.cpp
  )
 +
-+
 +add_library(bergamot-translator-source SHARED ${BERGAMOT_SOURCES})
++
  if (USE_WASM_COMPATIBLE_SOURCE)
    # Using wasm compatible sources should include this compile definition;
    # Has to be done here because we are including marian headers + some sources
-@@ -39,7 +43,10 @@ if(ENABLE_CACHE_STATS)
+@@ -39,7 +42,8 @@ if(ENABLE_CACHE_STATS)
  endif(ENABLE_CACHE_STATS)
  
  if(NOT COMPILE_WASM)
 -  target_link_libraries(bergamot-translator-source marian ssplit)
-+  message(STATUS "---------------------bergamot-translator-source--------------")
-+#link_directories(/home/ofenenko/Projects/OPolyglot/build/mingw64/lib/)
-+  target_link_options(bergamot-translator-source PRIVATE "-L${MINGW64_PATH}/lib/")
++  target_link_options(bergamot-translator-source PRIVATE "-L${CMAKE_PREFIX_PATH}/lib/")
 +  target_link_libraries(bergamot-translator-source marian ssplit pcre2-8)
  elseif(COMPILE_WASM)
    target_link_libraries(bergamot-translator-source marian)
@@ -2606,20 +2556,3 @@ index 200793f7..7b87771e 100644
      }
  
    private:
-diff --git a/mingw-toolchain.cmake b/mingw-toolchain.cmake
-new file mode 100644
-index 00000000..87569b54
---- /dev/null
-+++ b/mingw-toolchain.cmake
-@@ -0,0 +1,11 @@
-+set(CMAKE_SYSTEM_NAME Windows)
-+set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc)
-+set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
-+
-+# Це критично: кажемо CMake не "придумувати" прапорці від Linux
-+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-+
-+# Пропускаємо перевірку лінкера в тестах
-+set(CMAKE_TRY_COMPILE_TARGET_TYPE "STATIC_LIBRARY")

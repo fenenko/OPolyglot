@@ -66,7 +66,7 @@ PDFIUM_INC=-Ibuild/mingw64/include
 PDFIUM_LIBS=-Lbuild/mingw64/bin -lpdfium
 OPTIONS=-mwindows
 WX_CFLAGS=$(shell build/mingw64/bin/wx-config --prefix=build/mingw64 --cxxflags)
-WX_LIBS=-Lbuild/mingw64/lib -lpthread -lwx_mswu-3.3-Windows
+WX_LIBS=$(shell build/mingw64/bin/wx-config --prefix=build/mingw64 --libs)
 CPP=x86_64-w64-mingw32-g++
 MINGW64_INC=-Ibuild/mingw64/include
 CURL_INC=-Ibuild/mingw64/include
@@ -282,7 +282,7 @@ ifdef MINGW
 		echo "locale not found, run compile-po..."; \
 		$(MAKE) compile-po; \
 	fi
-	x86_64-w64-mingw32-windres  -Ibuild/mingw64/include/wx-3.3 src/resource.rc -O coff -o build/obj/resource.res
+	x86_64-w64-mingw32-windres  -Ibuild/mingw64/include/wx-3.4 src/resource.rc -O coff -o build/obj/resource.res
 endif
 	$(CPP) build/obj/* $(WX_LIBS) $(GIO2_LIBS)  $(OPTIONS) $(BERGAMOT_LIBS) $(OPENSSL_LIBS) $(TESSERACT_LIBS) $(CURL_LIBS) $(PDFIUM_LIBS) -o bin/opolyglot
 ifeq ($(SNAP), 1)
@@ -345,7 +345,7 @@ endif
 endif
 ifeq ($(MINGW),)
 ifeq ($(WX_SYSTEM),)
-	cp build/linux/lib/libwx_gtk3u-3.3.so.4 bin
+	cp build/linux/lib/libwx_gtk3u-3.4.so.0 bin
 endif
 endif
 	@echo "-----------------------FINISH-----------------------------"
@@ -448,8 +448,8 @@ bin/libpcre2-8-0.dll: bin
 bin/libtesseract-5.dll: bin
 	cp build/mingw64/bin/libtesseract-5.dll bin
 
-bin/wxmsw334u_gcc_custom.dll: bin
-	cp build/mingw64/bin/wxmsw334u_gcc_custom.dll bin
+bin/wxmsw34u_gcc_custom.dll: bin
+	cp build/mingw64/bin/wxmsw34u_gcc_custom.dll bin
 
 bin/libleptonica-1.87.0.dll: bin
 	cp build/mingw64/bin/libleptonica-1.87.0.dll bin
@@ -470,7 +470,7 @@ bin/libz.dll: bin
 bin/pdfium.dll: bin
 	cp build/mingw64/bin/pdfium.dll bin
 
-dll-copy: bin/libbergamot-translator-source.dll bin/libmarian.dll  bin/libcrypto-3-x64.dll bin/libcurl.dll bin/libopenblas.dll bin/libpcre2-8-0.dll bin/libtesseract-5.dll bin/wxmsw334u_gcc_custom.dll dll-system bin/libleptonica-1.87.0.dll  bin/libssl-3-x64.dll bin/libz.dll bin/pdfium.dll
+dll-copy: bin/libbergamot-translator-source.dll bin/libmarian.dll  bin/libcrypto-3-x64.dll bin/libcurl.dll bin/libopenblas.dll bin/libpcre2-8-0.dll bin/libtesseract-5.dll bin/wxmsw34u_gcc_custom.dll dll-system bin/libleptonica-1.87.0.dll  bin/libssl-3-x64.dll bin/libz.dll bin/pdfium.dll
 	
 endif
 
