@@ -314,6 +314,7 @@ ExternalProject_Add(
    		-DBUILD_SHARED_LIBS=ON 
     	-DCURL_USE_MBEDTLS=OFF 
    		-DCURL_USE_OPENSSL=ON
+		-DCURL_LIBCURL_VERSIONED_SYMBOLS=ON
 )
 
 if(BUILD_FOR_WINDOWS)
@@ -351,6 +352,17 @@ ExternalProject_Add(
 		-DBUILD_SHARED_LIBS=ON 
 		-DSW_BUILD=OFF 
 )
+
+if(BUILD_FOR_WINDOWS)
+	ExternalProject_Add_Step(leptonica rename_pc
+    	COMMAND
+	        ${CMAKE_COMMAND} -E rename
+        	"${MY_PREFIX}/lib/pkgconfig/lept_Release.pc"
+    	    "${MY_PREFIX}/lib/pkgconfig/lept.pc"
+	    DEPENDEES install
+    	COMMENT "Renaming lept_Release.pc to lept.pc"
+	)
+endif()
 
 ExternalProject_Add(
 	tesseract
