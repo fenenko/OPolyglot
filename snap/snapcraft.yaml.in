@@ -45,30 +45,30 @@ apps:
       - wayland
 
 parts:
-  nanosvg:
-    plugin: cmake
-    source: https://github.com/memononen/nanosvg.git
-    source-type: git
-    source-branch: master
-
-    build-packages:
-      - cmake
-      - g++
-      - make
-
-    cmake-parameters:
-      - -DCMAKE_BUILD_TYPE=Release
-      - -DCMAKE_INSTALL_PREFIX=/usr
-      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-
-    stage:
-      - usr/**
+#  nanosvg:
+#    plugin: cmake
+#    source: https://github.com/memononen/nanosvg.git
+#    source-type: git
+#    source-branch: master
+#
+#    build-packages:
+#      - cmake
+#      - g++
+#      - make
+#
+#    cmake-parameters:
+#     - -DCMAKE_BUILD_TYPE=Release
+#      - -DCMAKE_INSTALL_PREFIX=/usr
+#      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+#
+#    stage:
+#      - usr/**
   wxwidgets:
     plugin: nil
     source: https://github.com/wxWidgets/wxWidgets.git
     source-type: git
-    source-tag: v3.3.4
-    after: [nanosvg]
+    source-tag: v3.4.0
+#    after: [nanosvg]
 
     build-packages:
       - build-essential

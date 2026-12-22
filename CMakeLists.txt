@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.20.6)
+project(OPolyglot LANGUAGES CXX)
+
+message(STATUS "------------------------------------------")
+message(STATUS "------------------------------------------")
+message(STATUS "------------------------------------------")
+message(STATUS "Simple build for Linux \"cmake -S . -B build")
+message(STATUS "cmake --build build --target OPolyglot")
+message(STATUS "------------------------------------------")
+message(STATUS "------------------------------------------")
+message(STATUS "------------------------------------------")
+message(STATUS "start build")

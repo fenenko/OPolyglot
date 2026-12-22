@@ -1,0 +1,5 @@
+// This file is auto-generated. Do not Edit.
+#ifndef VERSION_H
+#define VERSION_H
+#define OPOLYGLOT_VERSION "@APP_VERSION"
+#endif // VERSION_H
