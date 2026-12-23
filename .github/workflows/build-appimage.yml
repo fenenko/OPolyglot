@@ -80,51 +80,18 @@ jobs:
           ninja-build libnotify-dev gettext libgtk-3-dev 
           
          
-          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.17.4/cmake-3.17.4-Linux-x86_64.tar.gz
-          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.18.5/cmake-3.18.5-Linux-x86_64.tar.gz
-          #wget -nv https://github.com/Kitware/CMake/releases/download/v3.19.5/cmake-3.19.5-Linux-x86_64.tar.gz
           wget -nv https://github.com/Kitware/CMake/releases/download/v3.22.6/cmake-3.22.6-linux-x86_64.tar.gz
           tar -xf cmake-3.22.6-linux-x86_64.tar.gz --strip-components=1 -C /usr/local
           update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
           update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 100 
           
           echo "--- Збірка залежностей ---"
-          #mkdir -p ${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig
-          #export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig:$PKG_CONFIG_PATH"
-          #export LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/build/linux/lib:$LD_LIBRARY_PATH"
-          cd scripts/
-          mkdir build
-          cd build
-          cmake ..
-          make 
-          #./simple-build-dependencies.sh 
-          cd ../..
+          cmake -S . -B build_cmake -DBUILD_DEPS=ON
+          cmake --build build_cmake --target build_deps
+          cmake -S . -B build_cmake -DBUILD_DEPS=OFF -DAPPIMAGE=ON
+          cmake --build build_cmake --target opolyglot
 
-
-          export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/build/linux/lib/pkgconfig:$PKG_CONFIG_PATH"
-          export LD_LIBRARY_PATH="${GITHUB_WORKSPACE}/build/linux/lib:$LD_LIBRARY_PATH"
           
-          echo "--- Build AppImage ---"
-          if [ "${{ inputs.debug_build }}" = "true" ]; then
-            echo "--------DEBUGING BUILD-------------"
-            sed -i 's/#define OPOLYGLOT_DEBUG_ENABLED 0/#define OPOLYGLOT_DEBUG_ENABLED 1/' src/Config.h
-          else
-            echo "--------REGULAR BUILD--------------"
-            sed -i 's/#define OPOLYGLOT_DEBUG_ENABLED 1/#define OPOLYGLOT_DEBUG_ENABLED 0/' src/Config.h
-          fi
-          make APPIMAGE=1 build
-          
-          #cp /usr/lib/x86_64-linux-gnu/libstdc++.so.6 AppDir/usr/lib/
-          export APPIMAGE_EXTRACT_AND_RUN=1
-          ./linuxdeploy-x86_64.AppImage \
-            --appdir AppDir \
-            -e ${GITHUB_WORKSPACE}/bin/opolyglot \
-            -d ${GITHUB_WORKSPACE}/appimage/opolyglot.desktop \
-            -i ${GITHUB_WORKSPACE}/appimage/opolyglot.png \
-            --plugin gtk \
-            --output appimage
-          
-          rm -rf AppDir
           EOF
           
           # 2. Робимо скрипт виконуваним

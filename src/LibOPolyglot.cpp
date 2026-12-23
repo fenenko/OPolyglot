@@ -16,14 +16,14 @@
 
 
 #include <malloc.h>
-#include "translator/byte_array_util.h"
-#include "translator/parser.h"
-#include "translator/response.h"
-#include "translator/response_options.h"
-#include "translator/utils.h"
-#include "common/version.h"
-#include "marian.h"
-#include "translator/service.h"
+#include <translator/byte_array_util.h>
+#include <translator/parser.h>
+#include <translator/response.h>
+#include <translator/response_options.h>
+#include <translator/utils.h>
+#include <common/version.h>
+#include <marian.h>
+#include <translator/service.h>
 #include <wx/string.h>
 #include <wx/thread.h>
 #include <wx/msgqueue.h>

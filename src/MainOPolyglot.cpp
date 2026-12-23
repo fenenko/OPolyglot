@@ -20,7 +20,7 @@
 #include "OPolyglotAbout.h"
 #include "Utils.h"
 #include "Config.h"
-#include "Version.h"
+#include <Version.h> /* This header is generated automatically. See ../CMakeLists.txt */
 #include <iostream>
 #include <wx/dcscreen.h>
 #include <wx/graphics.h>

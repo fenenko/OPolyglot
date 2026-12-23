@@ -3,6 +3,10 @@ name: Build OPolyglot with MinGW and Create Setup
 on:
   workflow_dispatch: 
   push:
+    pathcs:
+      - 'CMakeLists.txt'
+      - 'patch/*'
+      - 'src/*'
     tags:
       - 'v*'
   pull_request:
@@ -42,26 +46,25 @@ jobs:
       - name: Install MinGW toolchain
         run: |
           sudo apt-get -o Acquire::ForceIPv4=true update
-          sudo apt-get -o Acquire::ForceIPv4=true install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
+          sudo apt-get -o Acquire::ForceIPv4=true install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64-tools \
                                     autoconf automake libtool pkg-config cmake make lzip gettext
 
       - name: Cache Management
         id: mingw-deps-cache
         uses: actions/cache/restore@v6
         with:
-          # Вкажіть шлях до папки, яку треба кешувати (наприклад, об'єктні файли або залежності)
+          # Specify the path to a folder you want cached (e.g., object files or dependencies)
           path: build/mingw64
-          # Ключ має бути ідентичним у обох workflow для спільного використання
-          key: ${{ runner.os }}-dependencies-mingw-${{ hashFiles('scripts/simple-build-library-win.sh', 'scripts/mingw-toolchain.cmake', 'patch/*') }}
-          # restore-keys дозволяє підтягнути останній доступний кеш, якщо точного збігу за SHA немає
+          # The key must be identical in both workflows for sharing purposes .github/workflows/build-mingw-deps.yml .github/workflows/build-mingw-opolyglot.yml
+          key: ${{ runner.os }}-dependencies-mingw-${{ hashFiles('CMakeLists.txt', 'patch/*') }}
+          # restore-keys allows you to use the latest available cache if an exact SHA match isn't found
           restore-keys: |
             dependencies-mingw-
 
       - name: Build project
         run: |
-          make clean
-          make MINGW=1 build
-          make compile-po
+          cmake -S . -B build -DBUILD_FOR_WINDOWS=ON
+          cmake --build build --target opolyglot
 
       - name: Prepare artifact structure
         run: |
@@ -81,7 +84,7 @@ jobs:
           name: mingw64-opolyglot-${{ env.TIMESTAMP }}
           path: |
             artifact_stage/
-          retention-days: 14 # Скільки днів зберігати архів на GitHub
+          retention-days: 14 # How many days should I archive on Github?
 
   build-installer:
     needs: build
@@ -136,7 +139,7 @@ jobs:
 
       - name: Compile Inno Setup Script
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\iscc.exe" /O"${{ github.workspace }}\installer_output" scripts/setup.iss
+          "C:\Program Files (x86)\Inno Setup 6\iscc.exe" /O"${{ github.workspace }}\installer_output" bin/setup.iss
         shell: cmd
 
       - name: Upload Installer Artifact

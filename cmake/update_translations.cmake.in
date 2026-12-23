@@ -1,0 +1,35 @@
+# Updating locale files from source code
+execute_process(
+				COMMAND "${XGETTEXT_EXECUTABLE}"
+				"--package-name=OPolyglot"
+				"--package-version=${APP_VERSION}"
+				"--keyword=_"
+				"--from-code=utf-8"
+				"-D" "src"
+				"-f" "src/ListTranslate.txt"
+				"--output" "src/locale/opolyglot.pot"
+				WORKING_DIRECTORY "${SOURCE_DIR}"
+				RESULT_VARIABLE RESULT
+				)
+
+			if(NOT RESULT EQUAL 0)
+			message(FATAL_ERROR "xgettext finished with an error: ${RESULT}")
+			endif()
+			set(LOCALES "@LOCALES@")
+			message(STATUS "locales list ${LOCALES}")
+			foreach(LOCALE IN LISTS LOCALES)
+			execute_process(
+				COMMAND "${MSGMERGE_EXECUTABLE}"
+				-U
+				"src/locale/${LOCALE}/opolyglot.po"
+				"src/locale/opolyglot.pot"
+				WORKING_DIRECTORY "${SOURCE_DIR}"
+				RESULT_VARIABLE MSGMERGE_RESULT
+				)
+
+		if(NOT MSGMERGE_RESULT EQUAL 0)
+			message(FATAL_ERROR
+				"msgmerge finished with an error for the language ${LOCALE}: ${MSGMERGE_RESULT}")
+		endif()
+	endforeach()
+

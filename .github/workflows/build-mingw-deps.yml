@@ -1,11 +1,11 @@
 name: Build MinGW Dependencies
 
 on:
-  workflow_dispatch: # Дозволяє запускати workflow вручну з інтерфейсу GitHub
+  workflow_dispatch: # Allows running the workflow manually from the GitHub interface
   push:
     paths:
-      - 'scripts/CMakeLists.txt'
-      - 'patch/translations.mingw.patch'
+      - 'CMakeLists.txt'
+      - 'patch/*'
   workflow_call:
     inputs:
       node-version:
@@ -50,7 +50,7 @@ jobs:
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get -o Acquire::ForceIPv4=true update
-          sudo apt-get -o Acquire::ForceIPv4=true install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 \
+          sudo apt-get -o Acquire::ForceIPv4=true install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64-tools \
                                     autoconf automake libtool pkg-config cmake make wine lzip gettext autopoint
 
       - name: Cache MinGW dependencies
@@ -59,17 +59,14 @@ jobs:
         with:
           path: |
             build/mingw64
-          # Ключ тепер точно збігається з ключем у build-mingw-opolyglot.yml
-          key: ${{ runner.os }}-dependencies-mingw-${{ hashFiles('scripts/simple-build-library-win.sh', 'scripts/mingw-toolchain.cmake', 'patch/*') }}
+          # The key now matches exactly with the one in build-mingw-opolyglot.yml
+          key: ${{ runner.os }}-dependencies-mingw-${{ hashFiles('CMakeLists.txt', 'patch/*') }}
 
       - name: Run build cmake 
         if: steps.cache-mingw.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          cd scripts
-          mkdir build
-          cd build
-          cmake -DBUILD_FOR_WINDOWS=ON ..
-          make
+          cmake -S . -B build_cmake -DBUILD_FOR_WINDOWS=ON -DBUILD_DEPS=ON 
+          cmake --build build_cmake --target build_deps
 
       - name: Prepare artifact structure
         run: |
@@ -87,7 +84,7 @@ jobs:
           name: dependencies-mingw-${{ env.TIMESTAMP }}
           path: |
             artifact_stage/
-          retention-days: 14 # Скільки днів зберігати архів на GitHub
+          retention-days: 14 # How many days should I archive on Github?
   call-build-opolyglot:
     needs: build-and-pack
     uses: ./.github/workflows/build-mingw-opolyglot.yml

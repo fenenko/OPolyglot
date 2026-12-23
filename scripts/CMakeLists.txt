@@ -17,6 +17,11 @@ set(CURL_VERSION		"curl-8_24_0")
 set(LEPTONICA_VERSION	"1.87.0")
 set(OPENBLAS_VERSION	"v0.3.34")
 set(BERGAMOT_VERSION	"69c16b73f5e907466799d79e14b8df2241479c41")
+set(PDFIUM_URL_MINGW	"https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-win-x64.tgz")
+set(PDFIUM_SHA256_MINGW	"87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa")
+set(PDFIUM_URL_LINUX	"https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-linux-x64.tgz")
+set(PDFIUM_SHA256_LINUX "c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8")
+
 
 if(BUILD_FOR_WINDOWS)
 	message(STATUS "Build for Windows")
@@ -56,31 +61,11 @@ if(BUILD_FOR_WINDOWS)
 			"
 			NEWLINE_STYLE UNIX
 		)
-	set(_jbigkit_env_cmd
-        ${CMAKE_COMMAND} -E env
-            CC=x86_64-w64-mingw32-gcc
-            AR=x86_64-w64-mingw32-ar
-            RANLIB=x86_64-w64-mingw32-ranlib)
-	set(_jbigkit_make "CC=x86_64-w64-mingw32-gcc")
-#set(_jbigkit_make "CC=x86_64-w64-mingw32-gcc AR=x86_64-w64-mingw32-ar RANLIB=x86_64-w64-mingw32-ranlib")
-	set(OPENSSL_TARGET mingw64)
-    set(OPENSSL_CROSS_ARGS
-        "--cross-compile-prefix=x86_64-w64-mingw32-"
-    )
-	set(OPENSSL_BYPRODUCTS
-        "${MY_PREFIX}/lib/libssl.dll"
-        "${MY_PREFIX}/lib/libcrypto.dll"
-    )
-	set(LIBPSL_CONFIGURE_ARGS
-			"--host=x86_64-w64-mingw32")
 
-	set(BERGAMOT_PATH
-			"${CMAKE_CURRENT_SOURCE_DIR}/../patch/translations.mingw.patch")
 	set(PDFIUM_FILE "pdfium-win-x64.tgz")
-	set(PDFIUM_SHA	"SHA256=6b24b1d1247e2471ef90042546ec8500bffc3d6948b03c367bc148e87dd45489")
+	set(PDFIUM_URL	"${PDFIUM_URL_MINGW}")
+	set(PDFIUM_SHA	"SHA256=${PDFIUM_SHA256_MINGW}")
 	set(_END_PREFIX_LIBRARY	".dll.a")
-	set(TESSERACT_HOST "--host=x86_64-w64-mingw32")
-	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica.dll\"")
 else()
 	message(STATUS "Build for Linux")
 	file(MAKE_DIRECTORY
@@ -96,53 +81,41 @@ else()
 	set(MY_PREFIX	"${CMAKE_CURRENT_SOURCE_DIR}/../build/linux")
 	get_filename_component(MY_PREFIX "${MY_PREFIX}" ABSOLUTE)
 	set(CMAKE_FIND_ROOT_PATH
-    "${MY_PREFIX}"
-	)
-	set(_jbigkit_env_cmd ${CMAKE_COMMAND} -E env)
-	set(_jbigkit_make "")
-	set(OPENSSL_TARGET linux-x86_64)
-    set(OPENSSL_CROSS_ARGS)
-	set(OPENSSL_BYPRODUCTS
-        "${MY_PREFIX}/lib/libssl.so"
-        "${MY_PREFIX}/lib/libcrypto.so"
-    )
-	set(LIBPSL_CONFIGURE_ARGS)
-	set(BERGAMOT_PATH
-			"${CMAKE_CURRENT_SOURCE_DIR}/../patch/translations.patch")
+			"${MY_PREFIX}"
+	   )
 	set(PDFIUM_FILE "pdfium-linux-x64.tgz")
-	set(PDFIUM_SHA	"SHA256=d9a0530e58ba813240eb699ad47c1c699e4dd6f967941b4a76ca1e9e61f38d89")
+	set(PDFIUM_URL "${PDFIUM_URL_LINUX}")
+	set(PDFIUM_SHA	"SHA256=${PDFIUM_SHA256_LINUX}")
 	set(_END_PREFIX_LIBRARY	".so")
-	set(TESSERACT_HOST "")
-	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica\"")
 endif()
 
-get_filename_component(PKG_DIR "${MY_PREFIX}/lib/pkgconfig" ABSOLUTE)
-set(ENV{PKG_CONFIG_PATH} "${PKG_DIR}:$ENV{PKG_CONFIG_PATH}")
+	get_filename_component(PKG_DIR "${MY_PREFIX}/lib/pkgconfig" ABSOLUTE)
+	set(ENV{PKG_CONFIG_PATH} "${PKG_DIR}:$ENV{PKG_CONFIG_PATH}")
 cmake_host_system_information(RESULT NUMBER_JOBS QUERY NUMBER_OF_LOGICAL_CORES)
 
 #message(STATUS "Library architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 #message(STATUS "C++ implicit library dirs: ${CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES}")
 
-message(STATUS "System: ${CMAKE_SYSTEM_NAME}")
-message(STATUS "C compiler: ${CMAKE_C_COMPILER}")
-message(STATUS "Library prefixes: ${CMAKE_FIND_LIBRARY_PREFIXES}")
-message(STATUS "Library suffixes: ${CMAKE_FIND_LIBRARY_SUFFIXES}")
+	message(STATUS "System: ${CMAKE_SYSTEM_NAME}")
+	message(STATUS "C compiler: ${CMAKE_C_COMPILER}")
+	message(STATUS "Library prefixes: ${CMAKE_FIND_LIBRARY_PREFIXES}")
+	message(STATUS "Library suffixes: ${CMAKE_FIND_LIBRARY_SUFFIXES}")
 
-if(POLICY CMP0135)
-    cmake_policy(SET CMP0135 NEW)
+	if(POLICY CMP0135)
+	cmake_policy(SET CMP0135 NEW)
 endif()
 
 include(ExternalProject)
 
-ExternalProject_Add(
-  zlib
-  GIT_REPOSITORY https://github.com/madler/zlib.git
-  GIT_TAG        ${ZLIB_VERSION}
-  CMAKE_ARGS     
-	$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-	-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-  	-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-)
+	ExternalProject_Add(
+			zlib
+			GIT_REPOSITORY https://github.com/madler/zlib.git
+			GIT_TAG        ${ZLIB_VERSION}
+			CMAKE_ARGS     
+			$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
+			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			)
 
 if(BUILD_FOR_WINDOWS)
 	message(STATUS "PCRE configure for windows")
@@ -163,15 +136,6 @@ if(BUILD_FOR_WINDOWS)
 			USES_TERMINAL_CONFIGURE TRUE
 			BUILD_COMMAND make -j${NUMBER_JOBS}
 			INSTALL_COMMAND make install
-#  CMAKE_ARGS     
-#	$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-#	-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-#  	-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-#-DCMAKE_C_FLAGS=${PCRE2_CFLAGS}
-#	-DCMAKE_POSITION_INDEPENDENT_CODE=ON
-#    -DCMAKE_BUILD_TYPE=Release
-#    -DPCRE2_BUILD_PCRE2GREP=OFF
-#    -DPCRE2_BUILD_TESTS=OFF
 	)
 else()
 	message(STATUS "PCRE configure for linux")
@@ -184,77 +148,106 @@ else()
 			GIT_SHALLOW    TRUE
 			UPDATE_DISCONNECTED TRUE
 			DEPENDS	zlib	
-  	CMAKE_ARGS     
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-	  	-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-#-DCMAKE_C_FLAGS=${PCRE2_CFLAGS}
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
-	    -DCMAKE_BUILD_TYPE=Release
-	    -DPCRE2_BUILD_PCRE2GREP=OFF
-	    -DPCRE2_BUILD_TESTS=OFF
-	)
+			CMAKE_ARGS     
+			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			-DCMAKE_POSITION_INDEPENDENT_CODE=ON
+			-DCMAKE_BUILD_TYPE=Release
+			-DPCRE2_BUILD_PCRE2GREP=OFF
+			-DPCRE2_BUILD_TESTS=OFF
+			)
 endif()
 
 
 
-ExternalProject_Add(
-	libjpeg-turbo
-	GIT_REPOSITORY	https://github.com/libjpeg-turbo/libjpeg-turbo.git
-	GIT_TAG			${JPEGTURBO_VERSION}
-	CMAKE_ARGS
-		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_SYSTEM_PROCESSOR=x86_64 
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
-		-DENABLE_SHARED=OFF
-		-DENABLE_STATIC=ON
-		-DWITH_JPEG8=ON
-)
+	ExternalProject_Add(
+			libjpeg-turbo
+			GIT_REPOSITORY	https://github.com/libjpeg-turbo/libjpeg-turbo.git
+			GIT_TAG			${JPEGTURBO_VERSION}
+			CMAKE_ARGS
+			$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
+			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+			-DCMAKE_SYSTEM_PROCESSOR=x86_64 
+			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			-DCMAKE_POSITION_INDEPENDENT_CODE=ON
+			-DENABLE_SHARED=OFF
+			-DENABLE_STATIC=ON
+			-DWITH_JPEG8=ON
+			)
 
-ExternalProject_Add(
-	jbigkit
-	GIT_REPOSITORY	https://www.cl.cam.ac.uk/~mgk25/git/jbigkit
-	GIT_TAG			${JBIGKIT_VERSION}
+
+if(BUILD_FOR_WINDOWS)
+	set(JBIGKIT_ENV
+			${CMAKE_COMMAND} -E env
+			CC=x86_64-w64-mingw32-gcc
+			AR=x86_64-w64-mingw32-ar
+			RANLIB=x86_64-w64-mingw32-ranlib)
+	set(JBIGKIT_MAKE "CC=x86_64-w64-mingw32-gcc")
+	else()
+set(JBIGKIT_ENV ${CMAKE_COMMAND} -E env)
+	set(JBIGKIT_MAKE "")
+endif()
+	ExternalProject_Add(
+			jbigkit
+			GIT_REPOSITORY	https://www.cl.cam.ac.uk/~mgk25/git/jbigkit
+			GIT_TAG			${JBIGKIT_VERSION}
 #URL				https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.2.tar.gz
-	BUILD_IN_SOURCE TRUE
-  	CONFIGURE_COMMAND ""
-	BUILD_COMMAND 
-		${_jbigkit_env_cmd}
-		make -C ./libjbig ${_jbigkit_make}
-	INSTALL_COMMAND sh -c "cp ./libjbig/*.h ${MY_PREFIX}/include/ && cp ./libjbig/*.a ${MY_PREFIX}/lib/"
-	BUILD_BYPRODUCTS ${MY_PREFIX}/lib/libjbig.a
-)
+			BUILD_IN_SOURCE TRUE
+			CONFIGURE_COMMAND ""
+			BUILD_COMMAND 
+			${JBIGKIT_ENV}
+			make -C ./libjbig ${JBIGKIT_MAKE}
+			INSTALL_COMMAND sh -c "cp ./libjbig/*.h ${MY_PREFIX}/include/ && cp ./libjbig/*.a ${MY_PREFIX}/lib/"
+			BUILD_BYPRODUCTS ${MY_PREFIX}/lib/libjbig.a
+			)
 
-ExternalProject_Add(
-	libtiff
-	GIT_REPOSITORY	https://gitlab.com/libtiff/libtiff.git
-	GIT_TAG			${LIBTIFF_VERSION}
-	DEPENDS			zlib jbigkit libjpeg-turbo
-	CMAKE_ARGS
-		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_BUILD_TYPE=Release
-  		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-  		-DCMAKE_INSTALL_LIBDIR=lib
-  		-DCMAKE_C_FLAGS=-I${MY_PREFIX}/include
-  		-DCMAKE_EXE_LINKER_FLAGS=-L${MY_PREFIX}/lib
-  		-DCMAKE_SHARED_LINKER_FLAGS=-L${MY_PREFIX}/lib
-  		-Dtiff-deprecated=OFF
-)
+	ExternalProject_Add(
+			libtiff
+			GIT_REPOSITORY	https://gitlab.com/libtiff/libtiff.git
+			GIT_TAG			${LIBTIFF_VERSION}
+			DEPENDS			zlib jbigkit libjpeg-turbo
+			CMAKE_ARGS
+			$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
+			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+			-DCMAKE_BUILD_TYPE=Release
+			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			-DCMAKE_INSTALL_LIBDIR=lib
+			-DCMAKE_C_FLAGS=-I${MY_PREFIX}/include
+			-DCMAKE_EXE_LINKER_FLAGS=-L${MY_PREFIX}/lib
+			-DCMAKE_SHARED_LINKER_FLAGS=-L${MY_PREFIX}/lib
+			-Dtiff-deprecated=OFF
+			)
 
-ExternalProject_Add(
-	libpng
-	GIT_REPOSITORY	git://git.code.sf.net/p/libpng/code
-	GIT_TAG			${LIBPNG_VERSION}
-	DEPENDS			zlib
-	CMAKE_ARGS
-		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DZLIB_ROOT=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-)
+	ExternalProject_Add(
+			libpng
+			GIT_REPOSITORY	git://git.code.sf.net/p/libpng/code
+			GIT_TAG			${LIBPNG_VERSION}
+			DEPENDS			zlib
+			CMAKE_ARGS
+			$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
+			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+			-DZLIB_ROOT=${MY_PREFIX}
+			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			)
 
+
+	if(BUILD_FOR_WINDOWS)
+set(OPENSSL_TARGET mingw64)
+	set(OPENSSL_CROSS_ARGS
+			"--cross-compile-prefix=x86_64-w64-mingw32-"
+	   )
+	set(OPENSSL_BYPRODUCTS
+			"${MY_PREFIX}/lib/libssl.dll"
+			"${MY_PREFIX}/lib/libcrypto.dll"
+	   )
+	else()
+	set(OPENSSL_TARGET linux-x86_64)
+set(OPENSSL_CROSS_ARGS)
+	set(OPENSSL_BYPRODUCTS
+			"${MY_PREFIX}/lib/libssl.so"
+			"${MY_PREFIX}/lib/libcrypto.so"
+	   )
+endif()
 ExternalProject_Add(
 	openssl
 	GIT_REPOSITORY	https://github.com/openssl/openssl.git
@@ -281,6 +274,13 @@ ExternalProject_Add(
 		${OPENSSL_BYPRODUCTS}
 )
 
+
+if(BUILD_FOR_WINDOWS)
+	set(LIBPSL_CONFIGURE_ARGS
+			"--host=x86_64-w64-mingw32")
+else()
+	set(LIBPSL_CONFIGURE_ARGS)
+endif()
 ExternalProject_Add(
 	libpsl
 #URL			https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz
@@ -308,9 +308,6 @@ ExternalProject_Add(
 		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
 		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX} 
 		-DCMAKE_INSTALL_LIBDIR=lib 
-#-DOPENSSL_ROOT_DIR=${MY_PREFIX}
-#-DOPENSSL_CRYPTO_LIBRARY=${MY_PREFIX}/lib/libcrypto${_END_PREFIX_LIBRARY}
-#-DOPENSSL_SSL_LIBRARY=${MY_PREFIX}/lib/libssl${_END_PREFIX_LIBRARY}
    		-DBUILD_SHARED_LIBS=ON 
     	-DCURL_USE_MBEDTLS=OFF 
    		-DCURL_USE_OPENSSL=ON
@@ -364,6 +361,13 @@ if(BUILD_FOR_WINDOWS)
 	)
 endif()
 
+if(BUILD_FOR_WINDOWS)
+	set(TESSERACT_HOST "--host=x86_64-w64-mingw32")
+	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica.dll\"")
+else()
+	set(TESSERACT_HOST "")
+	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica\"")
+endif()
 ExternalProject_Add(
 	tesseract
 	GIT_REPOSITORY	https://github.com/tesseract-ocr/tesseract
@@ -376,22 +380,8 @@ ExternalProject_Add(
         /bin/sh -c
         "set -e && echo \"${TESSERACT_LIBS}\" && ./autogen.sh && ${TESSERACT_LIBS} ./configure LDFLAGS=\"-L${MY_PREFIX}/lib -static-libstdc++ -static-libgcc\" ${TESSERACT_HOST} --disable-debug --build=x86_64-linux-gnu --without-curl --prefix=${MY_PREFIX}"
 	USES_TERMINAL_CONFIGURE TRUE
-#${CMAKE_COMMAND} -E env "" "ls ${CMAKE_CURRENT_SOURCE_DIR}"
-#		${CMAKE_COMMAND} -E env "" /bin/sh -c "${CMAKE_CURRENT_SOURCE_DIR}/autogen.sh "
-#		${CMAKE_COMMAND} -E env "" /bin/sh -c "${CMAKE_CURRENT_SOURCE_DIR}/configure LDFLAGS=\"-L${MY_PREFIX}/lib -static-libstdc++ -status-libgcc\" ${TESSERACT_HOST} --disable-debug --build=x86_64-linux-gnu --without-curl --prefix=${MY_PREFIX}"
 	BUILD_COMMAND make -j${NUMBER_JOBS}
 	INSTALL_COMMAND make install
-#	CMAKE_ARGS
-#		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-#		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-#		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
-#		-DHAVE_AVX=FALSE
-#		-DHAVE_AVX2=FALSE
-#		-DHAVE_AVX512F=FALSE
-#		-DHAVE_FMA=FALSE
-#		-DDISABLE_ARCHIVE=ON
-#		-DDISABLE_CURL=ON
-#		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DLEPT_TIFF_RESULT=0 -DGRAPHICS_DISABLED=ON -DSW_BUILD=OFF -DBUILD_TRAINING_TOOLS=OFF -DOPENMP_BUILD=OFF>
 )
 
 ExternalProject_Add(
@@ -415,6 +405,13 @@ ExternalProject_Add(
 		-DCMAKE_INSTALL_LIBDIR=lib 
 )
 
+if(BUILD_FOR_WINDOWS)
+	set(BERGAMOT_PATH
+			"${CMAKE_CURRENT_SOURCE_DIR}/../patch/translations.mingw.patch")
+else()
+	set(BERGAMOT_PATH
+			"${CMAKE_CURRENT_SOURCE_DIR}/../patch/translations.patch")
+endif()
 ExternalProject_Add(
 	bergamot
 	GIT_REPOSITORY	https://github.com/mozilla/translations/
