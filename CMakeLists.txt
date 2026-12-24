@@ -7,6 +7,7 @@ option(ASAN	"AddressSanitizer on Linux" OFF)
 option(SNAP "Building the snap package" OFF)
 option(FLATPAK "Building the flatpak package" OFF)
 option(APPIMAGE "Building the AppImage" OFF)
+option(BUILD_DEPS "Building dependencies" OFF)
 option(BUILD_FOR_WINDOWS "Cross-compiling a Windows application from Linux" OFF)
 option(ENABLE_UPDATE_LOCALES "Update locale files" OFF)
 #Configuring available locales within the program
@@ -467,6 +468,23 @@ elseif(APPIMAGE)
 				WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 			VERBATIM
 			)
+elseif(SNAP)
+	file(MAKE_DIRECTORY "${$SNAPCRAFT_PART_INSTALL}/usr")
+	file(MAKE_DIRECTORY "${$SNAPCRAFT_PART_INSTALL}/usr/share")
+	file(MAKE_DIRECTORY "${$SNAPCRAFT_PART_INSTALL}/usr/share/opolyglot")
+	add_custom_command(TARGET opolyglot POST_BUILD
+			COMMAND "${CMAKE_COMMAND}" -E echo
+				"copy resources"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/res/download.xml"
+				"${SNAPCRAFT_PART_INSTALL}/usr/share/opolyglot"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/res/cacert.pem"
+				"${SNAPCRAFT_PART_INSTALL}/usr/share/opolyglot"
+
+			VERBATIM
+			)
+
 
 
 else()	
@@ -513,6 +531,12 @@ if(NOT "${WX_CONFIG_RESULT}" STREQUAL "0")
 endif()
 
 if(SNAP)
+	if(DEFINED ENV{SNAPCRAFT_PART_INSTALL})
+		set(SNAPCRAFT_PART_INSTALL "$ENV{SNAPCRAFT_PART_INSTALL}")
+		message(STATUS "SNAPCRAFT_PART_INSTALL: ${SNAPCRAFT_PART_INSTALL}")
+	else()
+    	message(FATAL_ERROR "Environment variable SNAPCRAFT_PART_INSTALL is not set")
+	endif()
 	if(DEFINED ENV{SNAPCRAFT_STAGE})
     	set(SNAPCRAFT_STAGE_DIR "$ENV{SNAPCRAFT_STAGE}")
 	    message(STATUS "Snapcraft stage: ${SNAPCRAFT_STAGE_DIR}")
@@ -958,7 +982,7 @@ ExternalProject_Add(
 if(BUILD_FOR_WINDOWS)
 	set(WXWIDGETS_CONFIG "--host=x86_64-w64-mingw32 PKG_CONFIG_PATH=${MY_PREFIX} PKG_CONFIG_LIBDIR=${MY_PREFIX}/lib/pkgconfig")
 else()
-	set(WXWIDGETS_CONFIG "--build=x86_64-linux-gnu --without-wayland")
+	set(WXWIDGETS_CONFIG "--build=x86_64-linux-gnu --without-wayland --enable-utf8")
 endif()
 ExternalProject_Add(
 	wxwidgets
@@ -968,7 +992,7 @@ ExternalProject_Add(
 	BUILD_IN_SOURCE TRUE
 	CONFIGURE_COMMAND
 		/bin/sh -c
-		"./autogen.sh && ./configure --prefix=${MY_PREFIX} ${WXWIDGETS_CONFIG} --enable-utf8 --enable-monolithic --without-opengl "
+		"./autogen.sh && ./configure --prefix=${MY_PREFIX} ${WXWIDGETS_CONFIG} --enable-monolithic --without-opengl "
 	USES_TERMINAL_CONFIGURE TRUE
 	BUILD_COMMAND make -j${NUMBER_JOBS}
 	INSTALL_COMMAND make install

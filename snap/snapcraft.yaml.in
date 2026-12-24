@@ -45,30 +45,30 @@ apps:
       - wayland
 
 parts:
-#  nanosvg:
-#    plugin: cmake
-#    source: https://github.com/memononen/nanosvg.git
-#    source-type: git
-#    source-branch: master
-#
-#    build-packages:
-#      - cmake
-#      - g++
-#      - make
-#
-#    cmake-parameters:
-#     - -DCMAKE_BUILD_TYPE=Release
-#      - -DCMAKE_INSTALL_PREFIX=/usr
-#      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-#
-#    stage:
-#      - usr/**
+  nanosvg:
+    plugin: cmake
+    source: https://github.com/memononen/nanosvg.git
+    source-type: git
+    source-branch: master
+
+    build-packages:
+      - cmake
+      - g++
+      - make
+
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+
+    stage:
+      - usr/**
   wxwidgets:
     plugin: nil
     source: https://github.com/wxWidgets/wxWidgets.git
     source-type: git
     source-tag: v3.4.0
-#    after: [nanosvg]
+    after: [nanosvg]
 
     build-packages:
       - build-essential
@@ -81,7 +81,6 @@ parts:
       - libexpat1-dev
       - libsecret-1-dev
       - libnotify-dev
-      - libnanosvg-dev
 
     override-build: |
       echo "-----------------------------------"
@@ -183,15 +182,9 @@ parts:
       GIT_VERSION=$(git describe --tags --always)
       craftctl set version="$GIT_VERSION"
     override-build: | 
-      pkg-config --modversion pangoft2
-      pkg-config --modversion pango
       echo "--------------------------------------"
-      make clean
-      make SNAP=1 build
-      cp bin/opolyglot $SNAPCRAFT_PART_INSTALL/
-      mkdir -p $SNAPCRAFT_PART_INSTALL/usr/share/opolyglot/
-      cp res/download.xml   $SNAPCRAFT_PART_INSTALL/usr/share/opolyglot
-      cp res/cacert.pem   $SNAPCRAFT_PART_INSTALL/usr/share/opolyglot
+      cmake -S . -B build -DSNAP=1
+      cmake --build build --target opolyglot
     override-prime: |
       craftctl default
       rm -rf $CRAFT_PRIME/bergamot
@@ -200,7 +193,7 @@ parts:
     plugin: nil
     source: https://github.com/fenenko/OPolyglot
     source-type: git
-    source-branch: master
+    source-branch: ${BRANCH_NAME} 
     build-packages: [gettext,git]
     override-build: |
       ls src/locale
@@ -274,7 +267,7 @@ parts:
   license:
     plugin: dump
     source: https://github.com/fenenko/OPolyglot
-    source-branch: master 
+    source-branch: ${BRANCH_NAME} 
     source-type: git
     organize:
       doc/LICENSES.snap.txt: LICENSES.txt
@@ -286,7 +279,7 @@ parts:
     plugin: dump
     source: https://github.com/fenenko/OPolyglot
     source-type: git
-    source-branch: master 
+    source-branch: ${BRANCH_NAME} 
     organize:
       README.md: README.md
     stage:
