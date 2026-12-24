@@ -689,14 +689,8 @@ bool OPolyglotPdfPage::IsCached()
 	return !IS_NULLPTR(memDC);
 }
 
-bool OPolyglotPdfPage::SetCached(void *fpdfBitmap)
+void OPolyglotPdfPage::ConvertFPDFToBitmap(void *fpdfBitmap,wxBitmap &bitmap)
 {
-	OPOLYGLOT_DEBUG(wxT("OPolyglotPdfPage::SetCached %p"),fpdfBitmap);
-	if(!IS_NULLPTR(memDC))
-	{
-		return true;
-	}
-	bitmap =wxBitmap(size.GetWidth(),size.GetHeight());
 	wxNativePixelData data(bitmap);
 	wxNativePixelData::Iterator p(data);
 	uint8_t *buffer = static_cast<uint8_t *>(FPDFBitmap_GetBuffer(static_cast<FPDF_BITMAP>(fpdfBitmap)));
@@ -714,6 +708,17 @@ bool OPolyglotPdfPage::SetCached(void *fpdfBitmap)
 		p = rowStart;
 		p.OffsetY(data,1);
 	}
+}
+
+bool OPolyglotPdfPage::SetCached(void *fpdfBitmap)
+{
+	OPOLYGLOT_DEBUG(wxT("OPolyglotPdfPage::SetCached %p"),fpdfBitmap);
+	if(!IS_NULLPTR(memDC))
+	{
+		return true;
+	}
+	bitmap =wxBitmap(size.GetWidth(),size.GetHeight());
+	ConvertFPDFToBitmap(fpdfBitmap,bitmap);
 	memDC = new wxMemoryDC();
 	memDC->SelectObject(bitmap);
 	if(!memDC->IsOk())

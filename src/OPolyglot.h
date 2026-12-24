@@ -36,6 +36,7 @@ class OPolyglotPdfPage{
 		~OPolyglotPdfPage();
 		bool IsCached();
 		bool SetCached(void *fpdfBitmap);
+		void ConvertFPDFToBitmap(void *fpdfBitmap,wxBitmap &bitmap);
 		void ClearCached();
 		wxSize GetSize();
 		wxMemoryDC* GetMemoryDC();
