@@ -80,8 +80,8 @@ jobs:
           ninja-build libnotify-dev gettext libgtk-3-dev 
           
          
-          wget -nv https://github.com/Kitware/CMake/releases/download/v3.22.6/cmake-3.22.6-linux-x86_64.tar.gz
-          tar -xf cmake-3.22.6-linux-x86_64.tar.gz --strip-components=1 -C /usr/local
+          wget -nv https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9-linux-x86_64.tar.gz
+          tar -xf cmake-3.27.9-linux-x86_64.tar.gz --strip-components=1 -C /usr/local
           update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
           update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 100 
           
