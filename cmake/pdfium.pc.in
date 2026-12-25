@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+includedir=${prefix}/include
+libdir=@PDFIUM_LIBDIR@
+
+Name: pdfium
+Description: Binary distribution of PDFium
+Version: @PDFIUM_VERSION@
+URL: https://github.com/bblanchon/pdfium-binaries
+Libs: -L${libdir} -lpdfium
+Cflags: -I${includedir}

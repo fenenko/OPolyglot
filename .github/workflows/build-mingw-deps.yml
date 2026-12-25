@@ -67,6 +67,7 @@ jobs:
         run: |
           cmake -S . -B build_cmake -DBUILD_FOR_WINDOWS=ON -DBUILD_DEPS=ON 
           cmake --build build_cmake --target build_deps
+          cmake --install build_cmake
 
       - name: Prepare artifact structure
         run: |

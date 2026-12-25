@@ -1,0 +1,15 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+bindir=${exec_prefix}/bin
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: bergamot
+Description: The code, training pipeline, and models that power Firefox Translations 
+URL: https://github.com/mozilla/translations/ 
+Version: @BERGAMOT_VERSION@
+Requires.private: openblas
+Libs: -L${libdir} @BERGAMOT_LIBS@
+Cflags: -I${includedir} -I${includedir}/inference/src -I${includedir}/inference/marian-fork/src -I${includedir}/inference/marian-fork/src/3rd_party -I${includedir}/inference -I${includedir}/inference/3rd_party/ssplit-cpp/src/ssplit
+
+

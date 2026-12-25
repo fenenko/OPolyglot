@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20.6)
+cmake_minimum_required(VERSION 3.27)
 project(OPolyglot LANGUAGES CXX)
 
 
@@ -16,7 +16,6 @@ set(LOCALES
     bg el az sq id hu sk hr sl lt lv et is vi
 )
 
-set(WX_EXPECTED_VERSION "3.4.0")
 
 set(ZLIB_VERSION		"v1.3.2")
 set(PCRE2_VERSION		"pcre2-10.50")
@@ -32,6 +31,7 @@ set(CURL_VERSION		"curl-8_24_0")
 set(LEPTONICA_VERSION	"1.87.0")
 set(OPENBLAS_VERSION	"v0.3.34")
 set(BERGAMOT_VERSION	"69c16b73f5e907466799d79e14b8df2241479c41")
+set(PDFIUM_VERSION		"162.0.8230.0")
 set(PDFIUM_URL_MINGW	"https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-win-x64.tgz")
 set(PDFIUM_SHA256_MINGW	"87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa")
 set(PDFIUM_URL_LINUX	"https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-linux-x64.tgz")
@@ -109,6 +109,26 @@ if(FLATPAK)
 	endif()
 endif()
 
+	
+#Configuration build systemp
+if(BUILD_FOR_WINDOWS)
+	set(CMAKE_SYSTEM_NAME Windows)
+	set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
+	set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
+	set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
+	set(CMAKE_FIND_ROOT_PATH /opt/mingw64 /usr/x86_64-w64-mingw32 "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
+	set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+	set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+	set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+	set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+	execute_process(
+			COMMAND ${CMAKE_C_COMPILER} --version
+			OUTPUT_VARIABLE GCC_VERSION
+			OUTPUT_STRIP_TRAILING_WHITESPACE
+			)
+	message("Mingw version: ${GCC_VERSION}")
+endif()
+
 #Configuration pkg-config
 if(BUILD_FOR_WINDOWS)
 	set(PC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/lib/pkgconfig")
@@ -116,14 +136,14 @@ if(BUILD_FOR_WINDOWS)
 	set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH FALSE)
 
 	set(PKG_CONFIG_EXECUTABLE
-    	"/usr/bin/x86_64-w64-mingw32-pkg-config"
-	    CACHE FILEPATH "MinGW pkg-config executable"
-	)
+   		"/usr/bin/x86_64-w64-mingw32-pkg-config"
+    	CACHE FILEPATH "MinGW pkg-config executable"
+		)
 
 	set(ENV{PKG_CONFIG_PATH} "")
 	set(ENV{PKG_CONFIG_LIBDIR}
-    	"${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/lib/pkgconfig"
-	)
+   		"${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/lib/pkgconfig"
+		)
 elseif(NOT SNAP AND NOT FLATPAK)
 	set(PC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/linux/lib/pkgconfig")
 	set(NEW_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
@@ -131,98 +151,77 @@ elseif(NOT SNAP AND NOT FLATPAK)
 	
 
 	set(_my_pc_path
-    	"${CMAKE_CURRENT_SOURCE_DIR}/build/linux/lib/pkgconfig"
-	)
+  		"${CMAKE_CURRENT_SOURCE_DIR}/build/linux/lib/pkgconfig"
+		)
 
 	if(DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
-    	string(APPEND _my_pc_path ":$ENV{PKG_CONFIG_PATH}")
+   		string(APPEND _my_pc_path ":$ENV{PKG_CONFIG_PATH}")
 	endif()
 
 	set(ENV{PKG_CONFIG_PATH} "${_my_pc_path}")
 	unset(ENV{PKG_CONFIG_LIBDIR})
-endif()
-if(NOT BUILD_DEPS)
-message(STATUS "-----------CONFIGURATION BUILD FOR OPOLYGLOT------------------------")
-if(BUILD_FOR_WINDOWS)
-	if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/bin/wx-config")
-		set(WX_CONFIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/bin/wx-config")
-		set(WX_CONFIG_PREFIX "--prefix=${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
-	else()
-		message(FATAL_ERROR "wxWidgets is not installed, please use the: \"cmake -S . -B build -DBUILD_DEPS=ON -DBUILD_FOR_WINDOWS=ON && cmake --build build --target build_deps\"")
-	endif()
 else()
-	if(SNAP OR FLATPAK)
-		find_program(WX_CONFIG_EXECUTABLE NAMES wx-config REQUIRED)
-		set(WX_CONFIG_PREFIX)
-	else()
-		if(EXISTS "build/linux/bin/wx-config")
-			set(WX_CONFIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/build/linux/bin/wx-config")
-			set(WX_CONFIG_PREFIX	"--prefix=${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
-		else()
-			message(FATAL_ERROR "wxWidgets is not installed, please use the: \"cmake -S . -B build -DBUILD_DEPS=ON && cmake --build build --target build_deps\"")
+	unset(PC_DIR)
+endif()
+
+if(NOT BUILD_DEPS)
+	message(STATUS "-----------CONFIGURATION BUILD FOR OPOLYGLOT------------------------")
+
+	#rebuilding .pc files
+	if(PC_DIR)
+		message(STATUS "rebuilding .pc files")
+		file(TO_CMAKE_PATH "${NEW_PREFIX}" NEW_PREFIX)
+		file(GLOB_RECURSE pc_files LIST_DIRECTORIES false "${PC_DIR}/*.pc")
+
+		if(NOT pc_files)
+    		message(WARNING "No '.pc' files found in directory '${PC_DIR}'")
 		endif()
+
+		foreach(pc_file IN LISTS pc_files)
+		    file(STRINGS "${pc_file}" lines)
+		    set(new_content "")
+		    set(found_prefix FALSE)
+
+		    foreach(line IN LISTS lines)
+        		if(line MATCHES "^[ \t]*prefix[ \t]*=")
+    		        set(found_prefix TRUE)
+	        	    set(line "prefix=${NEW_PREFIX}")
+	        	endif()
+
+	        	string(APPEND new_content "${line}\n")
+    		endforeach()
+
+    		if(found_prefix)
+		        file(READ "${pc_file}" old_content)
+
+        		if(NOT old_content STREQUAL new_content)
+		            file(WRITE "${pc_file}.bak" "${old_content}")
+        	    	file(WRITE "${pc_file}" "${new_content}")
+	            	message(STATUS "Prefix updated in: ${pc_file} (backup created as: ${pc_file}.bak)")
+    		    else()
+            		message(STATUS "Prefix already matches the given prefix in: ${pc_file}")
+		        endif()
+		    else()
+        		message(WARNING "No 'prefix=' line found in file '${pc_file}', no changes made")
+		    endif()
+		endforeach()
 	endif()
-endif()
-execute_process(
-    COMMAND "${WX_CONFIG_EXECUTABLE}" --version
-    OUTPUT_VARIABLE WX_VERSION
-    RESULT_VARIABLE WX_CONFIG_RESULT
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-if(NOT "${WX_CONFIG_RESULT}" STREQUAL "0")
-    message(FATAL_ERROR "Failed to run wx-config")
-endif()
-
-if(NOT "${WX_VERSION}" STREQUAL "${WX_EXPECTED_VERSION}")
-    message(FATAL_ERROR
-        "wxWidgets 3.4.0 is required, found: ${WX_VERSION} See details in CMakeLists.txt")
-endif()
-
-message(STATUS "wxWidgets has been found ${WX_VERSION}")
-
-#rebuilding .pc files
-if(PC_DIR)
-	message(STATUS "rebuilding .pc files")
-	file(TO_CMAKE_PATH "${NEW_PREFIX}" NEW_PREFIX)
-
-	file(GLOB_RECURSE pc_files LIST_DIRECTORIES false "${PC_DIR}/*.pc")
-
-	if(NOT pc_files)
-    	message(WARNING "No '.pc' files found in directory '${PC_DIR}'")
+	message(STATUS "${CMAKE_PREFIX_PATH}")
+	#configure path wxWidgets
+	if(BUILD_FOR_WINDOWS)
+		set(CMAKE_FIND_LIBRARY_SUFFIXES ".dll.a" ".a" ".lib")
+		set(wxWidgets_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
+		set(CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
+		set(wxWidgets_CONFIG_OPTIONS --prefix="${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
+	elseif(NOT SNAP AND NOT FLATPAK)
+		set(wxWidgets_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
+		set(CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
+		set(wxWidgets_CONFIG_OPTIONS --prefix="${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
 	endif()
-
-	foreach(pc_file IN LISTS pc_files)
-    file(STRINGS "${pc_file}" lines)
-    set(new_content "")
-    set(found_prefix FALSE)
-
-    foreach(line IN LISTS lines)
-        if(line MATCHES "^[ \t]*prefix[ \t]*=")
-            set(found_prefix TRUE)
-            set(line "prefix=${NEW_PREFIX}")
-        endif()
-
-        string(APPEND new_content "${line}\n")
-    endforeach()
-
-    if(found_prefix)
-        file(READ "${pc_file}" old_content)
-
-        if(NOT old_content STREQUAL new_content)
-            file(WRITE "${pc_file}.bak" "${old_content}")
-            file(WRITE "${pc_file}" "${new_content}")
-            message(STATUS "Prefix updated in: ${pc_file} (backup created as: ${pc_file}.bak)")
-        else()
-            message(STATUS "Prefix already matches the given prefix in: ${pc_file}")
-        endif()
-    else()
-        message(WARNING "No 'prefix=' line found in file '${pc_file}', no changes made")
-    endif()
-	endforeach()
-endif()
-
-find_package(PkgConfig REQUIRED)
+	
+	find_package(PkgConfig REQUIRED)
+	# n
+	find_package(wxWidgets REQUIRED COMPONENT mono)
 
 #generation <Version.h>
 execute_process(
@@ -321,6 +320,12 @@ set(OPOLYGLOT_SOURCES
 
 add_executable(opolyglot ${OPOLYGLOT_SOURCES})
 
+if(BUILD_FOR_WINDOWS)
+    target_sources(opolyglot PRIVATE
+        src/resource.rc
+    )
+endif()
+
 	file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
 	file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin/res")
 if(BUILD_FOR_WINDOWS)
@@ -335,22 +340,6 @@ if(BUILD_FOR_WINDOWS)
 	    REQUIRED
 	)
 
-	set(RESOURCE_RC "${CMAKE_CURRENT_SOURCE_DIR}/src/resource.rc")
-	set(RESOURCE_RES "${CMAKE_CURRENT_BINARY_DIR}/obj/resource.res")
-	set(WX_INCLUDE_DIR "${CMAKE_BINARY_DIR}/mingw64/include/wx-3.4")
-
-	file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/obj")
-
-	add_custom_command(
-    	OUTPUT "${RESOURCE_RES}"
-	    COMMAND "${WINDRES_EXECUTABLE}"
-    	    "-I${WX_INCLUDE_DIR}"
-        	"${RESOURCE_RC}"
-	        -O coff
-    	    -o "${RESOURCE_RES}"
-	    DEPENDS "${RESOURCE_RC}"
-    	VERBATIM
-	)
 
 	target_sources(opolyglot PRIVATE "${RESOURCE_RES}")
 
@@ -484,9 +473,6 @@ elseif(SNAP)
 
 			VERBATIM
 			)
-
-
-
 else()	
 endif()
 
@@ -506,29 +492,6 @@ if(ASAN)
 	set(ASAN_CXX_FLAGS "-g -fsanitize=address,undefined -fno-omit-frame-pointer -fsanitize-address-use-after-scope")
 endif()
 
-execute_process(
-    COMMAND "${WX_CONFIG_EXECUTABLE}" "${WX_CONFIG_PREFIX}" --cxxflags
-    OUTPUT_VARIABLE WX_CXXFLAGS
-    RESULT_VARIABLE WX_CONFIG_RESULT
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-
-if(NOT "${WX_CONFIG_RESULT}" STREQUAL "0")
-    message(FATAL_ERROR "Failed to run wx-config --cxxflags")
-endif()
-
-execute_process(
-    COMMAND "${WX_CONFIG_EXECUTABLE}" "${WX_CONFIG_PREFIX}" --libs
-    OUTPUT_VARIABLE WX_LIBS
-    RESULT_VARIABLE WX_CONFIG_RESULT
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
-
-
-if(NOT "${WX_CONFIG_RESULT}" STREQUAL "0")
-    message(FATAL_ERROR "Failed to run wx-config --libs")
-endif()
 
 if(SNAP)
 	if(DEFINED ENV{SNAPCRAFT_PART_INSTALL})
@@ -553,96 +516,58 @@ endif()
 
 if(BUILD_FOR_WINDOWS)
 	set(OPOLYGLOT_CXXFLAGS "")
-	set(PDFIUM_CXXFLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include")
-	set(PDFIUM_LIBS "-L${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/bin -lpdfium")
-	set(BERGAMOT_CXXFLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include -I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include/inference/src -I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include/inference/marian-fork/src -I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include/inference/marian-fork/src/3rd_party -I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include/inference -I${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/include/inference/3rd_party/ssplit-cpp/src/ssplit
-")
-	set(BERGAMOT_LIBS "-L${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/lib -lmarian.dll -lbergamot-translator-source.dll")
 elseif(SNAP)
 	set(OPOLYGLOT_CXXFLAGS "-D__SNAP")
-	set(PDFIUM_CXXFLAGS "-I${SNAPCRAFT_STAGE}/pdfium/include")
-	set(PDFIUM_LIBS "-L${SNAPCRAFT_STAGE}/pdfium/lib -lpdfium")
-	set(BERGAMOT_CXXFLAGS "-I${SNAPCRAFT_STAGE}/bergamot/inference/src -I${SNAPCRAFT_STAGE}/bergamot/inference/marian-fork/src/ -I${SNAPCRAFT_STAGE}/bergamot/inference/marian-fork/src/3rd_party/ -I${SNAPCRAFT_STAGE}/bergamot/inference/ -I${SNAPCRAFT_STAGE}/bergamot/inference/3rd_party/ssplit-cpp/src/ssplit/")
-	set(BERGAMOT_LIBS "-L${SNAPCRAFT_STAGE}/usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR} -lmarian -lbergamot-translator-source")
 elseif(FLATPAK)
 	set(OPOLYGLOT_CXXFLAGS "-g -D__FLATPAK")
-	set(PDFIUM_CXXFLAGS "-I/app/include")
-	set(PDFIUM_LIBS "-L/app/lib -lpdfium")
-	set(BERGAMOT_CXXFLAGS "-I/app/include/inference/src -I/app/include/inference/marian-fork/src/ -I/app/include/inference/marian-fork/src/3rd_party/ -I/app/include/inference/ -I/app/include/inference/3rd_party/ssplit-cpp/src/ssplit/")
-	set(BERGAMOT_LIBS "-L/app/lib -lmarian -lbergamot-translator-source")
 else()
-
 	set(OPOLYGLOT_CXXFLAGS "")
-	set(PDFIUM_CXXFLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include")
-	set(PDFIUM_LIBS "-L${CMAKE_CURRENT_SOURCE_DIR}/build/linux/lib -lpdfium")
-	set(BERGAMOT_CXXFLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include/inference/src -I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include/inference/marian-fork/src/ -I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include/inference/marian-fork/src/3rd_party/ -I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include/inference/ -I${CMAKE_CURRENT_SOURCE_DIR}/build/linux/include/inference/3rd_party/ssplit-cpp/src/ssplit/")
-	set(BERGAMOT_LIBS "-L${CMAKE_CURRENT_SOURCE_DIR}/build/linux/lib -lmarian -lbergamot-translator-source")
 	if(APPIMAGE)
 		set(OPOLYGLOT_CXXFLAGS "${OPOLYGLOT_CXXFLAGS} -D__APPIMAGE")
 	endif()
 endif()
 
-if(NOT BUILD_FOR_WINDOWS)
-	pkg_check_modules(GTK3 REQUIRED gtk+-3.0)
-
+if(BUILD_FOR_WINDOWS)
+	pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET tesseract lept libcurl openssl pdfium)
 else()
-	set(CMAKE_SYSTEM_NAME Windows)
-	set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
-	set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
-	set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
-	set(CMAKE_FIND_ROOT_PATH /opt/mingw64 /usr/x86_64-w64-mingw32)
-	set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-	set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-	set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-	set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
-	set(GTK3)
-	set(GTK3_INCLUDE_DIR)
-	set(GTK3_CFLAGS)
-	set(GTK3_LIBRARY_DIR)
-	set(GTK3_LINK_LIBRARIES)
-	set(GTK3_LDFLAGS_OTHER)
+	pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET tesseract lept libcurl openssl pdfium gtk+-3.0)
 endif()
+pkg_check_modules(BERGAMOT REQUIRED bergamot)
 
-pkg_check_modules(TESSERACT REQUIRED tesseract)
-pkg_check_modules(LEPT		REQUIRED lept)
-pkg_check_modules(LIBCURL	REQUIRED libcurl)
-pkg_check_modules(OPENSSL	REQUIRED openssl)
-
-
-
-
-message(STATUS "${GTK3_INCLUDE_DIRS}")
-message(STATUS "${GTK3_CFLAGS}")
 
 # Аналоги OPTIONS і DEBUG_OPTIONS з Makefile.
 # Передавай прапорці через крапку з комою або в shell-форматі.
-set(OPOLYGLOT_EXTRA_CXX_FLAGS "${OPOLYGLOT_CXXFLAGS} ${ASAN_CXX_FLAGS} ${WX_CXXFLAGS} ${PDFIUM_CXXFLAGS} ${GTK3_CFLAGS} ${TESSERACT_CFLAGS} ${LEPT_CFLAGS} ${LIBCURL_CFLAGS} ${OPENSSL_CFLAGS}" CACHE STRING
+set(OPOLYGLOT_EXTRA_CXX_FLAGS "${OPOLYGLOT_CXXFLAGS} ${ASAN_CXX_FLAGS}" CACHE STRING
     "Додаткові прапорці компілятора; аналог OPTIONS і DEBUG_OPTIONS")
 separate_arguments(OPOLYGLOT_EXTRA_CXX_FLAGS_LIST
     NATIVE_COMMAND "${OPOLYGLOT_EXTRA_CXX_FLAGS}")
 
 target_compile_options(opolyglot PRIVATE
-	${GTK3_CFLAGS_OTHER}
-	${TESSERACT_CFLAGS_OTHER}
-	${LEPT_CFLAGS_OTHER}
-	${LIBCURL_CFLAGS_OTHER}
-	${OPENSSL_CFLAGS_OTHER}
     ${OPOLYGLOT_EXTRA_CXX_FLAGS_LIST}
+	${DEPS_CFLAGS_OTHER}
 )
 
 
 target_include_directories(opolyglot PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_BINARY_DIR}/generated/"
+	${wxWidgets_INCLUDE_DIRS}
+	${DEPS_INCLUDE_DIRS}
 )
 
 # Аналог OPTIONS_LIB і специфічних warning-прапорців для LibOPolyglot.cpp.
-set(OPOLYGLOT_LIB_CXX_FLAGS "${BERGAMOT_CXXFLAGS}" CACHE STRING
+set(OPOLYGLOT_LIB_CXX_FLAGS "${BERGAMOT_CFLAGS_OTHER}" CACHE STRING
     "Additional flags for LibOPolyglot.cpp")
 separate_arguments(OPOLYGLOT_LIB_CXX_FLAGS_LIST
     NATIVE_COMMAND "${OPOLYGLOT_LIB_CXX_FLAGS}")
+message(STATUS "BERGAMOT : ${BERGAMOT_INCLUDE_DIRS}")
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+	set_property(SOURCE
+			"${CMAKE_CURRENT_SOURCE_DIR}/src/LibOPolyglot.cpp"
+			APPEND PROPERTY INCLUDE_DIRECTORIES
+			"${BERGAMOT_INCLUDE_DIRS}"
+			)
     set_property(SOURCE
         "${CMAKE_CURRENT_SOURCE_DIR}/src/LibOPolyglot.cpp"
         APPEND PROPERTY COMPILE_OPTIONS
@@ -655,9 +580,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         -Wno-template-id-cdtor
         -Wno-comment
         -Wno-unknown-pragmas
-    )
+    	)
 
-    # Відповідає -fPIC у Makefile для цього файла.
 	if(NOT BUILD_FOR_WINDOWS)
 	    set_property(SOURCE
         	"${CMAKE_CURRENT_SOURCE_DIR}/src/LibOPolyglot.cpp"
@@ -668,33 +592,21 @@ endif()
 
 
 	target_link_directories(opolyglot PRIVATE
-		${TESSERACT_LIBRARY_DIR}
-		${LEPT_LIBRARY_DIR}
-		${LIBCURL_LIBRARY_DIR}
-		${OPENSSL_LIBRARY_DIR}
-		${GTK3_LIBRARY_DIR}
+			${BERGAMOT_LIBRARY_DIRS}
+			${DEPS_LIBRARY_DIRS}
 		)
 
 	target_link_libraries(opolyglot PRIVATE
-		${GTK3_LINK_LIBRARIES}
-		${TESSERACT_LINK_LIBRARIES}
-		${LEPT_LINK_LIBRARIES}
-		${LIBCURL_LINK_LIBRARIES}
-		${OPENSSL_LINK_LIBRARIES}
+			wxWidgets::wxWidgets
+			${BERGAMOT_LIBRARIES}
+			${DEPS_LIBRARIES}
 		)
 
 	target_link_options(opolyglot PRIVATE
-		${TESSERACT_LDFLAGS_OTHER}
-		${LEPT_LDFLAGS_OTHER}
-		${LIBCURL_LDFLAGS_OTHER}
-		${OPENSSL_LDFLAGS_OTHER}
-		${GTK3_LDFLAGS_OTHER}
+			${BERGAMOT_LDFLAGS_OTHER}
+			${DEPS_LDFLAGS_OTHER}
 		)
 
-	include("${CMAKE_CURRENT_LIST_DIR}/cmake/functions.cmake")
-	add_link_flags_from_string(opolyglot "${WX_LIBS}")
-	add_link_flags_from_string(opolyglot "${BERGAMOT_LIBS}")
-	add_link_flags_from_string(opolyglot "${PDFIUM_LIBS}")
 
 	#For snap view snap/snapcraft.yaml.in
 	if(NOT SNAP)
@@ -712,26 +624,22 @@ if(BUILD_FOR_WINDOWS)
 			${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64/lib/pkgconfig
 		)
 
-	set(MY_PREFIX	"${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
-	get_filename_component(MY_PREFIX "${MY_PREFIX}" ABSOLUTE)
-	set(MINGW_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
-	get_filename_component(MINGW_ROOT "${MINGW_ROOT}" ABSOLUTE)
-	message(STATUS "MY_PREFIX:" ${MY_PREFIX})
-	message(STATUS "MINGW_ROOT:" ${MINGW_ROOT})
 	set(TOOLCHAIN_FILE "${CMAKE_BINARY_DIR}/toolchain-mingw.cmake")
 
+	set(CMAKE_INSTALL_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/build/mingw64")
+	get_filename_component(CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}" ABSOLUTE)
 	
 	file(GENERATE
 			OUTPUT "${TOOLCHAIN_FILE}"
 			CONTENT "
-			get_filename_component(MINGW_ROOT \"${MINGW_ROOT}\" REALPATH)
+			get_filename_component(MINGW_ROOT \"${CMAKE_INSTALL_PREFIX}\" REALPATH)
 
 			set(CMAKE_SYSTEM_NAME Windows)
 			set(CMAKE_C_COMPILER   x86_64-w64-mingw32-gcc)
 			set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)
 			set(CMAKE_RC_COMPILER  x86_64-w64-mingw32-windres)
 
-			set(CMAKE_FIND_ROOT_PATH \"\${MINGW_ROOT}\" \"/usr/x86_64-w64-mingw32\")
+			set(CMAKE_FIND_ROOT_PATH \"\${CMAKE_INSTALL_PREFIX}\" \"/usr/x86_64-w64-mingw32\")
 			set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 			set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 			set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -755,16 +663,18 @@ else()
 	set(PKG_CFLAGS "$ENV{CFLAGS} -fPIC")
 	string(STRIP "${PKG_CFLAGS}" PKG_CFLAGS)
 
-	set(MY_PREFIX	"${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
-	get_filename_component(MY_PREFIX "${MY_PREFIX}" ABSOLUTE)
+	set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/build/linux")
+	get_filename_component(CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}" ABSOLUTE)
 	set(CMAKE_FIND_ROOT_PATH
-			"${MY_PREFIX}"
+			"${CMAKE_INSTALL_PREFIX}"
 	   )
 	set(PDFIUM_FILE "pdfium-linux-x64.tgz")
 	set(PDFIUM_URL "${PDFIUM_URL_LINUX}")
 	set(PDFIUM_SHA	"SHA256=${PDFIUM_SHA256_LINUX}")
 endif()
 
+message(STATUS "Cmake Install prefix: ${CMAKE_INSTALL_PREFIX}")
+message(STATUS "Cmake prefix patch: ${CMAKE_PREFIX_PATH}")
 cmake_host_system_information(RESULT NUMBER_JOBS QUERY NUMBER_OF_LOGICAL_CORES)
 
 
@@ -781,8 +691,8 @@ ExternalProject_Add(
 		GIT_TAG        ${ZLIB_VERSION}
 		CMAKE_ARGS     
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		)
 
 
@@ -801,7 +711,7 @@ if(BUILD_FOR_WINDOWS)
 			CONFIGURE_COMMAND
 			${CMAKE_COMMAND} -E env "CFLAGS=${PCRE_CFLAGS}"
 			/bin/sh -c
-			"ls && ./autogen.sh && ./configure --prefix=${MY_PREFIX} ${PCRE_HOST} --build=x86_64-linux-gnu"
+			"ls && ./autogen.sh && ./configure --prefix=${CMAKE_INSTALL_PREFIX} ${PCRE_HOST} --build=x86_64-linux-gnu"
 			USES_TERMINAL_CONFIGURE TRUE
 			BUILD_COMMAND make -j${NUMBER_JOBS}
 			INSTALL_COMMAND make install
@@ -816,8 +726,8 @@ else()
 			UPDATE_DISCONNECTED TRUE
 			DEPENDS	zlib	
 			CMAKE_ARGS     
-			-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-			-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+			-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+			-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 			-DCMAKE_POSITION_INDEPENDENT_CODE=ON
 			-DCMAKE_BUILD_TYPE=Release
 			-DPCRE2_BUILD_PCRE2GREP=OFF
@@ -832,9 +742,9 @@ ExternalProject_Add(
 		GIT_TAG			${JPEGTURBO_VERSION}
 		CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
 		-DCMAKE_SYSTEM_PROCESSOR=x86_64 
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
 		-DENABLE_SHARED=OFF
 		-DENABLE_STATIC=ON
@@ -863,8 +773,8 @@ ExternalProject_Add(
 		BUILD_COMMAND 
 		${JBIGKIT_ENV}
 		make -C ./libjbig ${JBIGKIT_MAKE}
-		INSTALL_COMMAND sh -c "cp ./libjbig/*.h ${MY_PREFIX}/include/ && cp ./libjbig/*.a ${MY_PREFIX}/lib/"
-		BUILD_BYPRODUCTS ${MY_PREFIX}/lib/libjbig.a
+		INSTALL_COMMAND sh -c "cp ./libjbig/*.h ${CMAKE_INSTALL_PREFIX}/include/ && cp ./libjbig/*.a ${CMAKE_INSTALL_PREFIX}/lib/"
+		BUILD_BYPRODUCTS ${CMAKE_INSTALL_PREFIX}/lib/libjbig.a
 		)
 
 ExternalProject_Add(
@@ -874,13 +784,13 @@ ExternalProject_Add(
 		DEPENDS			zlib jbigkit libjpeg-turbo
 		CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
 		-DCMAKE_BUILD_TYPE=Release
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		-DCMAKE_INSTALL_LIBDIR=lib
-		-DCMAKE_C_FLAGS=-I${MY_PREFIX}/include
-		-DCMAKE_EXE_LINKER_FLAGS=-L${MY_PREFIX}/lib
-		-DCMAKE_SHARED_LINKER_FLAGS=-L${MY_PREFIX}/lib
+		-DCMAKE_C_FLAGS=-I${CMAKE_INSTALL_PREFIX}/include
+		-DCMAKE_EXE_LINKER_FLAGS=-L${CMAKE_INSTALL_PREFIX}/lib
+		-DCMAKE_SHARED_LINKER_FLAGS=-L${CMAKE_INSTALL_PREFIX}/lib
 		-Dtiff-deprecated=OFF
 		)
 
@@ -891,9 +801,9 @@ ExternalProject_Add(
 		DEPENDS			zlib
 		CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DZLIB_ROOT=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DZLIB_ROOT=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		)
 
 if(BUILD_FOR_WINDOWS)
@@ -902,15 +812,15 @@ if(BUILD_FOR_WINDOWS)
 			"--cross-compile-prefix=x86_64-w64-mingw32-"
 	   )
 	set(OPENSSL_BYPRODUCTS
-			"${MY_PREFIX}/lib/libssl.dll"
-			"${MY_PREFIX}/lib/libcrypto.dll"
+			"${CMAKE_INSTALL_PREFIX}/lib/libssl.dll"
+			"${CMAKE_INSTALL_PREFIX}/lib/libcrypto.dll"
 	   )
 else()
 	set(OPENSSL_TARGET linux-x86_64)
 	set(OPENSSL_CROSS_ARGS)
 	set(OPENSSL_BYPRODUCTS
-			"${MY_PREFIX}/lib/libssl.so"
-			"${MY_PREFIX}/lib/libcrypto.so"
+			"${CMAKE_INSTALL_PREFIX}/lib/libssl.so"
+			"${CMAKE_INSTALL_PREFIX}/lib/libcrypto.so"
 	   )
 endif()
 ExternalProject_Add(
@@ -921,12 +831,12 @@ ExternalProject_Add(
 	BUILD_IN_SOURCE TRUE
   	CONFIGURE_COMMAND ./Configure 
 		${OPENSSL_TARGET}
-    	--prefix=${MY_PREFIX}
-    	--openssldir=${MY_PREFIX}
+    	--prefix=${CMAKE_INSTALL_PREFIX}
+    	--openssldir=${CMAKE_INSTALL_PREFIX}
     	shared
 		zlib
-		--with-zlib-include=${MY_PREFIX}/include
-		--with-zlib-lib=${MY_PREFIX}/lib
+		--with-zlib-include=${CMAKE_INSTALL_PREFIX}/include
+		--with-zlib-lib=${CMAKE_INSTALL_PREFIX}/lib
     	no-unit-test
     	no-idea
     	no-tests
@@ -956,11 +866,11 @@ ExternalProject_Add(
 	CONFIGURE_COMMAND 
 		${CMAKE_COMMAND} -E env "CFLAGS=${PKG_CFLAGS}"
 		/bin/sh -c
-        "./autogen.sh && ./configure ${LIBPSL_CONFIGURE_ARGS} --build=x86_64-linux-gnu --prefix=${MY_PREFIX} --enable-static --disable-shared --disable-idn --disable-runtime --enable-builtin"		
+        "./autogen.sh && ./configure ${LIBPSL_CONFIGURE_ARGS} --build=x86_64-linux-gnu --prefix=${CMAKE_INSTALL_PREFIX} --enable-static --disable-shared --disable-idn --disable-runtime --enable-builtin"		
 	USES_TERMINAL_CONFIGURE TRUE
 	BUILD_COMMAND make -j${NUMBER_JOBS}
 	INSTALL_COMMAND	make install
-	BUILD_BYPRODUCTS ${MY_PREFIX}/lib/libpsl.a
+	BUILD_BYPRODUCTS ${CMAKE_INSTALL_PREFIX}/lib/libpsl.a
 	)
 
 ExternalProject_Add(
@@ -970,8 +880,8 @@ ExternalProject_Add(
 	DEPENDS			openssl libpsl
 	CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX} 
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} 
 		-DCMAKE_INSTALL_LIBDIR=lib 
    		-DBUILD_SHARED_LIBS=ON 
     	-DCURL_USE_MBEDTLS=OFF 
@@ -980,7 +890,7 @@ ExternalProject_Add(
 		)
 
 if(BUILD_FOR_WINDOWS)
-	set(WXWIDGETS_CONFIG "--host=x86_64-w64-mingw32 PKG_CONFIG_PATH=${MY_PREFIX} PKG_CONFIG_LIBDIR=${MY_PREFIX}/lib/pkgconfig")
+	set(WXWIDGETS_CONFIG "--host=x86_64-w64-mingw32 PKG_CONFIG_PATH=${CMAKE_INSTALL_PREFIX} PKG_CONFIG_LIBDIR=${CMAKE_INSTALL_PREFIX}/lib/pkgconfig")
 else()
 	set(WXWIDGETS_CONFIG "--build=x86_64-linux-gnu --without-wayland --enable-utf8")
 endif()
@@ -988,11 +898,11 @@ ExternalProject_Add(
 	wxwidgets
 	GIT_REPOSITORY	https://github.com/wxWidgets/wxWidgets
 	GIT_TAG			${WXWIDGETS_VERSION}
-	DEPENDS			zlib libpng libtiff libjpeg-turbo
+	DEPENDS			zlib libpng libtiff libjpeg-turbo pcre2
 	BUILD_IN_SOURCE TRUE
 	CONFIGURE_COMMAND
 		/bin/sh -c
-		"./autogen.sh && ./configure --prefix=${MY_PREFIX} ${WXWIDGETS_CONFIG} --enable-monolithic --without-opengl "
+		"./autogen.sh && ./configure --prefix=${CMAKE_INSTALL_PREFIX} ${WXWIDGETS_CONFIG} --enable-monolithic --without-opengl "
 	USES_TERMINAL_CONFIGURE TRUE
 	BUILD_COMMAND make -j${NUMBER_JOBS}
 	INSTALL_COMMAND make install
@@ -1005,8 +915,8 @@ ExternalProject_Add(
 	DEPENDS			zlib libtiff libpng
 	CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX} 
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} 
 		-DCMAKE_INSTALL_LIBDIR=lib
 		-DENABLE_GIF=OFF 
 		-DENABLE_WEBP=OFF 
@@ -1018,8 +928,8 @@ if(BUILD_FOR_WINDOWS)
 	ExternalProject_Add_Step(leptonica rename_pc
     	COMMAND
 	        ${CMAKE_COMMAND} -E rename
-        	"${MY_PREFIX}/lib/pkgconfig/lept_Release.pc"
-    	    "${MY_PREFIX}/lib/pkgconfig/lept.pc"
+        	"${CMAKE_INSTALL_PREFIX}/lib/pkgconfig/lept_Release.pc"
+    	    "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig/lept.pc"
 	    DEPENDEES install
     	COMMENT "Renaming lept_Release.pc to lept.pc"
 		)
@@ -1027,10 +937,10 @@ endif()
 
 if(BUILD_FOR_WINDOWS)
 	set(TESSERACT_HOST "--host=x86_64-w64-mingw32")
-	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica.dll\"")
+	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${CMAKE_INSTALL_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${CMAKE_INSTALL_PREFIX}/lib -lleptonica.dll\"")
 else()
 	set(TESSERACT_HOST "")
-	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${MY_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${MY_PREFIX}/lib -lleptonica\"")
+	set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${CMAKE_INSTALL_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${CMAKE_INSTALL_PREFIX}/lib -lleptonica\"")
 endif()
 ExternalProject_Add(
 	tesseract
@@ -1040,9 +950,9 @@ ExternalProject_Add(
 	BUILD_IN_SOURCE	TRUE
 	CONFIGURE_COMMAND
 		 ${CMAKE_COMMAND} -E env
-		"PKG_CONFIG_PATH=${MY_PREFIX}/lib/pkgconfig:$PKG_CONFIG_PATH"
+		"PKG_CONFIG_PATH=${CMAKE_INSTALL_PREFIX}/lib/pkgconfig:$PKG_CONFIG_PATH"
         /bin/sh -c
-        "set -e && echo \"${TESSERACT_LIBS}\" && ./autogen.sh && ${TESSERACT_LIBS} ./configure LDFLAGS=\"-L${MY_PREFIX}/lib -static-libstdc++ -static-libgcc\" ${TESSERACT_HOST} --disable-debug --build=x86_64-linux-gnu --without-curl --prefix=${MY_PREFIX}"
+        "set -e && echo \"${TESSERACT_LIBS}\" && ./autogen.sh && ${TESSERACT_LIBS} ./configure LDFLAGS=\"-L${CMAKE_INSTALL_PREFIX}/lib -static-libstdc++ -static-libgcc\" ${TESSERACT_HOST} --disable-debug --build=x86_64-linux-gnu --without-curl --prefix=${CMAKE_INSTALL_PREFIX}"
 	USES_TERMINAL_CONFIGURE TRUE
 	BUILD_COMMAND make -j${NUMBER_JOBS}
 	INSTALL_COMMAND make install
@@ -1054,8 +964,8 @@ ExternalProject_Add(
 	GIT_TAG			${OPENBLAS_VERSION}
 	CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		-DCMAKE_BUILD_TYPE=Release  
 		-DDYNAMIC_ARCH=0 
 		-DBINARY=64 
@@ -1072,9 +982,11 @@ ExternalProject_Add(
 if(BUILD_FOR_WINDOWS)
 	set(BERGAMOT_PATH
 			"${CMAKE_CURRENT_SOURCE_DIR}/patch/translations.mingw.patch")
+	set(BERGAMOT_LIBS "-lmarian.dll -lbergamot-translator-source.dll")
 else()
 	set(BERGAMOT_PATH
 			"${CMAKE_CURRENT_SOURCE_DIR}/patch/translations.patch")
+	set(BERGAMOT_LIBS "-lmarian -lbergamot-translator-source")
 endif()
 ExternalProject_Add(
 	bergamot
@@ -1089,15 +1001,15 @@ ExternalProject_Add(
 	LIST_SEPARATOR	"|"
 	CMAKE_ARGS
 		$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
-		-DCMAKE_PREFIX_PATH=${MY_PREFIX}
-		-DCMAKE_INSTALL_PREFIX=${MY_PREFIX}
+		-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+		-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 		-DSSPLIT_USE_INTERNAL_PCRE2=OFF
 		-DCOMPILE_LIBRARY_ONLY=ON 
 		-DCMAKE_SYSTEM_PROCESSOR=x86_64 
 		-DBUILD_ARCH=core2 
 		-DUSE_THREAD=ON 
 		-DCMAKE_BUILD_TYPE=Release 
-		-DCMAKE_INCLUDE_PATH=${MY_PREFIX}/include/openblas|${MY_PREFIX}/include
+		-DCMAKE_INCLUDE_PATH=${CMAKE_INSTALL_PREFIX}/include/openblas|${CMAKE_INSTALL_PREFIX}/include
 		"-DCMAKE_EXE_LINKER_FLAGS:STRING=-static-libstdc++ -static-libgcc"
 	INSTALL_COMMAND ""
 	)
@@ -1105,7 +1017,7 @@ ExternalProject_Add_Step(bergamot copy_inference
     COMMAND
         "${CMAKE_COMMAND}" -E copy_directory
         "<SOURCE_DIR>/inference"
-        "${MY_PREFIX}/include/inference"
+        "${CMAKE_INSTALL_PREFIX}/include/inference"
 
     DEPENDEES
         patch
@@ -1117,30 +1029,30 @@ ExternalProject_Add_Step(bergamot copy_inference
         <SOURCE_DIR>
 
     COMMENT
-        "Copying Bergamot inference directory to ${MY_PREFIX}/include/inference"
+        "Copying Bergamot inference directory to ${CMAKE_INSTALL_PREFIX}/include/inference"
 		)
 if(BUILD_FOR_WINDOWS)
     ExternalProject_Add_Step(bergamot copy_outputs
         COMMAND "${CMAKE_COMMAND}" -E make_directory
-                "${MY_PREFIX}/bin"
+                "${CMAKE_INSTALL_PREFIX}/bin"
         COMMAND "${CMAKE_COMMAND}" -E make_directory
-                "${MY_PREFIX}/lib"
+                "${CMAKE_INSTALL_PREFIX}/lib"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/inference/marian-fork/src/libmarian.dll"
-                "${MY_PREFIX}/bin/libmarian.dll"
+                "${CMAKE_INSTALL_PREFIX}/bin/libmarian.dll"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/inference/src/translator/libbergamot-translator-source.dll"
-                "${MY_PREFIX}/bin/libbergamot-translator-source.dll"
+                "${CMAKE_INSTALL_PREFIX}/bin/libbergamot-translator-source.dll"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/libmarian.dll.a"
-                "${MY_PREFIX}/lib/libmarian.dll.a"
+                "${CMAKE_INSTALL_PREFIX}/lib/libmarian.dll.a"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/inference/src/translator/libbergamot-translator-source.dll.a"
-                "${MY_PREFIX}/lib/libbergamot-translator-source.dll.a"
+                "${CMAKE_INSTALL_PREFIX}/lib/libbergamot-translator-source.dll.a"
 
         DEPENDEES build
         DEPENDERS install
@@ -1150,15 +1062,15 @@ if(BUILD_FOR_WINDOWS)
 else()
     ExternalProject_Add_Step(bergamot copy_outputs
         COMMAND "${CMAKE_COMMAND}" -E make_directory
-                "${MY_PREFIX}/lib"
+                "${CMAKE_INSTALL_PREFIX}/lib"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/libmarian.so"
-                "${MY_PREFIX}/lib/libmarian.so"
+                "${CMAKE_INSTALL_PREFIX}/lib/libmarian.so"
 
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
                 "<SOURCE_DIR>/inference/src/translator/libbergamot-translator-source.so"
-                "${MY_PREFIX}/lib/libbergamot-translator-source.so"
+                "${CMAKE_INSTALL_PREFIX}/lib/libbergamot-translator-source.so"
 
         DEPENDEES build
         DEPENDERS install
@@ -1166,7 +1078,6 @@ else()
         COMMENT "Copying Bergamot Linux libraries"
     )
 endif()
-
 ExternalProject_Add(
 		pdfium_prebuilt               
 		URL	  ${PDFIUM_URL}
@@ -1186,8 +1097,63 @@ ExternalProject_Add(
 			${CMAKE_COMMAND} -E echo "Unpack pdfium…"
 			&& tar xvf "${CMAKE_BINARY_DIR}/_downloads/${PDFIUM_FILE}"
 			--strip-components=0
-			-C "${MY_PREFIX}"
+			-C "${CMAKE_INSTALL_PREFIX}"
+		INSTALL_COMMAND ""
 		)
+
+include(GNUInstallDirs)
+
+message(STATUS "CMAKE_INSTALL_LIBDIR: ${CMAKE_INSTALL_LIBDIR}")
+configure_file(
+		cmake/bergamot.pc.in
+		bergamot.pc
+		@ONLY
+		)
+
+#install(
+#		FILES 			"${CMAKE_CURRENT_BINARY_DIR}/bergamot.pc"
+#		DESTINATION		"${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+#	   )
+
+ExternalProject_Add_Step(bergamot copy_bergamot_pc
+		COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_BINARY_DIR}/bergamot.pc"
+				"${CMAKE_INSTALL_PREFIX}/lib/pkgconfig"
+		DEPENDEES build
+		DEPENDERS install
+		WORKING_DIRECTORY <SOURCE_DIR>
+		COMMENT "Copying pc file bergamot"
+		)
+
+if(BUILD_FOR_WINDOWS)
+	set(PDFIUM_LIBDIR "\$\{prefix\}/bin")
+else()
+	set(PDFIUM_LIBDIR "\$\{prefix\}/lib")
+endif()
+
+configure_file(
+		cmake/pdfium.pc.in
+		pdfium.pc
+		@ONLY
+		)
+
+#install(
+#		FILES		"${CMAKE_CURRENT_BINARY_DIR}/pdfium.pc"
+#		DESTINATION	"${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+#	   )
+
+
+ExternalProject_Add_Step(pdfium_prebuilt copy_pdfium_pc
+		COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_BINARY_DIR}/pdfium.pc"
+				"${CMAKE_INSTALL_PREFIX}/lib/pkgconfig"
+		DEPENDEES build
+		DEPENDERS install
+		WORKING_DIRECTORY <SOURCE_DIR>
+		COMMENT "Copying pc file pdfium"
+		)
+
+
 
 add_custom_target(build_deps
     DEPENDS zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica tesseract openblas bergamot pdfium_prebuilt 
