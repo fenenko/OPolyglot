@@ -42,127 +42,21 @@ cleanup:
   - /bin/wxrc
   - /share/doc/pcre2
 modules:
-  - name: pdfium
-    buildsystem: simple
-    only-arches: [x86_64]
-    build-commands:
-      - mkdir -p /app/lib /app/include
-      - ls
-      - cp -r lib/* /app/lib/
-      - cp -r include/* /app/include/
-    sources:
-      - type: archive
-        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7988/pdfium-linux-x64.tgz
-        sha256: 7358c15e26a746cd67854887ea11b3b807c436056788eee9294fb972b8f8e0be
-        strip-components: 0
-  - name: leptonica
-    buildsystem: autotools
-    only-arches: [x86_64]
-    sources:
-      - type: archive
-        url: https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz
-        sha256: c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7
-  - name: tesseract
-    buildsystem: autotools
-    only-arches: [x86_64]
-    sources:
-      - type: archive
-        url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.2.tar.gz
-        sha256: 6235ea0dae45ea137f59c09320406f5888383741924d98855bd2ce0d16b54f21
-  - name: openblas
-    buildsystem: cmake
-    only-arches: [x86_64]
-    build-options:
-      cflags: "-Wno-unused-variable -Wno-maybe-uninitialized"
-      cxxflags: "-Wno-unused-variable -Wno-maybe-uninitialized"
-    config-opts:
-      - -DCMAKE_INSTALL_LIBDIR=lib
-      - -DCMAKE_BUILD_TYPE=Release
-      - -DDYNAMIC_ARCH=0
-      - -DBINARY=64
-      - -DNO_AVX=1
-      - -DNO_AVX2=1
-      - -DUSE_THREAD=0
-      - -DNO_AFFINITY=1
-      - -DBUILD_SHARED_LIBS=ON
-      - -DBUILD_TESTING=OFF 
-      - -DNOFORTRAN=1
-      - -DTARGET=CORE2
-      - "-DCMAKE_SHARED_LINKER_FLAGS=-L/usr/lib/x86_64-linux-gnu/ -lgfortran"
-      - "-DCMAKE_EXE_LINKER_FLAGS=-L/usr/lib/x86_64-linux-gnu/ -lgfortran"
-    sources:
-      - type: archive
-        url: https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.32/OpenBLAS-0.3.32.tar.gz
-        sha256: f8a1138e01fddca9e4c29f9684fd570ba39dedc9ca76055e1425d5d4b1a4a766
-  - name: bergamot
-    buildsystem: simple
-    only-arches: [x86_64]
-    build-options:
-      env:
-        CXXFLAGS: "-Wno-array-bounds -Wno-error -Wno-error=array-bounds"
-    build-args:
-      - --share=network
-    build-commands:
-      - gcc --version
-      - ls /app/lib
-      - cp -r ./inference/ /app/include/
-      - grep -rn "Werror" inference/ --include=CMakeLists.txt --include=*.cmake
-      - sed -n '325p' inference/marian-fork/CMakeLists.txt
-      - sed -i '325s/-Werror;/-Wno-array-bounds;/' inference/marian-fork/CMakeLists.txt
-      - sed -n '325p' inference/marian-fork/CMakeLists.txt
-      - sed -i 's/ -Werror / /' inference/marian-fork/src/3rd_party/intgemm/CMakeLists.txt
-      - cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREADS=ON -DLAPACK_LIBRARIES=/app/lib/libopenblas.so -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_CXX_FLAGS="-Wno-error -Wno-error=array-bounds -Wno-array-bounds" -DCMAKE_BUILD_TYPE=Release ./
-      - make 
-      - cp libmarian.so /app/lib
-      - cp ./inference/src/translator/libbergamot-translator-source.so /app/lib
-    sources:
-      - type: git
-        url: https://github.com/mozilla/translations/
-#commit: c458f2fcb6dd6f890d92ff8272b548a35d1e5c64
-        commit: 69c16b73f5e907466799d79e14b8df2241479c41
-      - type: patch
-        path: opolyglot-fix.patch
-  - name: wxWidgets
-    buildsystem: cmake
-    only-arches: [x86_64]
-    config-opts:
-      - -DwxBUILD_TOOLKIT=gtk3 
-      - -DCMAKE_CXX_STANDARD=17
-      - -DwxUSE_LIBICONV=ON
-      - -DwxBUILD_MONOLITHIC=OFF
-      - -DwxUSE_MEDIACTRL=OFF
-      - -DwxUSE_HTML=ON
-      - -DwxUSE_RICHTEXT=OFF
-      - -DwxUSE_WEBVIEW=OFF
-      - -DwxUSE_POSTSCRIPT=ON
-      - -DwxUSE_OPENGL=OFF
-      - -DCMAKE_INSTALL_PREFIX=/app
-      - -DCMAKE_INSTALL_LIBDIR=lib
-    sources:
-      - type: archive
-        url: https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
-        sha256: 815c16cafa4fcbfcf25c5c0a3418309c62257b8a3b6f91d85a1367a134f98c98
   - name: OPolyglot
     buildsystem: simple
     only-arches: [x86_64]
     build-options:                                       
+      build-args:
+        - --share=network
       env:  
         CFLAGS: "-g -O0"
         CXXFLAGS: "-g -O0"
 #PKG_CONFIG_PATH: /app/lib/pkgconfig
     build-commands:
-      - ls /app/lib
-      - ls /app/lib/pkgconfig
-      - make -f Makefile FLATPAK=1 clean
-      - make -f Makefile FLATPAK=1 CXXFLAGS="-g -O0" CFLAGS="-g -O0" build
-      - make -f Makefile FLATPAK=1 compile-po 
-      - cp ./bin/opolyglot /app/bin
-      - mkdir -p /app/share/opolyglot
-      - cp ./res/download.xml /app/share/opolyglot
-      - cp ./res/cacert.pem /app/share/opolyglot
-      - cp ./doc/LICENSES.flatpak.txt /app/share/opolyglot/LICENSES.txt
-      - cp README.md /app/share/opolyglot
-      - cp -r ./bin/locale /app
+      - cmake -S . -B build -DFLATPAK=ON -DBUILD_DEPS=ON
+      - cmake --build build --target build_deps
+      - cmake -S . -B build -DFLATPAK=ON -DBUILD_DEPS=ON
+      - cmake --build build --target opolyglot
     sources:
       - type: dir
         path: ../

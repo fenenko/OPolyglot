@@ -220,7 +220,6 @@ if(NOT BUILD_DEPS)
 	endif()
 	
 	find_package(PkgConfig REQUIRED)
-	# n
 	find_package(wxWidgets REQUIRED COMPONENT mono)
 
 #generation <Version.h>
@@ -274,12 +273,21 @@ if(NOT SNAP)
 	set(MO_FILES)
 
 	foreach(LOCALE IN LISTS LOCALES)
-    	set(PO_FILE
-        	"${CMAKE_CURRENT_SOURCE_DIR}/src/locale/${LOCALE}/opolyglot.po")
-	    set(MO_DIR
-    	    "${CMAKE_CURRENT_SOURCE_DIR}/bin/locale/${LOCALE}")
-	    set(MO_FILE
-    	    "${MO_DIR}/opolyglot.mo")
+		if(FLATPAK)
+	    	set(PO_FILE
+    	    	"${CMAKE_CURRENT_SOURCE_DIR}/src/locale/${LOCALE}/opolyglot.po")
+		    set(MO_DIR
+    		    "/app/locale/${LOCALE}")
+		    set(MO_FILE
+	    	    "${MO_DIR}/opolyglot.mo")
+		else()
+	    	set(PO_FILE
+    	    	"${CMAKE_CURRENT_SOURCE_DIR}/src/locale/${LOCALE}/opolyglot.po")
+	    	set(MO_DIR
+    	    	"${CMAKE_CURRENT_SOURCE_DIR}/bin/locale/${LOCALE}")
+		    set(MO_FILE
+    		    "${MO_DIR}/opolyglot.mo")
+		endif()
 
 	    add_custom_command(
     	    OUTPUT "${MO_FILE}"
@@ -334,14 +342,6 @@ if(BUILD_FOR_WINDOWS)
 	    "${CMAKE_CURRENT_SOURCE_DIR}/bin/setup.iss"
     	@ONLY
 	)	
-#build resource
-	find_program(WINDRES_EXECUTABLE
-    	NAMES x86_64-w64-mingw32-windres
-	    REQUIRED
-	)
-
-
-	target_sources(opolyglot PRIVATE "${RESOURCE_RES}")
 
 #copy using dll and strip 
 	message(STATUS "Start find and copy dll dependencies")
@@ -361,6 +361,28 @@ if(BUILD_FOR_WINDOWS)
 			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
 				"${CMAKE_CURRENT_SOURCE_DIR}/res/download.xml"
 				"${CMAKE_CURRENT_SOURCE_DIR}/bin/res"
+			VERBATIM
+			)
+elseif(FLATPAK)
+	file(MAKE_DIRECTORY "/app/share/opolyglot")
+	add_custom_command(TARGET opolyglot POST_BUILD
+			COMMAND "${CMAKE_COMMAND}" -E echo
+				"copy resources"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/bin/opolyglot"
+				"/app/bin"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/res/download.xml"
+				"/app/share/opolyglot"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/res/cacert.pem"
+				"/app/share/opolyglot"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/doc/LICENSES.flatpak.txt"
+				"/app/share/opolyglot/LICENSES.txt"
+			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+				"${CMAKE_CURRENT_SOURCE_DIR}/README.md"
+				"/app/share/opolyglot"
 			VERBATIM
 			)
 elseif(APPIMAGE)
@@ -519,7 +541,7 @@ if(BUILD_FOR_WINDOWS)
 elseif(SNAP)
 	set(OPOLYGLOT_CXXFLAGS "-D__SNAP")
 elseif(FLATPAK)
-	set(OPOLYGLOT_CXXFLAGS "-g -D__FLATPAK")
+	set(OPOLYGLOT_CXXFLAGS "-g -O0 -D__FLATPAK")
 else()
 	set(OPOLYGLOT_CXXFLAGS "")
 	if(APPIMAGE)
@@ -651,6 +673,12 @@ if(BUILD_FOR_WINDOWS)
 	set(PDFIUM_FILE "pdfium-win-x64.tgz")
 	set(PDFIUM_URL	"${PDFIUM_URL_MINGW}")
 	set(PDFIUM_SHA	"SHA256=${PDFIUM_SHA256_MINGW}")
+elseif(FLATPAK)
+	message(STATUS "Build for Linux flatpak")
+	set(PDFIUM_FILE "pdfium-linux-x64.tgz")
+	set(PDFIUM_URL "${PDFIUM_URL_LINUX}")
+	set(PDFIUM_SHA	"SHA256=${PDFIUM_SHA256_LINUX}")
+
 else()
 	message(STATUS "Build for Linux")
 	file(MAKE_DIRECTORY
@@ -890,10 +918,16 @@ ExternalProject_Add(
 		)
 
 if(BUILD_FOR_WINDOWS)
+	set(WXWIDGETS_DEPS	zlib libpng libtiff libjpeg-turbo pcre2)
 	set(WXWIDGETS_CONFIG "--host=x86_64-w64-mingw32 PKG_CONFIG_PATH=${CMAKE_INSTALL_PREFIX} PKG_CONFIG_LIBDIR=${CMAKE_INSTALL_PREFIX}/lib/pkgconfig")
+elseif(FLATPAK)
+	set(WXWIDGETS_DEPS	"")
+	set(WXWIDGETS_CONFIG "--build=x86_64-linux-gnu --enable-utf8")
 else()
+	set(WXWIDGETS_DEPS	zlib libpng libtiff libjpeg-turbo pcre2)
 	set(WXWIDGETS_CONFIG "--build=x86_64-linux-gnu --without-wayland --enable-utf8")
 endif()
+message(STATUS "Dependencies wxWidgets: ${WXWIDGETS_DEPS}")
 ExternalProject_Add(
 	wxwidgets
 	GIT_REPOSITORY	https://github.com/wxWidgets/wxWidgets
@@ -908,6 +942,13 @@ ExternalProject_Add(
 	INSTALL_COMMAND make install
 	)
 
+if(BUILD_FOR_WINDOWS)
+	set(LEPTONICA_DEPS zlib libtiff libpng)
+elseif(FLATPAK)
+	set(LEPTONICA_DEPS "")
+else()
+	set(LEPTONICA_DEPS zlib libtiff libpng)
+endif()
 ExternalProject_Add(
 	leptonica
 	GIT_REPOSITORY	https://github.com/DanBloomberg/leptonica
@@ -980,19 +1021,28 @@ ExternalProject_Add(
 		)
 
 if(BUILD_FOR_WINDOWS)
+	set(BERGAMOT_DEPS openblas pcre2)
 	set(BERGAMOT_PATH
 			"${CMAKE_CURRENT_SOURCE_DIR}/patch/translations.mingw.patch")
 	set(BERGAMOT_LIBS "-lmarian.dll -lbergamot-translator-source.dll")
+elseif(FLATPAK)
+	set(BERGAMOT_DEPS openblas)
+	set(BERGAMOT_PATH
+			"${CMAKE_CURRENT_SOURCE_DIR}/patch/translation.patch"
+			)
+	set(BERGAMOT_LIBS "-lmarian -lbergamot_translator-source")
 else()
+	set(BERGAMOT_DEPS openblas pcre2)
 	set(BERGAMOT_PATH
 			"${CMAKE_CURRENT_SOURCE_DIR}/patch/translations.patch")
 	set(BERGAMOT_LIBS "-lmarian -lbergamot-translator-source")
 endif()
+message(STATUS "Dependencies bergamot: ${BERGAMOT_DEPS}")
 ExternalProject_Add(
 	bergamot
 	GIT_REPOSITORY	https://github.com/mozilla/translations/
 	GIT_TAG			${BERGAMOT_VERSION}
-	DEPENDS 		openblas pcre2
+	DEPENDS 		${BERGAMOT_DEPS}
 	BUILD_IN_SOURCE	TRUE
 	PATCH_COMMAND
 		/bin/sh -c
@@ -1154,8 +1204,17 @@ ExternalProject_Add_Step(pdfium_prebuilt copy_pdfium_pc
 		)
 
 
-
+if(BUILD_FOR_WINDOWS)
 add_custom_target(build_deps
     DEPENDS zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica tesseract openblas bergamot pdfium_prebuilt 
 	)
+elseif(FLATPAK)
+	add_custom_target(build_deps
+			DEPENDS leptonica pdfium_prebuilt tesseract bergamot wxwidgets
+			)
+else()
+add_custom_target(build_deps
+    DEPENDS zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica tesseract openblas bergamot pdfium_prebuilt 
+	)
+endif()
 endif()
