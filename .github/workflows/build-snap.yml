@@ -40,7 +40,7 @@ jobs:
       - name: Prepare snapcraft.yaml
         env:
           BRANCH_NAME: ${{ github.ref_name }}
-        run: envsubst '${BRANCH_NAME}' < snap/snapcraft.yaml.in > snap/snapcraft.yaml
+        run: cmake -S . -B build -DBUILD_DEPS=ON -DSNAP=ON
 
       - name: Build Snap
         id: snapcraft

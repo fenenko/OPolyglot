@@ -52,8 +52,8 @@ modules:
       - cp -r include/* /app/include/
     sources:
       - type: archive
-        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7988/pdfium-linux-x64.tgz
-        sha256: 7358c15e26a746cd67854887ea11b3b807c436056788eee9294fb972b8f8e0be
+        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-linux-x64.tgz
+        sha256: c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8
         strip-components: 0
   - name: leptonica
     buildsystem: autotools
@@ -67,8 +67,8 @@ modules:
     only-arches: [x86_64]
     sources:
       - type: archive
-        url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.2.tar.gz
-        sha256: 6235ea0dae45ea137f59c09320406f5888383741924d98855bd2ce0d16b54f21
+        url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.6.tar.gz
+        sha256: 0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd
   - name: openblas
     buildsystem: cmake
     only-arches: [x86_64]
@@ -92,8 +92,8 @@ modules:
       - "-DCMAKE_EXE_LINKER_FLAGS=-L/usr/lib/x86_64-linux-gnu/ -lgfortran"
     sources:
       - type: archive
-        url: https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.32/OpenBLAS-0.3.32.tar.gz
-        sha256: f8a1138e01fddca9e4c29f9684fd570ba39dedc9ca76055e1425d5d4b1a4a766
+        url: https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz
+        sha256: cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed
   - name: bergamot
     buildsystem: simple
     only-arches: [x86_64]
@@ -140,8 +140,8 @@ modules:
       - -DCMAKE_INSTALL_LIBDIR=lib
     sources:
       - type: archive
-        url: https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
-        sha256: 815c16cafa4fcbfcf25c5c0a3418309c62257b8a3b6f91d85a1367a134f98c98
+        url: https://github.com/wxWidgets/wxWidgets/releases/download/v3.4.0/wxWidgets-3.4.0.tar.bz2
+        sha256: e23668b201f7be4379db70006e307414657a1739300c3720f5915947533031f9
   - name: OPolyglot
     buildsystem: simple
     only-arches: [x86_64]
@@ -151,18 +151,8 @@ modules:
         CXXFLAGS: "-g -O0"
 #PKG_CONFIG_PATH: /app/lib/pkgconfig
     build-commands:
-      - ls /app/lib
-      - ls /app/lib/pkgconfig
-      - make -f Makefile FLATPAK=1 clean
-      - make -f Makefile FLATPAK=1 CXXFLAGS="-g -O0" CFLAGS="-g -O0" build
-      - make -f Makefile FLATPAK=1 compile-po 
-      - cp ./bin/opolyglot /app/bin
-      - mkdir -p /app/share/opolyglot
-      - cp ./res/download.xml /app/share/opolyglot
-      - cp ./res/cacert.pem /app/share/opolyglot
-      - cp ./doc/LICENSES.flatpak.txt /app/share/opolyglot/LICENSES.txt
-      - cp README.md /app/share/opolyglot
-      - cp -r ./bin/locale /app
+      - cmake -S . -B build -DFLATPAK=ON
+      - cmake --build build --target opolyglot
     sources:
       - type: dir
         path: ../

@@ -88,7 +88,7 @@ jobs:
           echo "--- Збірка залежностей ---"
           cmake -S . -B build_cmake -DBUILD_DEPS=ON
           cmake --build build_cmake --target build_deps
-          cmake -S . -B build_cmake --debug-find-pkg=wxWidgets -DBUILD_DEPS=OFF -DAPPIMAGE=ON
+          cmake -S . -B build_cmake -DBUILD_DEPS=OFF -DAPPIMAGE=ON
           cmake --build build_cmake --target opolyglot
 
           
