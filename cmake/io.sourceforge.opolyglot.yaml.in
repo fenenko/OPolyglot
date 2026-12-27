@@ -2,7 +2,7 @@ app-id: io.sourceforge.opolyglot
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
-appstream-compose: true 
+appstream-compose: true
 command: opolyglot
 finish-args:
   - --filesystem=home
@@ -63,12 +63,20 @@ modules:
         url: @LEPTONICA_URL@
         sha256: @LEPTONICA_SHA256@
   - name: tesseract
-    buildsystem: autotools
+    buildsystem: cmake
     only-arches: [x86_64]
     sources:
       - type: archive
         url: @TESSERACT_URL@
         sha256: @TESSERACT_SHA256@
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_SYSTEM_PROCESSOR=x86_64
+      - -DHAVE_AVX=OFF
+      -	-DHAVE_AVX2=OFF
+      -	-DHAVE_AVX512F=OFF
+      -	-DHAVE_AVX512VNNI=OFF
+      -	-DLeptonica_DIR="/app"
   - name: openblas
     buildsystem: cmake
     only-arches: [x86_64]
@@ -112,7 +120,7 @@ modules:
       - sed -n '325p' inference/marian-fork/CMakeLists.txt
       - sed -i 's/ -Werror / /' inference/marian-fork/src/3rd_party/intgemm/CMakeLists.txt
       - cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DBUILD_ARCH=core2 -DUSE_THREADS=ON -DLAPACK_LIBRARIES=/app/lib/libopenblas.so -DCMAKE_SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCMAKE_EXE_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu/ -lgfortran" -DCOMPILE_LIBRARY_ONLY=ON -DCMAKE_CXX_FLAGS="-Wno-error -Wno-error=array-bounds -Wno-array-bounds" -DCMAKE_BUILD_TYPE=Release ./
-      - make 
+      - make
       - cp libmarian.so /app/lib
       - cp ./inference/src/translator/libbergamot-translator-source.so /app/lib
     sources:
@@ -129,7 +137,7 @@ modules:
       - -DwxBUILD_TOOLKIT=gtk3 
       - -DCMAKE_CXX_STANDARD=17
       - -DwxUSE_LIBICONV=ON
-      - -DwxBUILD_MONOLITHIC=OFF
+      - -DwxBUILD_MONOLITHIC=ON
       - -DwxUSE_MEDIACTRL=OFF
       - -DwxUSE_HTML=ON
       - -DwxUSE_RICHTEXT=OFF

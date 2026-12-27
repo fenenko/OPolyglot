@@ -40,7 +40,7 @@ jobs:
       - name: Prepare snapcraft.yaml
         env:
           BRANCH_NAME: ${{ github.ref_name }}
-        run: cmake -S . -B build --debug-find-pkg=wxWidgets -DBUILD_DEPS=ON -DSNAP=ON
+        run: cmake -S . -B build -DBUILD_DEPS=ON -DSNAP=ON
 
       - name: Build Snap
         id: snapcraft

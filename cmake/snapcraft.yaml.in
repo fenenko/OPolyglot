@@ -58,47 +58,42 @@ parts:
 
     cmake-parameters:
       - -DCMAKE_BUILD_TYPE=Release
-      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_INSTALL_PREFIX=$CRAFT_PART_INSTALL
       - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 
     stage:
       - usr/**
   wxwidgets:
-    plugin: nil
+    plugin: cmake 
     source: @WXWIDGETS_URL@
     source-type: tar
     source-checksum: sha256/@WXWIDGETS_SHA256@
     after: [nanosvg]
-
+    cmake-generator: Unix Makefiles
     build-packages:
       - build-essential
       - pkg-config
       - libgtk-3-dev
-      - libglu1-mesa-dev
       - libjpeg-dev
       - libpng-dev
       - libtiff-dev
       - libexpat1-dev
       - libsecret-1-dev
       - libnotify-dev
-
-    override-build: |
-      echo "-----------------------------------"
-      gcc --version
-      g++ --version
-      set -eu
-      mkdir -p "$CRAFT_PART_BUILD/build"
-      cd "$CRAFT_PART_BUILD/build"
-
-      "$CRAFT_PART_SRC/configure" \
-        --prefix=/usr \
-        --with-gtk=3 \
-        --enable-utf8 \
-        --enable-shared \
-        --disable-debug
-
-      make -j"$(nproc)"
-      make DESTDIR="$CRAFT_PART_INSTALL" install
+      - libnanosvg-dev
+    cmake-parameters:
+      - -DwxBUILD_TOOLKIT=gtk3 
+      - -DCMAKE_CXX_STANDARD=17
+      - -DwxUSE_LIBICONV=ON
+      - -DwxBUILD_MONOLITHIC=ON
+      - -DwxUSE_MEDIACTRL=OFF
+      - -DwxUSE_HTML=ON
+      - -DwxUSE_RICHTEXT=OFF
+      - -DwxUSE_WEBVIEW=OFF
+      - -DwxUSE_POSTSCRIPT=ON
+      - -DwxUSE_OPENGL=OFF
+      - -DCMAKE_INSTALL_PREFIX=$CRAFT_PART_INSTALL
+      - -DCMAKE_INSTALL_LIBDIR=lib
   pdfium:
     plugin: nil
     build-packages:
@@ -183,7 +178,7 @@ parts:
       craftctl set version="$GIT_VERSION"
     override-build: | 
       echo "--------------------------------------"
-      cmake -S . -B build -DSNAP=1
+      cmake -S . -B build --debug-find-pkg=wxWidgets -DSNAP=1
       cmake --build build --target opolyglot
     override-prime: |
       craftctl default

@@ -35,10 +35,7 @@ set(LIBPNG_URL			"http://prdownloads.sourceforge.net/libpng/libpng-1.6.59.tar.gz
 set(LIBPNG_SHA256		"86a3e4b501f7f50e392c4e456ea158893e9a595b1c63eb88c7bb9f6cf8772dad")
 set(OPENSSL_URL			"https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz")
 set(OPENSSL_SHA256		"809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03")
-set(LIBPSL_URL			"https://github.com/rockdaboot/libpsl/releases/download/libpsl-0.20.2/libpsl-0.20.2.tar.gz")
-set(LIBPSL_SHA256		"f8fd0aeb66252dfcc638f14d9be1e2362fdaf2ca86bde0444ff4d5cc961b560f")
-#set(LIBPSL_URL			"https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz")
-#set(LIBPSL_SHA256		"93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be")
+set(LIBPSL_VERSION		"0.23.3")
 set(CURL_URL			"https://curl.se/download/curl-8.24.0.tar.gz")
 set(CURL_SHA256			"879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4")
 set(LEPTONICA_URL		"https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz")
@@ -255,7 +252,11 @@ if(NOT BUILD_DEPS)
 		set(wxWidgets_ROOT_DIR "${SNAPCRAFT_PART_INSTALL}/usr")
 		set(CMAKE_PREFIX_PATH "${SNAPCRAFT_PART_INSTALL}/usr")
 		set(wxWidgets_CONFIG_OPTIONS --prefix="${SNAPCRAFT_PART_INSTALL}/usr")
-	elseif(NOT FLATPAK)
+	elseif(FLATPAK)
+		set(wxWidgets_ROOT_DIR "/app")
+		set(CMAKE_PREFIX_PATH "/app")
+		set(wxWidgets_CONFIG_OPTIONS --prefix="/app")
+	else()
 		set(wxWidgets_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
 		set(CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
 		set(wxWidgets_CONFIG_OPTIONS --prefix="${CMAKE_CURRENT_SOURCE_DIR}/build/linux")
@@ -956,14 +957,14 @@ else()#if(NOT BUILD_DEPS)
 	endif()
 	ExternalProject_Add(
 		libpsl
-		URL			${LIBPSL_URL}
-		URL_HASH	"SHA256=${LIBPSL_SHA256}"
+		GIT_REPOSITORY	https://github.com/rockdaboot/libpsl
+		GIT_TAG			${LIBPSL_VERSION}
 		BUILD_IN_SOURCE	TRUE
 		DOWNLOAD_EXTRACT_TIMESTAMP FALSE
 		CONFIGURE_COMMAND 
 			${CMAKE_COMMAND} -E env "CFLAGS=${PKG_CFLAGS}"
 			/bin/sh -c
-	        "./configure ${LIBPSL_CONFIGURE_ARGS} --prefix=${CMAKE_INSTALL_PREFIX} --enable-static --disable-shared --disable-idn --disable-runtime --enable-builtin"		
+	        "./autogen.sh && ./configure ${LIBPSL_CONFIGURE_ARGS} --prefix=${CMAKE_INSTALL_PREFIX} --enable-static --disable-shared --disable-idn --disable-runtime --enable-builtin"		
 		USES_TERMINAL_CONFIGURE TRUE
 		BUILD_COMMAND make -j${NUMBER_JOBS}
 		INSTALL_COMMAND	make install
@@ -1055,14 +1056,19 @@ else()#if(NOT BUILD_DEPS)
 			URL				${TESSERACT_URL}
 			URL_HASH		"SHA256=${TESSERACT_SHA256}"
 			DEPENDS			leptonica
-			CONFIGURE_COMMAND
-				${CMAKE_COMMAND} -E env
-				"PKG_CONFIG_PATH=${CMAKE_INSTALL_PREFIX}/lib/pkgconfig:$PKG_CONFIG_PATH"
-				/bin/sh -c
-				"set -e && echo \"${TESSERACT_LIBS}\" && ./autogen.sh && ${TESSERACT_LIBS} ./configure LDFLAGS=\"-L${CMAKE_INSTALL_PREFIX}/lib -static-libstdc++ -static-libgcc\" ${TESSERACT_HOST} --disable-debug --build=x86_64-linux-gnu --without-curl --prefix=${CMAKE_INSTALL_PREFIX}"
-			USES_TERMINAL_CONFIGURE TRUE
-			BUILD_COMMAND make -j${NUMBER_JOBS}
-			INSTALL_COMMAND make install
+			CMAKE_ARGS
+				$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
+				-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
+				-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+				-DCMAKE_BUILD_TYPE=Release
+				-DCMAKE_SYSTEM_PROCESSOR=x86_64
+				-DHAVE_AVX=OFF
+				-DHAVE_AVX2=OFF
+				-DHAVE_AVX512F=OFF
+				-DHAVE_AVX512VNNI=OFF
+				-DHAVE_SSE4_1=OFF
+				-DOPENMP_SIMD=OFF
+				-DLeptonica_DIR="${CMAKE_INSTALL_PREFIX}"
 			)
 
 	ExternalProject_Add(
@@ -1174,7 +1180,7 @@ else()#if(NOT BUILD_DEPS)
 			"${CMAKE_INSTALL_PREFIX}/lib"
 
 			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-			"<SOURCE_DIR>/libmarian.so"
+			"<SOURCE_DIR>/inference/marian-fork/src/libmarian.so"
 			"${CMAKE_INSTALL_PREFIX}/lib/libmarian.so"
 
 			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
@@ -1256,11 +1262,11 @@ else()#if(NOT BUILD_DEPS)
 
 	if(BUILD_FOR_WINDOWS)
 		add_custom_target(build_deps
-    		DEPENDS zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica tesseract openblas bergamot pdfium_prebuilt 
+    		DEPENDS tesseract zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica openblas bergamot pdfium_prebuilt 
 			)
 	else()
 		add_custom_target(build_deps
-    		DEPENDS zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica tesseract openblas bergamot pdfium_prebuilt 
+    		DEPENDS tesseract zlib pcre2 jbigkit libjpeg-turbo libtiff libpng openssl libpsl curl wxwidgets leptonica openblas bergamot pdfium_prebuilt 
 			)
 	endif()
 endif()
