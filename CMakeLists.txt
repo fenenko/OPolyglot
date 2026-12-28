@@ -830,6 +830,7 @@ else()#if(NOT BUILD_DEPS)
 				-DCMAKE_POSITION_INDEPENDENT_CODE=ON
 				-DCMAKE_BUILD_TYPE=Release
 				-DPCRE2_BUILD_PCRE2GREP=OFF
+				-DBUILD_SHARED_LIBS=ON
 				-DPCRE2_BUILD_TESTS=OFF
 			)
 	ExternalProject_Add(
@@ -1051,24 +1052,47 @@ else()#if(NOT BUILD_DEPS)
 		set(TESSERACT_HOST "")
 		set(TESSERACT_LIBS "LEPTONICA_CFLAGS=\"-I${CMAKE_INSTALL_PREFIX}/include/leptonica\" LEPTONICA_LIBS=\"-L${CMAKE_INSTALL_PREFIX}/lib -lleptonica\"")
 	endif()
+	set(TRACE_FILE "${CMAKE_BINARY_DIR}/cmake-trace.log")
+	set(TESSERACT_SOURCE_DIR
+    "${CMAKE_BINARY_DIR}/tesseract-prefix/src/tesseract")
 	ExternalProject_Add(
 			tesseract
 			URL				${TESSERACT_URL}
 			URL_HASH		"SHA256=${TESSERACT_SHA256}"
 			DEPENDS			leptonica
+			PATCH_COMMAND
+			    sed -i
+		    	"s/set(LIB_Ws2_32 Ws2_32)/set(LIB_Ws2_32 ws2_32)/"
+				<SOURCE_DIR>/CMakeLists.txt
 			CMAKE_ARGS
 				$<$<BOOL:${BUILD_FOR_WINDOWS}>:-DCMAKE_TOOLCHAIN_FILE=${TOOLCHAIN_FILE}>
 				-DCMAKE_PREFIX_PATH=${CMAKE_INSTALL_PREFIX}
 				-DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 				-DCMAKE_BUILD_TYPE=Release
 				-DCMAKE_SYSTEM_PROCESSOR=x86_64
+				-DDISABLE_CURL=ON
+				-DBUILD_SHARED_LIBS=ON
+				-DBUILD_TRAINING_TOOLS=OFF
 				-DHAVE_AVX=OFF
 				-DHAVE_AVX2=OFF
 				-DHAVE_AVX512F=OFF
 				-DHAVE_AVX512VNNI=OFF
-				-DHAVE_SSE4_1=OFF
-				-DOPENMP_SIMD=OFF
 				-DLeptonica_DIR="${CMAKE_INSTALL_PREFIX}"
+				-DLEPT_TIFF_RESULT:STRING=0
+				"--trace-source=${TESSERACT_SOURCE_DIR}/cmake/CheckFunctions.cmake"
+				--trace-redirect=${TRACE_FILE}
+				--debug-find-pkg=Leptonica
+				--trace-expand
+			BUILD_COMMAND
+		        "${CMAKE_COMMAND}"
+		        "-DBUILD_BINARY_DIR=<BINARY_DIR>"
+        		"-DTRACE_FILE=${TRACE_FILE}"
+		        "-DCONFIG=${CMAKE_BUILD_TYPE}"
+
+		        -P "${CMAKE_SOURCE_DIR}/cmake/BuildAndLogError.cmake"
+		    LOG_BUILD ON
+		    LOG_OUTPUT_ON_FAILURE ON
+
 			)
 
 	ExternalProject_Add(
@@ -1109,6 +1133,7 @@ else()#if(NOT BUILD_DEPS)
 			GIT_REPOSITORY	https://github.com/mozilla/translations/
 			GIT_TAG			${BERGAMOT_VERSION}
 			DEPENDS 		${BERGAMOT_DEPS}
+			BUILD_IN_SOURCE	TRUE
 			PATCH_COMMAND
 				/bin/sh -c
 				" echo \"${BERGAMOT_PATH}\" && git apply ${BERGAMOT_PATH}"
@@ -1125,6 +1150,11 @@ else()#if(NOT BUILD_DEPS)
 				-DUSE_THREAD=ON 
 				-DCMAKE_BUILD_TYPE=Release 
 				-DCMAKE_INCLUDE_PATH=${CMAKE_INSTALL_PREFIX}/include/openblas|${CMAKE_INSTALL_PREFIX}/include
+				$<$<BOOL:${BUILD_FOR_WINDOWS}>:
+				-DPCRE2_INCLUDE_DIRS=${CMAKE_INSTALL_PREFIX}/include
+				-DPCRE2_LIBRARIES=${CMAKE_INSTALL_PREFIX}/lib/libpcre2-8.a
+				-DPCRE2_FOUND=TRUE
+				>
 				"-DCMAKE_EXE_LINKER_FLAGS:STRING=-static-libstdc++ -static-libgcc"
 				INSTALL_COMMAND ""
 			)
@@ -1180,7 +1210,7 @@ else()#if(NOT BUILD_DEPS)
 			"${CMAKE_INSTALL_PREFIX}/lib"
 
 			COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-			"<SOURCE_DIR>/inference/marian-fork/src/libmarian.so"
+			"<SOURCE_DIR>/libmarian.so"
 			"${CMAKE_INSTALL_PREFIX}/lib/libmarian.so"
 
 			COMMAND "${CMAKE_COMMAND}" -E copy_if_different

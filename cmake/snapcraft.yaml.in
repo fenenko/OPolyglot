@@ -58,7 +58,7 @@ parts:
 
     cmake-parameters:
       - -DCMAKE_BUILD_TYPE=Release
-      - -DCMAKE_INSTALL_PREFIX=$CRAFT_PART_INSTALL
+      - -DCMAKE_INSTALL_PREFIX=/usr
       - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 
     stage:
@@ -80,7 +80,6 @@ parts:
       - libexpat1-dev
       - libsecret-1-dev
       - libnotify-dev
-      - libnanosvg-dev
     cmake-parameters:
       - -DwxBUILD_TOOLKIT=gtk3 
       - -DCMAKE_CXX_STANDARD=17
@@ -92,6 +91,7 @@ parts:
       - -DwxUSE_WEBVIEW=OFF
       - -DwxUSE_POSTSCRIPT=ON
       - -DwxUSE_OPENGL=OFF
+      - -DCMAKE_PREFIX_PATH=/usr
       - -DCMAKE_INSTALL_PREFIX=$CRAFT_PART_INSTALL
       - -DCMAKE_INSTALL_LIBDIR=lib
   pdfium:

@@ -46,10 +46,23 @@ modules:
     buildsystem: simple
     only-arches: [x86_64]
     build-commands:
-      - mkdir -p /app/lib /app/include
+      - mkdir -p /app/lib /app/lib/pkgconfig /app/include
       - ls
       - cp -r lib/* /app/lib/
       - cp -r include/* /app/include/
+      - |
+        cat > /app/lib/pkgconfig/pdfium.pc <<'EOF'
+        prefix=/app
+        exec_prefix=${prefix}
+        libdir=${exec_prefix}/lib
+        includedir=${prefix}/include
+
+        Name: pdfium
+        Description: PDFium PDF rendering library
+        Version: 162.0.8230.0
+        Libs: -L${libdir} -lpdfium
+        Cflags: -I${includedir}
+        EOF
     sources:
       - type: archive
         url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8230/pdfium-linux-x64.tgz
@@ -65,18 +78,22 @@ modules:
   - name: tesseract
     buildsystem: cmake
     only-arches: [x86_64]
+    builddir: true
     sources:
       - type: archive
         url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.6.tar.gz
         sha256: 0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd
     config-opts:
+      - --debug-output
+      - --trace
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_SYSTEM_PROCESSOR=x86_64
+      - -DBUILD_TRAINING_TOOLS=OFF
       - -DHAVE_AVX=OFF
-      -	-DHAVE_AVX2=OFF
-      -	-DHAVE_AVX512F=OFF
-      -	-DHAVE_AVX512VNNI=OFF
-      -	-DLeptonica_DIR="/app"
+      - -DHAVE_AVX2=OFF
+      - -DHAVE_AVX512F=OFF
+      - -DHAVE_AVX512VNNI=OFF
+      - -DLeptonica_DIR="/app"
   - name: openblas
     buildsystem: cmake
     only-arches: [x86_64]
@@ -93,7 +110,7 @@ modules:
       - -DUSE_THREAD=0
       - -DNO_AFFINITY=1
       - -DBUILD_SHARED_LIBS=ON
-      - -DBUILD_TESTING=OFF 
+      - -DBUILD_TESTING=OFF
       - -DNOFORTRAN=1
       - -DTARGET=CORE2
       - "-DCMAKE_SHARED_LINKER_FLAGS=-L/usr/lib/x86_64-linux-gnu/ -lgfortran"
@@ -123,6 +140,22 @@ modules:
       - make
       - cp libmarian.so /app/lib
       - cp ./inference/src/translator/libbergamot-translator-source.so /app/lib
+      - |
+        cat > /app/lib/pkgconfig/bergamot.pc << 'EOF'
+        prefix=/app
+        exec_prefix=${prefix}
+        bindir=${exec_prefix}/bin
+        libdir=${exec_prefix}/lib
+        includedir=${prefix}/include
+
+        Name: bergamot
+        Description: The code, training pipeline, and models that power Firefox Translations
+        URL: https://github.com/mozilla/translations/
+        Version: 69c16b73f5e907466799d79e14b8df2241479c41
+        Requires.private: openblas
+        Libs: -L${libdir} -lmarian -lbergamot-translator-source
+        Cflags: -I${includedir} -I${includedir}/inference/src -I${includedir}/inference/marian-fork/src -I${includedir}/inference/marian-fork/src/3rd_party -I${includedir}/inference -I${includedir}/inference/3rd_party/ssplit-cpp/src/ssplit
+        EOF
     sources:
       - type: git
         url: https://github.com/mozilla/translations/
@@ -134,7 +167,7 @@ modules:
     buildsystem: cmake
     only-arches: [x86_64]
     config-opts:
-      - -DwxBUILD_TOOLKIT=gtk3 
+      - -DwxBUILD_TOOLKIT=gtk3
       - -DCMAKE_CXX_STANDARD=17
       - -DwxUSE_LIBICONV=ON
       - -DwxBUILD_MONOLITHIC=ON
@@ -153,8 +186,8 @@ modules:
   - name: OPolyglot
     buildsystem: simple
     only-arches: [x86_64]
-    build-options:                                       
-      env:  
+    build-options:
+      env:
         CFLAGS: "-g -O0"
         CXXFLAGS: "-g -O0"
 #PKG_CONFIG_PATH: /app/lib/pkgconfig
@@ -165,7 +198,7 @@ modules:
       - type: dir
         path: ../
 #url: https://github.com/fenenko/OPolyglot
-#branch: alpha_centauri 
+#branch: alpha_centauri
 #disable-shallow-clone: true
     post-install:
       - install -Dm644 ./res/icon256.png /app/share/icons/hicolor/256x256/apps/io.sourceforge.opolyglot.png
