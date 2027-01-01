@@ -45,30 +45,16 @@ apps:
       - wayland
 
 parts:
-  nanosvg:
-    plugin: cmake
-    source: https://github.com/memononen/nanosvg.git
-    source-type: git
-    source-branch: master
-
-    build-packages:
-      - cmake
-      - g++
-      - make
-
-    cmake-parameters:
-      - -DCMAKE_BUILD_TYPE=Release
-      - -DCMAKE_INSTALL_PREFIX=/usr
-      - -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-
-    stage:
-      - usr/**
   wxwidgets:
     plugin: cmake 
     source: @WXWIDGETS_URL@
     source-type: tar
     source-checksum: sha256/@WXWIDGETS_SHA256@
-    after: [nanosvg]
+    override-pull: |
+      craftctl default
+      find . -name nanosvgrast.h
+      sed -i 's/if (isnan(a))/if (std::isnan(a))/' \
+        3rdparty/nanosvg/src/nanosvgrast.h
     cmake-generator: Unix Makefiles
     build-packages:
       - build-essential
@@ -91,9 +77,10 @@ parts:
       - -DwxUSE_WEBVIEW=OFF
       - -DwxUSE_POSTSCRIPT=ON
       - -DwxUSE_OPENGL=OFF
-      - -DCMAKE_PREFIX_PATH=/usr
-      - -DCMAKE_INSTALL_PREFIX=$CRAFT_PART_INSTALL
+      - -DCMAKE_INSTALL_PREFIX=/usr
       - -DCMAKE_INSTALL_LIBDIR=lib
+    stage:
+      - usr/**
   pdfium:
     plugin: nil
     build-packages:
@@ -106,6 +93,22 @@ parts:
       tar -xzf pdfium-linux-x64.tgz
       mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
       cp lib/libpdfium.so $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/
+
+      mkdir -p $CRAFT_PART_INSTALL/usr/lib/pkgconfig
+      cat > $CRAFT_PART_INSTALL/usr/lib/pkgconfig/pdfium.pc << 'EOF'
+      prefix=/usr
+      exec_prefix=${prefix}
+      includedir=${prefix}/include
+      libdir=${prefix}/lib
+
+      Name: pdfium
+      Description: Binary distribution of PDFium
+      Version: @PDFIUM_VERSION@
+      URL: https://github.com/bblanchon/pdfium-binaries
+      Libs: -L${libdir} -lpdfium
+      Cflags: -I${includedir}
+      EOF
+      
 
   bergamot-lib:
     plugin: nil
@@ -142,6 +145,23 @@ parts:
       mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
       cp libmarian.so $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
       cp inference/src/translator/libbergamot-translator-source.so $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
+
+      mkdir -p $CRAFT_PART_INSTALL/usr/lib/pkgconfig/
+      cat > $CRAFT_PART_INSTALL/usr/lib/pkgconfig/bergamot.pc << 'EOF'
+      prefix=/usr
+      exec_prefix=${prefix}
+      bindir=${exec_prefix}/bin
+      libdir=${exec_prefix}/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
+      includedir=${prefix}/include
+
+      Name: bergamot
+      Description: The code, training pipeline, and models that power Firefox Translations 
+      URL: https://github.com/mozilla/translations/ 
+      Version: @BERGAMOT_VERSION@
+      Requires.private: openblas
+      Libs: -L${libdir} @BERGAMOT_LIBS@
+      Cflags: -I${includedir} -I${includedir}/inference/src -I${includedir}/inference/marian-fork/src -I${includedir}/inference/marian-fork/src/3rd_party -I${includedir}/inference -I${includedir}/inference/3rd_party/ssplit-cpp/src/ssplit
+      EOF
   opolyglot-app:       
     plugin: nil
     source-depth: 0
@@ -178,7 +198,7 @@ parts:
       craftctl set version="$GIT_VERSION"
     override-build: | 
       echo "--------------------------------------"
-      cmake -S . -B build --debug-find-pkg=wxWidgets -DSNAP=1
+      cmake -S . -B build -DSNAP=1
       cmake --build build --target opolyglot
     override-prime: |
       craftctl default
