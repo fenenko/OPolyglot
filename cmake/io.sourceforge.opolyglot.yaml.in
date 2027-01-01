@@ -84,10 +84,11 @@ modules:
         url: @TESSERACT_URL@
         sha256: @TESSERACT_SHA256@
     config-opts:
-      - --debug-output
-      - --trace
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_SYSTEM_PROCESSOR=x86_64
+      - -DBUILD_TRAINING_TOOLS=OFF
+      - -DDISABLE_CURL=ON
+      - -DDISABLE_ARCHIVE=ON
       - -DBUILD_TRAINING_TOOLS=OFF
       - -DHAVE_AVX=OFF
       - -DHAVE_AVX2=OFF

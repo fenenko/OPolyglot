@@ -84,10 +84,11 @@ modules:
         url: https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.6.tar.gz
         sha256: 0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd
     config-opts:
-      - --debug-output
-      - --trace
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_SYSTEM_PROCESSOR=x86_64
+      - -DBUILD_TRAINING_TOOLS=OFF
+      - -DDISABLE_CURL=ON
+      - -DDISABLE_ARCHIVE=ON
       - -DBUILD_TRAINING_TOOLS=OFF
       - -DHAVE_AVX=OFF
       - -DHAVE_AVX2=OFF
